@@ -86,6 +86,46 @@ class PlanStableTest(unittest.TestCase):
         self.assertEqual(lp.shot_ranges(keys, 6 * FPS, FPS), [(0, 48, False), (48, 96, True), (96, 144, True)])
 
 
+class ReservedKindsTest(unittest.TestCase):
+    """라벨 일정의 예약 상자 = 렌더 R.reserved 와 같은 종류(마커·뱃지·겹침 카드·막대). 뱃지·겹침 카드가 빠져 있어 지명이 국기 뱃지 밑에
+    깔렸다(2026-12-05 main 병합 검수, 골든 p_0150.26 '대한민국' — RENDER-AP-047)."""
+
+    BOX = (90.0, 85.0, 130.0, 125.0)   # city:A 판정 상자(100,100,40,12)와 겹친다
+
+    def _patches(self):  # noqa: ANN202
+        return (mock.patch("engine.layers.badges.badge_box", lambda ctx, e, x, y, t=None: self.BOX),
+                mock.patch("engine.layers.badges.edge_nudge", lambda b, x, y: (0.0, 0.0)),
+                mock.patch("engine.cascade.cascade_boxes", lambda t, e: [(0.0, 0.0, 50.0, 30.0)]))
+
+    def test_badge_and_cascade_are_reserved(self) -> None:
+        view = types.SimpleNamespace(to_screen=lambda x, y: (x, y))
+        ev = [{"type": "badge", "t0": 1.0, "t1": 5.0, "world": (110.0, 105.0)},
+              {"type": "badge", "t0": 1.0, "t1": 5.0, "world": (110.0, 105.0), "over_panel": True},   # 패널 위 뱃지 = 지도 지명과 무관
+              {"type": "badge", "t0": 1.0, "t1": 5.0, "world": (110.0, 105.0), "in_island": True},
+              {"type": "cascade", "t0": 1.0, "t1": 5.0}]
+        a, b, c = self._patches()
+        with a, b, c:
+            self.assertEqual(lp._reserved_at(None, view, ev, 3.0), [self.BOX, (0.0, 0.0, 50.0, 30.0)])
+            self.assertEqual(lp._reserved_at(None, view, ev, 6.0), [])   # 떠 있는 동안만
+
+    def test_label_under_badge_is_not_planned(self) -> None:
+        ws = [25.0] * 96   # 멈춘 카메라 4초 — 도시 A·B 모두 후보
+        keys = [CamKey(t=0.0, x=0.0, y=0.0, w=ws[0], dur=0.0, mode="cut")]
+        badge = [{"type": "badge", "t0": 2.0, "t1": 3.0, "world": (0.0, 0.0)}]
+        a, b, c = self._patches()
+        with mock.patch("engine.layers.labels.label_candidates", fake_candidates), \
+             mock.patch("engine.layers.labels.city_cap", lambda st: 6), a, b, c:
+            free = lp.build_plan(_Stage(), _cams(ws), keys, [], len(ws), FPS)
+            plan = lp.build_plan(_Stage(), _cams(ws), keys, badge, len(ws), FPS)
+        self.assertEqual([s.t_in for s in free.spans["city:A"]], [0.0])          # 뱃지가 없으면 A 는 처음부터 나온다
+        a_spans = plan.spans.get("city:A", [])
+        self.assertEqual(len(a_spans), 1)                                        # 한 번만 나타난다(나왔다 사라지지 않는다)
+        self.assertGreater(a_spans[0].t_in, 3.0)                                 # 뱃지(2~3초)에 덮일 동안과 그 전에는 없고, 물러난 뒤에 들어온다
+        self.assertTrue(a_spans[0].fade_in)
+        self.assertEqual(plan.active(2.5).get("city:A"), None)
+        self.assertEqual([s.t_in for s in plan.spans["city:B"]], [0.0])          # 덮이지 않는 지명은 그대로
+
+
 class StageSignatureTest(unittest.TestCase):
     """engine/render.py 가 모든 무대에 draw_labels(ctx, view, reserved, alpha, t) 로 부른다 — 무대 하나라도 t 를 못 받으면 그 장르 영상 렌더가 TypeError
     (v7.4.0 전체 pytest 에서 timeline 무대로 발견)."""

@@ -72,7 +72,11 @@ def _rect_hit(r: tuple, boxes: list) -> bool:
 
 
 def _reserved_at(ctx: cairo.Context, view: View, events: list[dict], t: float) -> list[tuple]:
-    """그 시각 지도 위 마커(부제 포함)·막대 상자 — 라벨이 피할 예약 상자(렌더의 R.reserved 와 같은 종류)."""
+    """그 시각 지도 위 마커(부제 포함)·뱃지·겹침 카드·막대 상자 — 라벨이 피할 예약 상자(렌더의 R.reserved, 검사 checks._label_reserved 와 같은 종류).
+    뱃지·겹침 카드는 2026-12-05 main 병합 검수에서 보탰다 — 빠져 있어 지명이 국기 뱃지 밑에 깔렸다(골든 p_0150.26 '대한민국', RENDER-AP-047).
+    뱃지 상자 = checks.place_over 와 같은 계산(가장자리 보정·고정 이동 포함). 패널 위 뱃지·아일랜드 안 요소는 지도 지명과 겹치지 않아 뺀다."""
+    from engine.cascade import cascade_boxes  # noqa: PLC0415
+    from engine.layers.badges import badge_box, edge_nudge  # noqa: PLC0415
     from engine.layers.bars import bars_box  # noqa: PLC0415
     from engine.layers.markers import marker_box  # noqa: PLC0415
 
@@ -82,6 +86,14 @@ def _reserved_at(ctx: cairo.Context, view: View, events: list[dict], t: float) -
             continue
         if e["type"] == "marker" and e.get("world") is not None:
             out.append(marker_box(ctx, e, *view.to_screen(*e["world"]), with_sub=True))
+        elif e["type"] == "badge" and not e.get("over_panel") and e.get("world") is not None:
+            x, y = view.to_screen(*e["world"])
+            b = badge_box(ctx, e, x, y, t)
+            ex, ey = edge_nudge(b, x, y)
+            hx, hy = e.get("push_hold", (0.0, 0.0))
+            out.append((b[0] + ex + hx, b[1] + ey + hy, b[2] + ex + hx, b[3] + ey + hy))
+        elif e["type"] == "cascade":
+            out += cascade_boxes(t, e)
         elif e["type"] == "bars":
             out.append(bars_box(view, e)[0])
     return out

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "role": "v7.4.0 미국 중간선거 트랙 병합(UF-175 숏 단위 지명 라벨 일정, 라벨 페이드 0.75초 = UF-159 하한) 뒤 골든 — 바뀐 컷 dark·light 각 8, 차이는 지명 라벨 상자뿐(2026-12-05) 바뀐 컷만 새 md5 이고 나머지는 옛 기준선 값 그대로다. 옛 기준선 = docs/handoff/reports/phaseUF921/hormuz_baseline.json",
+ "role": "v7.4.0 미국 중간선거 트랙 병합(UF-175 숏 단위 지명 라벨 일정, 라벨 페이드 0.75초 = UF-159 하한) + 일정의 예약 상자에 뱃지·겹침 카드 포함(RENDER-AP-047) 뒤 골든 — 차이는 지명 라벨 상자뿐(2026-12-05) 바뀐 컷만 새 md5 이고 나머지는 옛 기준선 값 그대로다. 옛 기준선 = docs/handoff/reports/phaseUF921/hormuz_baseline.json",
  "command": "python -m engine.render projects/hormuz_korea --preview golden",
  "stamp_box": [
   797.0,
@@ -46,6 +46,7 @@
   "p_0150.26.png",
   "p_0189.96.png",
   "p_0218.12.png",
+  "p_0229.62.png",
   "p_0245.60.png",
   "p_0256.66.png"
  ],
@@ -64,11 +65,11 @@
   },
   {
    "png": "p_0035.36.png",
-   "md5": "693b280a7aae79ef8b39bf23076d1b5c"
+   "md5": "350f1dfc9446cfda70e50c5e4c98c582"
   },
   {
    "png": "p_0041.39.png",
-   "md5": "a1aec555d14801b75ab4e66d89834358"
+   "md5": "76e0d85b3740a9be17ad50af20333d72"
   },
   {
    "png": "p_0050.86.png",
@@ -108,7 +109,7 @@
   },
   {
    "png": "p_0145.33.png",
-   "md5": "a3f417ef1ba9fefaf4681903c1f09556"
+   "md5": "eebfd54f80736b313a4a3e992cb11bd0"
   },
   {
    "png": "p_0150.26.png",
@@ -140,17 +141,17 @@
   },
   {
    "png": "p_0229.62.png",
-   "md5": "ce481c4a43c7fc340462d02cb69c822e"
+   "md5": "04db0568958efba3260e86d444b33f39"
   },
   {
    "png": "p_0245.60.png",
-   "md5": "ae6039bdcdaa880cfa12057c79e28c69"
+   "md5": "44144b1d1ce23be822fb34a5901116bb"
   },
   {
    "png": "p_0256.66.png",
-   "md5": "dff0cf760889550d3435ee6f6901ba9c",
+   "md5": "3cbdd932b9c552a1b683627b37d971df",
    "mask": true,
-   "md5_masked": "e363a75f39eab71d38a4bf9da0c88606"
+   "md5_masked": "a4719460e563d030229125e6233a05e0"
   }
  ],
  "md5_from_branch_baseline": [
