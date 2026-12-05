@@ -194,8 +194,16 @@ class MapSpanViolationTest(_Base):
     T_IN, T_OUT = 55.0, 79.0
 
     def test_static_map_before_switch_reported(self) -> None:
-        """(ii) 제목 카드 끝(32.7초) ~ 전환 dip(54.5초) 지도 카메라 정지 + 새 요소 없음 > static_max_sec — 그대로 [static-camera]."""
-        P = self._load(_map_main(self.raw, self.T_IN, self.T_OUT, LAND, allow_sea=False), "static")  # noqa: N806
+        """(ii) 제목 카드 끝(32.7초) ~ 전환 dip(54.5초) 지도 카메라 정지 + 새 요소 없음 > static_max_sec — 그대로 [static-camera].
+        v7.4.0 UF-920(D940): 느린 연속 흐름을 거는 테마(rules camera.ambient.themes — porcelain)는 카메라가 멈추지 않으므로
+        같은 연출에서 [static-camera]·[map-still] 이 0 이다. 흐름이 없는 테마의 판정(종전 기대)은 흐름을 끈 채 본다."""
+        d = _map_main(self.raw, self.T_IN, self.T_OUT, LAND, allow_sea=False)
+        flowing = self._load(d, "static_flow")
+        self._activate(flowing)
+        self.assertEqual(checks.check_static_camera(flowing), [])
+        self.assertEqual(checks.check_map_still(flowing), [])
+        with mock.patch.object(EP, "ambient_spec", lambda stage: None):
+            P = self._load(d, "static")  # noqa: N806
         self._activate(P)
         lines = checks.check_static_camera(P)
         lim = load_rules().camera.static_max_sec

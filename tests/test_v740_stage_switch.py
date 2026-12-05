@@ -61,6 +61,7 @@ class _SynthAssets(Assets):
         self.plc = [place]
         self.plc_rank, self.plc_pop = np.array([1]), np.array([1_000_000])
         self.plc_cap, self.plc_cap0 = np.array([True]), np.array([True])
+        self.plc_cap_main = np.array([True])   # v7.4.0 UF-918 — 수도만 표기(labels.capitals_only)는 지금의 수도 표식이 있어야 한다
 
 
 def _direction(raw: dict[str, Any], **over: Any) -> dict[str, Any]:

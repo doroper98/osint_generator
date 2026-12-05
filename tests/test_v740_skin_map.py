@@ -137,6 +137,7 @@ class SkinMapRenderTest(unittest.TestCase):
         A.plc = [place]
         A.plc_rank, A.plc_pop = np.array([1]), np.array([1_000_000])
         A.plc_cap, A.plc_cap0 = np.array([True]), np.array([True])
+        A.plc_cap_main = np.array([True])   # v7.4.0 UF-918 — 수도만 표기(labels.capitals_only)는 지금의 수도 표식이 있어야 한다
         A.theme = "porcelain"
         cls.A = A
         cls.st = MercatorStage(A, config={"theme": "porcelain", "theme_reason": "시험"})
