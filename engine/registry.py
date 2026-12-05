@@ -17,7 +17,8 @@ from pydantic import BaseModel, ValidationError
 from engine import events as ev
 from engine.cascade import draw_cascade
 from engine.quote import draw_quote
-from engine.layers.areas import draw_country
+from engine.layers.areas import draw_area, draw_country
+from engine.layers.bars import draw_bars
 from engine.island import draw_island
 from engine.layers.backdrop import draw_backdrop
 from engine.layers.badges import draw_badge, draw_over_panel
@@ -54,6 +55,7 @@ class Entry:
 REGISTRY: dict[str, Entry] = {
     # 지도 레이어 — render(ctx, R, view, t, e)
     "country": Entry(ev.CountryEvent, draw_country, "map"),
+    "area": Entry(ev.AreaEvent, draw_area, "map"),           # v7.4.0 D-0290 — 1급 행정구역(주) 채움(국가 채움 바로 위)
     "ships": Entry(ev.ShipsEvent, draw_ships, "map"),
     "route": Entry(ev.RouteEvent, draw_route, "map"),
     "tanker_loop": Entry(ev.TankerLoopEvent, draw_tanker_loop, "map"),
@@ -62,6 +64,7 @@ REGISTRY: dict[str, Entry] = {
     "flight": Entry(ev.FlightEvent, draw_flight, "map"),     # v7.3.0 D-0206 — 비행·꼬리선·착탄 링·위성 인셋
     "cutout": Entry(ev.CutoutEvent, draw_cutout, "map"),
     "marker": Entry(ev.MarkerEvent, draw_marker, "map"),
+    "bars": Entry(ev.BarsEvent, draw_bars, "map"),           # v7.4.0 D-0303 §3(UF-179) — 후보별 득표율 막대(마커 위·뱃지 아래)
     "series": Entry(ev.SeriesEvent, draw_series, "map"),     # v4.3.0 D-0084 작업 4 — 시간축 무대 전용(데이터 레코드에서 직접)
     "badge": Entry(ev.BadgeEvent, draw_badge, "map"),
     "backdrop": Entry(ev.BackdropEvent, draw_backdrop, "map"),   # v5.1.0 D-0123 — backdrop 무대 배경 사진(무대 바탕 바로 위, render_frame 이 먼저 그린다)
@@ -95,7 +98,7 @@ for _pid in load_rules().registries.primitives:
     REGISTRY[f"primitive:{_pid}"] = Entry(event_model(_pid, module(_pid).SCHEMA), make_renderer(_pid), "primitive")
 
 # v3 LAYER 순서(render3 L950) — 지도 레이어는 타입 순서대로, 같은 타입 안에서는 이벤트 순서대로 그린다.
-MAP_LAYER_ORDER: tuple[str, ...] = ("island", "country", "ships", "route", "tanker_loop", "barrier", "boom", "flight", "cutout", "series", "rank", "marker", "badge")
+MAP_LAYER_ORDER: tuple[str, ...] = ("island", "country", "area", "ships", "route", "tanker_loop", "barrier", "boom", "flight", "cutout", "series", "rank", "marker", "bars", "badge")
 
 
 def dispatch_panel(ctx: object, R: object, t: float, e: dict) -> None:  # noqa: N803

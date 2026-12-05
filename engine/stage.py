@@ -46,7 +46,7 @@ class Stage(Protocol):
     def to_world(self, **anchor: float) -> tuple[float, float]: ...
     def from_world(self, x: float, y: float) -> dict[str, float]: ...
     def render_base(self, ctx: cairo.Context, view: "View") -> None: ...
-    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0) -> None: ...
+    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0, t: "float | None" = None) -> None: ...
     def lod_rules(self) -> dict[str, Any]: ...
 
 
@@ -137,7 +137,7 @@ def by_w(w: float, rule: tuple[list[tuple[float, float]], float]) -> float:
     return last
 
 
-MERCATOR_CONFIG_KEYS = ("border_glow", "theme", "theme_reason", "map_layers", "map_layers_reason")   # theme_reason = v5.18.0 D-0161 §7(direction 이 테마를 고를 때 사유). map_layers = v7.4.0 D-0231
+MERCATOR_CONFIG_KEYS = ("border_glow", "theme", "theme_reason", "map_layers", "map_layers_reason", "admin1_labels")   # theme_reason = v5.18.0 D-0161 §7(direction 이 테마를 고를 때 사유). map_layers = v7.4.0 D-0231
 
 
 MAP_LAYERS = ("roads", "rivers")   # v7.4.0 D-0231 — 켜고 끌 수 있는 지도 레이어(레지스트리, 그 밖 = 오류 P10)
@@ -172,6 +172,9 @@ def mercator_theme(config: Optional[dict]) -> str:
     if not isinstance(config.get("theme_reason", ""), str):
         raise StageError("mercator stage_config.theme_reason 은 문자열(테마를 고른 사유)")
     map_layers(config)   # v7.4.0 D-0231 — 값 검사(없는 레이어 = 오류)
+    modes = load_rules().labels.admin1_modes   # v7.4.0 D-0303 §1(UF-167) — 주 이름 표기 모드
+    if "admin1_labels" in config and config["admin1_labels"] not in modes:
+        raise StageError(f"mercator stage_config.admin1_labels 는 {sorted(modes)} 중 하나 — 받은 값 {config['admin1_labels']!r}")
     th = load_rules().geo.themes
     name = config.get("theme", th.default)
     if name not in th.names():
@@ -193,6 +196,10 @@ class MercatorStage:
         self.theme_name = mercator_theme(config)
         self.map_layers = map_layers(config)   # v7.4.0 D-0231 — 도로·강 켜기(골든 hormuz = [])
         self.map_layers_reason = (config or {}).get("map_layers_reason")
+        lr = load_rules().labels   # v7.4.0 D-0303 §1(UF-167) — 주 이름 표기 모드(없으면 기본 subtle = v7.3 값)
+        self.admin1_mode_name = (config or {}).get("admin1_labels", lr.admin1_mode_default)
+        self.admin1_mode = lr.admin1_modes.get(self.admin1_mode_name)
+        self.label_plan = None   # v7.4.0 D-0311(UF-175) — engine.project 가 카메라가 정해진 뒤 채운다(engine.labels_plan.build_plan)
         from engine.style import BORDER_GLOW  # noqa: PLC0415 — style → stage 순환 회피
 
         self.border_glow = bool((config or {}).get("border_glow", BORDER_GLOW.default_on))   # v5.4.0 국경선 글로우 — 지도 무대 기본(rules border_glow.default_on)
@@ -218,8 +225,8 @@ class MercatorStage:
         if assets is not None:
             geo = assets.geo
             self.bord = {lod: {k: to_uv(v) for k, v in geo[lod].items()} for lod in ("coarse", "fine")}
-            self.adm = {k: [dict(name=x["name"], xy=None if x["lx"] is None else self.to_world(lon=x["lx"], lat=x["ly"]),
-                                 rings=to_uv(x["rings"])) for x in v]
+            self.adm = {k: [dict(name=x["name"], code=x.get("code"), xy=None if x["lx"] is None else self.to_world(lon=x["lx"], lat=x["ly"]),
+                                 rings=to_uv(x["rings"])) for x in v]   # code = v7.4.0 D-0290(옛 geo.pkl = None → area 가 쓰면 StageError)
                         for k, v in geo["admin1"].items()}
             self.countries = [(k, m, None if m["lx"] is None else self.to_world(lon=m["lx"], lat=m["ly"])) for k, m in geo["meta"].items()]
             self.seas = [(s, self.to_world(lon=s.lon, lat=s.lat)) for s in assets.labels.seas]
@@ -237,6 +244,22 @@ class MercatorStage:
         if self._bounds is None:
             raise StageError("MercatorStage: 티어가 없어 경계(bounds)를 모른다 — assets 또는 tiers 로 만든다")
         return self._bounds
+
+    def adm_rings(self, country: str, code: str) -> list:
+        """1급 행정구역 code(예 US-TX)의 월드 고리(v7.4.0 D-0290 area). 옛 geo.pkl(code 없음)·없는 나라·없는 code = StageError(P6)."""
+        memo = self.__dict__.setdefault("_adm_rings", {})   # 같은 목록 객체를 돌려준다(borders._pack 캐시가 id 로 잡는다)
+        if (country, code) in memo:
+            return memo[(country, code)]
+        lst = self.adm.get(country)
+        if lst is None:
+            raise StageError(f"geo.yaml admin1 에 {country!r} 가 없다 — admin1 에 넣고 `python -m geo.prep <프로젝트>` 다시")
+        if any(x.get("code") is None for x in lst):
+            raise StageError(f"geo.pkl admin1[{country!r}] 에 code 가 없다(옛 geo.pkl) — `python -m geo.prep <프로젝트>` 다시(v7.4.0 D-0290)")
+        hit = [r for x in lst if x["code"] == code for r in x["rings"]]
+        if not hit:
+            raise StageError(f"admin1[{country!r}] 에 code {code!r} 가 없다")
+        memo[(country, code)] = hit
+        return hit
 
     def to_world(self, **anchor: float) -> tuple[float, float]:
         if set(anchor) != {"lon", "lat"}:
@@ -359,10 +382,10 @@ class MercatorStage:
                          box=(max(0.0, x0 + dx), max(0.0, y0), min(x0 + dx + wd, im.width), min(y0 + view.h * lv, im.height)))
 
     # --- 라벨·LOD
-    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0) -> list:
+    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0, t: "float | None" = None) -> list:
         from engine.layers.labels import draw_labels  # noqa: PLC0415
 
-        return draw_labels(ctx, self, view, reserved, alpha)
+        return draw_labels(ctx, self, view, reserved, alpha, t)   # t = v7.4.0 D-0311 숏 단위 라벨 일정(label_plan)
 
     def lod_rules(self) -> dict[str, Any]:
         return dict(MERCATOR_LOD)

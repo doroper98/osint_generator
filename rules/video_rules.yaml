@@ -47,6 +47,7 @@ banned_phrases:            # 03 §2 — 정규식, 자막 텍스트에 적용. �
     - '(막대|선|점|인셋|열|레인|상자|그래프|차트|도표)(로|으로|를|을|에)\s?(띄워|키워|겹쳐|이어|그려|올려|보여|놓아)\s?(보겠|봅니다|보죠|보자|드리겠)'   # UF-202 "빈 막대로 띄워 보겠습니다"
     - '(차트|그래프|도표|그림|화면)(를|을|에서)\s?보(면|시면|자면)'   # UF-202 "그래프를 보면"
     - '(이어|겹쳐|띄워|키워|그려|올려|놓아|펼쳐)\s?보(겠습니다|겠|죠|자|시죠|겠어)'   # UF-202 "1년 전과 지금으로 이어 보겠습니다"
+    - '^\s*한편[\s,]'   # v7.4.0 사용자 의견 UF-174(D532 "무지성으로 한편같은거 넣지 말라고") — 문장 첫머리 '한편' 금지(자막·tts)
   # v7.4.0 UF-145(사용자 원문 2026-10-30 "니가 작성하는 문구에 이런내용이 없도록 강하게 쪼여") — 사용자가 든 예문. 테스트가 patterns 로 모두 잡히는지 강제(tests/test_script_lint.py::BannedExamplesTest).
   # 린트 범위는 원고 자막 + 화면 문자열 전부(description·카드·패널·핀 라벨·엔딩 카드·카탈로그 표·gate-view) + 감독 보고문(tools/slop_check.py) — D-0281
   examples:
@@ -56,6 +57,7 @@ banned_phrases:            # 03 §2 — 정규식, 자막 텍스트에 적용. �
     - '세 겹의 문제가 눌려 있는 지점이다.'
     - '앞으로 관세가 투자의 방향을 정한다.'
     - '결국 같은 자리로 돌아온다.'
+    - '한편 주민투표에서는 버지니아와 네바다가 투표권을 넓혔습니다.'   # UF-174
     - '공급망으로 읽으면 이렇다.'
     - '그래서 이 카테고리 승부는 이제 화면이 아니라 공정에서 난다.'
     - '한국 부품 장비 회사에 이 발표가 진짜 뉴스인 이유도 거기 있다.'
@@ -126,10 +128,10 @@ script_grammar:            # v5.5.0 사용자 결정(2026-10-02, 개정 2026-10-
     - '결과를 말하기 전에 그 전제를 먼저 말한다 — "포기·반환·철회·상실"을 말하면 그 전에 "보유·소유·지배"했던 사실과 시기를 쓴다(예: 1990년 독일의 영유권 주장 포기 앞에 쾨니히스베르크가 2차 대전 전까지 독일 도시였다는 문장). 연표를 건너뛰어 시청자가 "언제부터 그랬지?"라고 묻게 만들지 않는다(사용자 지적 2026-10-04, LLM-AP-017).'
     - '시점(시간·무대)이 바뀌는 장면 경계에서는 시청자에게 시점이 바뀐다고 알리는 한 문장을 둔다 — 앞 장면 마지막 문장이나 새 장면 첫 문장에 `role: bridge`("시점을 올해 6월, 페르시아만으로 옮깁니다. 같은 경유를 두고 다른 전쟁이 있었습니다."). 장면마다 이야기 무대 `stage`(예 러시아·극동·걸프)를 적는다. 무대가 다르거나 장면 날짜(중앙값)가 30일 이상 뛰는데 bridge 가 없으면 린트 [transition-bridge] 오류(사용자 의견 UF-105, D-0230). 장면 날짜와 1년 이상 떨어진 회고·배경 문장은 `role: background`.'
     - '고정된 시설(정유소·공장·기지·설비·터미널·발전소 등)을 공격한 일은 "타격했다·때렸다"로 쓴다. "맞히다"는 움직이는 표적(무인기·미사일·항공기·차량·선박)에만 쓴다(사용자 의견 UF-114, 린트 [verb-target-mismatch] 오류).'
-    - '한쪽 발표·주장 뒤에 상대측 반응을 이을 때는 "이에 대해"·"한편"으로 시작한다. "반면"은 수치·성질의 대조에만 쓴다(사용자 의견 UF-108, 린트 [contrast-conjunction] 경고).'
+    - '한쪽 발표·주장 뒤에 상대측 반응을 이을 때는 "이에 대해"로 잇는다 — "한편"은 쓰지 않는다(사용자 의견 UF-174). "반면"은 수치·성질의 대조에만 쓴다(사용자 의견 UF-108, 린트 [contrast-conjunction] 경고). 문장 첫머리 접속사는 논리·구조를 잇는 곳에만, 나열·전환용 "그리고·또한·이어서·게다가·그래서"는 붙이지 않는다(UF-174).'
     - '막(장면 kind act)은 도입 → 본문 → 정리로 짓는다(사용자 의견 UF-104·UF-115). 도입 role intro 2~3문장: 왜 지금 이 이야기인가, 앞 막과의 연결(bridge 문장도 도입으로 센다). 정리 role outro 1~2문장: 무엇이 바뀌었나, 다음 막으로 넘기는 질문. 사건 문장 뒤에는 출처가 말하는 "왜"(동기·원인) 문장을 붙인다 — 출처 없는 "왜"는 쓰지 않는다. 콜드 오픈은 kind cold, 마무리는 kind ending(도입·정리 규칙 밖). 미달이면 린트 [act-frame] 오류.'
     - '보도 출처는 문장마다 붙이지 않는다(사용자 의견 UF-117, rules script_schema.attribution_mode: credits) — "~에 따르면", "~는 보도했습니다/전했습니다" 없이 "~했습니다", "~입니다"로 쓰고, 출처는 엔딩 크레딧의 장면별 "보도 출처"와 카드 출처 줄이 진다. 귀속을 남기는 것은 셋뿐이다: ① 당사자의 발언·주장·발표("러시아 국방부는 … 밝혔습니다", "트럼프 대통령은 … 말했습니다") ② 자료마다 다른 논쟁 수치의 자료 이름("케이플러 자료로는 …, 크레아 집계로는 …") ③ 분석·추정·전망의 기관("카네기 국제평화재단은 … 분석했습니다"). 실측 수치는 평서로 쓴다(린트 [press-attribution] 경고).'
-  connectives: [그래서, 따라서, 그러므로, 그렇지만, 하지만, 그러나, 반면, 게다가, 또한, 그리고, 이어서, 이후, 그 뒤, 이에 대해, 이에, 그런데, 다만, 결국, 한편, 특히, 더욱이, 오히려, 물론, 즉, 이처럼, 이렇게, 그러면서, 동시에, 그 결과, 이 때문에, 이로 인해, 그러자, 그럼에도]   # v5.5.0 개정(2026-10-03) — 자연스러운 접속어 추가, 프롬프트에 이 목록 그대로 노출
+  connectives: [그래서, 따라서, 그러므로, 그렇지만, 하지만, 그러나, 반면, 게다가, 또한, 그리고, 이어서, 이후, 그 뒤, 이에 대해, 이에, 그런데, 다만, 결국, 특히, 더욱이, 오히려, 물론, 즉, 이처럼, 이렇게, 그러면서, 동시에, 그 결과, 이 때문에, 이로 인해, 그러자, 그럼에도]   # v5.5.0 개정(2026-10-03) — 자연스러운 접속어 추가, 프롬프트에 이 목록 그대로 노출   # 한편 삭제 = v7.4.0 D-0310(사용자 의견 UF-174, 중간선거 트랙)
   # v7.4.0 back_and_forth D-1007 §2(UF-303 "너무 접두사를 무분별하게 쓰는거 같은데 … 조정해") — 하한 강제(connective_min_ratio·[flow-sparse])와 [flow-overuse] 삭제(P2).
   # 원인 실측: 이란 휴전 v3b 자막 55%·중국 수출통제 59% 가 접속어로 시작. 값은 임시(감독 — 날리지식 레퍼런스 실측이 오면 값만 바꾼다)
   connective_initial_max_ratio: 0.15   # 첫 어절이 connectives 인 문장 비율 상한(초과 = [connective-initial] 오류). D610 — UF-303 · 날리지식 분석 §3.3(claude/video-analysis-2026 dd414e81) 실측 19/146 = 13.0%
@@ -158,8 +160,15 @@ script_vocab:
   fixed_targets: [정유소, 정제소, 공장, 기지, 설비, 펌프장, 터미널, 발전소, 저장고, 저장소, 항만, 항구, 다리, 교량, 유전, 가스전, 송유관, 변전소]
   moving_targets: [무인기, 드론, 미사일, 항공기, 전투기, 헬기, 차량, 선박, 유조선, 함정, 순항미사일]
   contrast_heads: [반면]
+  # v7.4.0 back_and_forth D-0309(C12-2) — 선거 영상 장치. election_markers 가 원고에 있으면 선거 영상으로 본다
+  election_markers: [중간선거, 총선, 대선, 대통령 선거, 지방선거, 선거 결과]
+  election_basics: {terms_all: [[임기], [뽑, 선출]], within_ratio: 0.35}   # UF-163 "왜 하는지, 뭘 뽑는지" — 앞 35 % 안에 임기·선출 설명 문장 → 없으면 [election-basics-missing] 오류
+  counting_banned: [개표 중, 개표중, 개표가 끝나지, 개표가 끝나야, 미확정]   # UF-181·182 — 선거 영상 원고·화면에 쓰지 않는다([counting-wording] 오류·checks screen_wording hard). 승자 발표 전 선두 = counting_label
+  counting_label: 유력                                                  # UF-182(D530) "사실상 유력" — rules bars.counting_note 와 같아야 한다(테스트)
+  outlet_display: {엔비씨: NBC, 씨비에스: CBS, 에이피: AP, 비비씨: BBC, 씨엔엔: CNN, 엔피알: NPR, 에이비씨: ABC, 폭스뉴스: Fox News, 로이터: Reuters}   # UF-180 — 화면(text·이벤트 글자)엔 오른쪽 표기, 발음(tts)엔 왼쪽 음차([outlet-display] 오류·screen_wording)
+  symbol_terms: [당나귀, 코끼리]                                         # UF-164 — 이 말이 나오는 문장엔 사진·영상·컷아웃·휘장 뱃지 중 하나([symbol-media-missing] hard, checks symbol_media)
   statement_verbs: [밝혔, 말했, 전했, 주장, 발표했, 보도했]
-  contrast_hint: '한쪽 발표 뒤 상대측 반응은 "이에 대해"·"한편"으로 잇는다. "반면"은 수치·성질 대조에만'
+  contrast_hint: '한쪽 발표 뒤 상대측 반응은 "이에 대해"로 잇는다("한편" 금지, UF-174). "반면"은 수치·성질 대조에만'
 # v7.4.0 back_and_forth D-0229 §2.2(UF-105 "시점을 건너뛰는 섹션이 나오면 천천히 전환·호흡·시점 변경 설명") — 시점 전환 장치.
 # 전환(D-0230 B, 장면 경계) = 이웃 장면의 stage(이야기 무대) 가 다름, 또는 장면 대표 날짜(문장 날짜 중앙값) 차 ≥ jump_days. 경계의 앞 장면 마지막 문장·
 # 뒤 장면 첫 문장에 role: bridge 가 없으면 린트 [transition-bridge] 오류. 장면 안 문장이 중앙값과 in_scene_jump_days 이상 멀고 role: background 가 아니면 [transition-in-scene] 경고. bridge 문장 앞에는 bridge_pause_sec 호흡(음악만, script.timeline), 날짜 배지는 xfade(engine.hud), 카메라 이동 ≥ camera_move_min_sec(checks).
@@ -412,6 +421,8 @@ direction_grammar:         # v4.7.0 back_and_forth D-0104 D2(a) — 연출 문�
   - '가격·추이·통계 문장에는 알맞은 차트를 건다 — 시간에 따른 변화 = 선 차트(panel dual_line, 출처 있는 실측값, 촘촘한 날짜 라벨은 x_label_rotate), 전체 대비 비율 = 도트(panel dots), 단일 지표 = 큰 숫자 카드(bigs). 값은 출처가 있는 것만, 주장 수치는 주장 주체를 패널 문구에 적는다(v5.4.0, 사용자 지시 2026-10-02, 검사 정직성 4종 hard).'
   - '주문(order.yaml) data.series 에 있는 시리즈는 반드시 데이터 패널(dual_line 등 series[].record)로 그린다. 이전 승인 연출(track_v*)의 데이터 패널도 그대로 이어 간다. 일부러 빼려면 direction drops 에 {record, reason} 을 적는다(사용자 의견 UF-126, 검사 [series-unused]·[panel-dropped] hard).'
   - '패널(그래프·도표)이 떠 있는 동안에는 계단식 카드·기사·사진·인용·뱃지를 두지 않는다 — 패널 앞에 끝내거나 뒤에 시작한다. 같은 수치는 패널 점·자막이 맡는다(사용자 의견 UF-129, 검사 [card-over-panel] hard).'
+  - '주별(1급 행정구역) 결과는 area 로 칠한다 — src 출처 줄 필수(매체·집계 시각), race(senate·governor) 필수, AP 등 콜이 없는 주는 col muted·status counting(빗금), 확정 주만 dem·rep. 색·상태·band 는 프로젝트 data/state_results.yaml 과 같아야 한다 — band 는 데이터 득표 차로 정해진다(rules area.band_margin_pts, 다르면 [area-data-mismatch] hard). 동→서 차례 등장은 items[].delay(초). 알파·두께 수치는 쓰지 않는다(rules area, band 이름만).'
+  - '주별 득표 결과 문장에는 bars(후보별 득표율 막대 — 2~3줄 rows[name·col·pct], race·code·status·src 필수)를 그 주 위에 둔다. 값은 프로젝트 data/state_results.yaml(names_ko·parties·pct)과 같게([bars-data-mismatch] hard), 축척은 모든 주 동일(코드가 정한다), 4초 이상([bars-hold]). 카메라가 그 주에 도착한 뒤, 마커 라벨·패널·사진·기사와 겹치지 않게(side 로 자리, [bars-overlap] hard). 픽셀·색 수치는 쓰지 않는다(v7.4.0 D-0303, UF-179).'
 
   - '이야기의 주인공 인물 뱃지는 처음 소개된 뒤 그 인물이 이야기 중심인 동안 같은 자리에 머문다 — 문장마다 다시 띄우거나 자리를 바꾸지 않는다. 새 인물이 들어오면 옆에 더하고, 이야기에서 빠지면 그때 내린다. 머무는 인물을 다시 부르는 문장에는 pulse(그 이름의 word 앵커)로 고리만 퍼뜨린다. 숙청·처형·사망이 확인된 사실 문장에는 mark strike(mark_t = 그 말), 의문·미확인을 말하는 문장에는 mark question — 추정을 strike 로 그리지 않는다. (v7.4.0 UF-402 — 모든 장르, 영상 분석 장치)'
   - '가설·후보·시나리오처럼 확인되지 않은 목록은 checklist style open 으로 건다 — 번호 칸을 먼저 비워 보이고 at(각 항목을 말하는 word 앵커)에 채운다. 체크 표시는 확인된 사실 목록(style check)에만. (v7.4.0 UF-402 — 모든 장르, 영상 분석 장치)'
@@ -475,6 +486,8 @@ pacing:                    # v4.11.0 back_and_forth D-0118 §1(사용자 위임 
       - cutout
       - article
       - post
+      - area               # v7.4.0 D-0290 — 주 채움 등장
+      - bars               # v7.4.0 D-0303 — 득표율 막대 등장
       - country            # 강조·하이라이트(국가)
       - boom               # 강조(타격 링)
       - flight             # v7.3.0 비행·착탄
@@ -1122,6 +1135,8 @@ colors:                    # 09 §7
   green: "#8fd08a"
   muted: "#a9b0bd"
   amber: "#ffb347"
+  dem: "#4a86e8"              # v7.4.0 D-0290 §3-2 — 민주당(area 채움 전용, 글자 아님)
+  rep: "#e8504a"              # v7.4.0 D-0290 §3-2 — 공화당(area 채움 전용, 글자 아님)
   water: "#7fc4ff"            # v3 render3 C["water"] (v2.1.0 추가 — 코드 상수에서 이관)
   badge_bg: "#1b2a3a"         # v3 badge_at 원판 바탕 (v2.1.0 추가)
   panel_cover: [0.025, 0.03, 0.045, 0.8]
@@ -1141,6 +1156,8 @@ colors:                    # 09 §7
       green: "#2f6a2a"
       muted: "#555e6e"
       amber: "#885000"
+      dem: "#1753b5"        # v7.4.0 D-0290 — 공통값과 같은 색상(hue), 밝기만 낮춤
+      rep: "#b51d17"
       water: "#005eae"
       white: "#1f2125"      # 지도 위 마커 이름(흰 글자 → 짙은 글자)
       gold_text: "#68480f"  # 지도 위 마커 부제 글자
@@ -1238,6 +1255,26 @@ labels:                    # 04 §6·§7
   capitals_only: true
   admin_names: false
   capital_exclude_ko: [양곤]    # Natural Earth 가 수도로 함께 표기한 옛 수도(미얀마 수도는 2006년부터 네피도) — 수도 표기에서 뺀다
+  # v7.4.0 back_and_forth D-0303 §1(사용자 의견 UF-167 "도시 이름들 보다 주 이름" · UF-168 "흰색 테두리가 너무 작은 글씨에는 맞지 않는", DECISIONS D525).
+  # 주(1급 행정구역) 이름 표기 모드 — direction stage_config.mercator.admin1_labels 로 고른다(없으면 기본). subtle = v7.3 값 그대로(골든·옛 영상 불변).
+  # prominent = 주 이름 크게(본토 전체 w60 까지), 도시는 화면당 6개·초점 나라 안·넓은 화면에선 수도만·작은 글자 테두리 얇게. 대비 미달 글자는 기존 국소 보정(label_contrast_fix)이 다시 그린다
+  # v7.4.0 back_and_forth D-0311(사용자 의견 UF-175 "확대·축소 때 도시 이름이 나왔다 사라지거나 … 깜빡깜빡", DECISIONS D533) — 숏 단위 라벨 일정(engine/labels_plan.py).
+  # 프레임마다 라벨을 다시 고르지 않는다: 숏 시작에 고르고, 이동 중엔 유지(폭 이력), 새 라벨은 숏 끝까지 남을 때만, 퇴장한 라벨은 그 숏에 다시 안 나온다
+  stability: {fade_sec: 0.75, min_hold_sec: 2.0, lod_hysteresis: 1.25, sample_every_frames: 4, max_events_per_shot: 8, still_eps: 0.002}   # still_eps = 표본 사이 폭·중심 변화가 이보다 작으면 멈춤(새 라벨은 멈춘 뒤에만)   # [label-flicker] hard·[label-churn] warning   # fade_sec 0.5 → 0.75 = 2026-12-05 main 병합, UF-159 ×1.5(transition.element_fade_min_sec 하한)
+  small_text_halo_max: 1.0   # v7.4.0 D-0309(UF-168) — 10px 이하 지명 글자의 흰 테두리 상한(admin1 모드 cities.halo·size≤10 모드 halo). 넘으면 규칙 로드 오류
+  admin1_mode_default: subtle
+  admin1_modes:
+    subtle: {below_w: 8.5, size: 9.5, font: sans, alpha: 0.42, halo: 1.8, halo_a: 0.8}
+    prominent:
+      below_w: 61
+      size: 13
+      font: sansb
+      alpha: 0.9
+      halo: 0.9
+      halo_a: 0.5
+      color: ink               # v7.4.0 back_and_forth D-0305(DECISIONS D527) — 본토 w60 짙은 채움 위 회색 주 이름이 약함 → 마커 이름과 같은 잉크 토큰
+      marker_sub: ink          # v7.4.0 back_and_forth D-0304(DECISIONS D526) — 마커 부제를 잉크색(테마 white 토큰)으로. 주 채움(dem·rep) 위 금색 부제 대비 미달(R-0306 실측) — halo 는 키우지 않는다(UF-168)
+      cities: {max_per_frame: 6, foreign: false, capitals_only_above_w: 40, size: 9.5, halo: 0.6, alpha: 1.0}   # alpha 1.0 — 얇은 테두리에서 대비(map_contrast) 확보
 
 geo:                       # D29(back_and_forth D-0019) — 지오 자산 단계(geo.prep)
   # v7.4.0 D-0634 §2(RENDER-AP-040) — AWS terrarium z9 이상은 해안을 낀 타일의 바다가 0 m(수심 없음)이고 옆 먼바다 타일은 수심이 있어
@@ -1397,7 +1434,7 @@ credits:                   # D-0030(D35) — 권리 레지스트리 종류별 �
   music_description: 'Music: "{name}" — {author} ({license})'          # 설명란 footer 의 {music} 자리(v3 description.yaml 문구와 같은 결과)
 
 registries:                # 15 §3 P10 — 여기 없는 타입을 연출이 쓰면 오류, 있는데 렌더러가 없으면 오류
-  event_types: [marker, route, tanker_loop, barrier, ships, boom, country, badge, panel, dip, photo, clip, cutout, article, post, primitive, series, backdrop, island, cascade, quote, flight, rank]   # rank = v7.4.0 D-1003 §3(구성 무대 순위 막대 층 — 레코드 categorical에서 직접). flight = v7.3.0 D-0206(비행·꼬리선·착탄 링·위성 인셋, 사용자 결정 D232). island = v5.1.0 D-0126 Q1(차트 아일랜드 — 뷰포트 카메라 = stage: timeline 숏), backdrop = v5.1.0 D-0121 §B·D-0123(backdrop 무대 배경 사진, 미디어 레지스트리 photo), post = v3.2.0 복귀(D26, 18 §5), primitive = v4.2.0 D-0081(id → registries.primitives), series = v4.3.0 D-0084(시간축 무대, 데이터 레코드), cascade = v5.3.0 D-0139(겹침 카드, 사용자 결정 D116·D117), quote = v5.4.0 정규(인물 발언 인용, 사용자 결정 2026-10-02)
+  event_types: [marker, route, tanker_loop, barrier, ships, boom, country, area, bars, badge, panel, dip, photo, clip, cutout, article, post, primitive, series, backdrop, island, cascade, quote, flight, rank]   # area·bars = v7.4.0 중간선거 트랙 D-0290·D-0303(주 채움·득표율 막대). rank = v7.4.0 D-1003 §3(구성 무대 순위 막대 층 — 레코드 categorical에서 직접). flight = v7.3.0 D-0206(비행·꼬리선·착탄 링·위성 인셋, 사용자 결정 D232). island = v5.1.0 D-0126 Q1(차트 아일랜드 — 뷰포트 카메라 = stage: timeline 숏), backdrop = v5.1.0 D-0121 §B·D-0123(backdrop 무대 배경 사진, 미디어 레지스트리 photo), post = v3.2.0 복귀(D26, 18 §5), primitive = v4.2.0 D-0081(id → registries.primitives), series = v4.3.0 D-0084(시간축 무대, 데이터 레코드), cascade = v5.3.0 D-0139(겹침 카드, 사용자 결정 D116·D117), quote = v5.4.0 정규(인물 발언 인용, 사용자 결정 2026-10-02)
   event_types_planned: [occupied, arc, channel, shield, tl, particles, flash, dots, line, arrow]   # v1/v2 이식 후보(미구현 = 사용 불가). movers = v7.3.0 flight 로 대체(D-0206 §1-2)
   panel_kinds: [relation, statement, timeline, precedent, versus, dots, gantt, dual_line, fork, checklist, network]   # relation = v3 refusal 일반화, 뒤 6종 = v2 차트 이식(D-0032)
   panel_kinds_planned: []
@@ -1408,7 +1445,7 @@ registries:                # 15 §3 P10 — 여기 없는 타입을 연출이 �
   series_styles: [step, line, band, projection, bars, stack, range, dumbbell, diverging, slope]
   series_styles_detail_only: [dumbbell, diverging, slope]
   island_kinds: [chart, column_detail, structure]   # structure = v7.4.0 D-1003 §3(구성 무대 뷰포트 — 카메라 = stage: structure 숏)
-  accents: [gold, us, ru, teal, muted, green, amber]
+  accents: [gold, us, ru, teal, muted, green, amber, dem, rep]   # dem·rep = v7.4.0 D-0290 §3-2(area 채움 전용 — 글자 색 아님)
   stages: [mercator, timeline, backdrop, structure, studio]   # studio = v7.4.0 UF-902·UF-903(D910 — 스튜디오 무대, engine/stage_studio.py: 밝은 회색 호리존트·점 격자·조명, 사진 배경 이벤트 없음). structure = v7.4.0 D-1003 §3(구성 무대 — 순위 가로 막대, engine/stage_structure.py). backdrop = v5.1.0 D-0123(사진 배경 무대, engine/stage_backdrop.py). v4.1.0 D-0076 — 무대(engine.stage). 없는 무대 = 오류, 있는데 구현(STAGE_CLASSES)이 없음 = 오류(P10). timeline = v4.3.0 D-0084 작업 3
   stages_planned: [chart_wall, flow, document]   # v4.2.0 D-0081 — 20 §2.1 무대 카탈로그(구현 전). 장르 프로필 proposed 만 참조 가능, 연출에서 쓰면 오류
   primitives: [statement_diff, dot_plot, site_diagram, process_lane, doc_excerpt, era_numeral]   # era_numeral = v7.4.0 UF-401 ③(큰 연도 숫자). process_lane·doc_excerpt = v7.4.0 UF-400(영상 분석 — 과정 도식·1차 문서 발췌), 실렌더 스케치 사용자 승인 UF-401(2026-11-02 "승인. 매우 만족"). site_diagram = v4.4.0 dmz_mine_2026 사용자 요청(현장 개념도, 벡터).  dot_plot = v4.4.0 D-0090 작업 3(사용자 승인 대기 — provenance elements.approval pending). v4.2.0 D-0081 — 새 시각 요소(engine/primitives/<id>.py, 20 §4.2). 이벤트 type: primitive + id. 없는 id = 오류, 있는데 모듈 없음 = 오류(P10)
@@ -2432,6 +2469,91 @@ flight:                    # v7.3.0 back_and_forth D-0206·D-0225(사용자 결�
     # 처음부터 고정(미끄러짐 0). 없을 때만 sticky + 보간. 표적 표지(같은 자리 marker) 라벨 상자는 늘 장애물(D-0305 ①)
     predict_keyframes: true
     move_headroom: 0.75          # 보간 시간은 move_sec 이 하한 — 거리가 길면 최고 속도 ≤ jump_px_max × 0.75 가 되게 늘린다(geo 콘티 판 v2.1: 0.6초 보간이 25px/프레임)
+
+area:                      # v7.4.0 back_and_forth D-0290 §3(감독 결정 D515) — 1급 행정구역(주) 채움 이벤트(engine/layers/areas.draw_area). 설계 px(480p).
+  # 값 = 감독 확정 D518(R-0296 light·dark 컷 눈 확인). band 는 연출이 고르지 않는다 — 데이터 득표 차로 정해지고 [area-data-mismatch] 가 대조(P8, D-0293 §3)
+  alpha_bands: {lean: 0.32, solid: 0.5, landslide: 0.74}   # 채움 알파(band 이름 → 값). 감독 확정 D518(D-0293 §3 — landslide 0.68 → 0.74)
+  outline: [[2.4, 0.05], [1.1, 0.16], [0.55, 0.8]]         # 외곽선 3단 [두께 px, 알파] — draw_country 와 같은 방식(글로우 → 선). v7.4.0 D-0303 §2(사용자 의견 UF-169 "테두리 라인 두께 얇게, 투박") — 옛 [[5.0,0.08],[2.2,0.22],[0.9,0.85]]
+  outline_max_px: 2.5      # v7.4.0 D-0309(UF-169 "투박해") — outline 가장 굵은 단 상한(px). 넘으면 규칙 로드 오류
+  fade_sec: 0.6            # 항목 등장(t0 + delay)·퇴장(t1) 페이드
+  hatch: {spacing: 7.0, width: 1.1, alpha: 0.55}            # status counting = muted 채움 위 사선 빗금(개표 중)
+  max_items_warn: 40       # 한 area 이벤트 항목이 이보다 많으면 [area-dense] 경고(감독 결정 D-0292 30 → 40 — 콜드 오픈 상원 35·주지사 36 이 한 이벤트인 설계)
+  band_margin_pts: {lean_below: 5, solid_below: 15}   # D518 — 득표 차(포인트) 5 미만 lean · 15 미만 solid · 그 이상 landslide. counting = lean 고정
+  cols: [dem, rep, muted]  # [area-col] — area 가 쓸 수 있는 색(그 외 = hard)
+  data_file: data/state_results.yaml   # [area-data-mismatch] 대조 기준(프로젝트 기준 상대 경로)
+
+thumbnail:                 # v7.4.0 back_and_forth D-0320(사용자 의견 UF-177, DECISIONS D540, CLAUDE.md C13) · UF-923·UF-924(D938) — engine.thumbnail. 설계 px(480p)
+  # 규약 정본 = CLAUDE.md C13(중간선거 트랙 2026-11-06, 사용자 판정 UF-178 "썸네일 아주 만족해"). 11-17 UF-923 "옅은 테두리를 썸네일로 하기로 규약을 정한거 같은데"
+  # · UF-924 "이미지 외곽에서 몇 px 들어와서 그려지는 고급진 테두리" 도 이 규약을 가리킨다(D938 은 이 트랙이 병합되기 전이라 앞선 기록을 못 찾았다).
+  # 타이틀 카드와 같은 장면·같은 그리기 함수(engine.fullcards — skin 무대 draw_title_skin, 옛 무대 draw_title_card). 제목만 title_scale 배,
+  # 폭 > W × title_card.max_w_ratio 면 띄어쓰기에서 2줄(어절 안 자르기 금지), 2줄도 넘으면 줄임(title_card.title_min_size 미만 = 오류).
+  # 묶음(머리 줄·제목·선·부제·날짜) 세로 중심은 타이틀 카드 그대로. engine.mux 가 완성본과 함께 out/thumbnail.png·jpg 를 쓴다(UF-923).
+  title_scale: 1.6
+  title_at: 0.6              # 렌더 썸네일 바탕 시각 = 타이틀 카드 구간의 이 비율(D938 — 등장이 끝나고 퇴장 전). 카드 글자는 완전히 보이는 상태로 그린다
+  title_line_gap: 1.08
+  max_lines: 2
+  # 금빛 얇은 한 줄 + 옅은 바깥 번짐(고급 = 절제). inset = 가장자리에서 안으로 들어온 거리(8 미만 = 스키마 오류, UF-924 "외곽 테두리가 아니라")
+  border: {inset: 22, width: 1.2, radius: 2, alpha: 0.9, glow_width: 4, glow_alpha: 0.14}
+  jpg_quality: 92
+  jpg_max_bytes: 2000000     # 유튜브 썸네일 한도 2 MB
+  width: 1280
+  height: 720
+  # v7.4.0 back_and_forth D-0321(사용자 판정 UF-178 "썸네일 아주 만족해. 지정경제학적 테마와 전쟁사/역사물에 대한 테마는 색조만 살짝 다르게", CLAUDE.md C13).
+  # 테마 = 색 값만. 구성·크기·테두리 기하는 위 공통 값. 영상 본편 타이틀 카드(engine.fullcards.draw_fullcards)는 테마를 쓰지 않는다 — 썸네일만.
+  # gradient_rgb·gold·subtitle_rgb = 옛(어두운) 타이틀 카드(dark·light·slate 고정 프로젝트, --from-video). geo_econ = us_midterms 합격본(md5 b8830301)과 바이트 동일.
+  # skin_veil_rgb·skin_gold = 밝은 타이틀 카드(C0.0 skin 무대 — 새 영상). geo_econ = 지금 타이틀 카드 흰 장막 그대로, war_history = 살짝 따뜻하게(중간선거 트랙 병합 때 정한 값 — 감독 눈 확인 대상)
+  theme_default_by_genre: {geopolitics: geo_econ, macro_monetary: geo_econ, economy: geo_econ, earnings: geo_econ,
+                           military: war_history, war_history: war_history, history: war_history}
+  theme_fallback: geo_econ
+  themes:
+    geo_econ:        # 지정학·경제 — 현행 타이틀 카드 색
+      gradient_rgb: [0.01, 0.015, 0.03]
+      gold: null
+      subtitle_rgb: [0.92, 0.9, 0.88]
+      skin_veil_rgb: [1.0, 1.0, 1.0]
+      skin_gold: [0.72, 0.58, 0.35]
+    war_history:     # 전쟁사·역사 — 살짝 따뜻하게(색조만)
+      gradient_rgb: [0.03, 0.02, 0.012]
+      gold: [0.78, 0.63, 0.36]
+      subtitle_rgb: [0.93, 0.89, 0.84]
+      skin_veil_rgb: [1.0, 0.98, 0.95]
+      skin_gold: [0.70, 0.53, 0.30]
+
+delivery_package:          # v7.4.0 back_and_forth D-0320(UF-177 "영상 줄때 매번 … 제목, 설명, 태그, 썸네일") — tools/deliver_package.py. 한도 = 유튜브
+  items: [title, description, tags, thumbnail]
+  title_max_chars: 100
+  description_max_chars: 5000
+  tags_max_chars: 500        # 유튜브 계산: 태그 글자 + 쉼표 + 띄어쓰기 있는 태그는 따옴표 2
+  hashtags_count: 3
+  key_links_max: 4           # 설명문 주요 링크 수(전체 목록은 out/description_full.txt)
+
+bars:                      # v7.4.0 back_and_forth D-0303 §3(사용자 의견 UF-179 "주별 선거 결과 … 막대그래프로 직관적으로", DECISIONS D525) — engine/layers/bars.py. 설계 px(480p)
+  # 지도 위 작은 막대 상자(이야기 안에 박힌 데이터 — 기준 작품 문법). 막대 길이 = pct/100 × 막대 폭(모든 주 같은 축척). 연출은 side·rows 만(픽셀 금지, P8)
+  box_w: 214
+  pad: 7
+  row_h: 17
+  bar_h: 8
+  name_w: 70               # 이름 칸(고정 — 모든 주 같은 막대 축척. 넘치면 [bars-name-clip] hard)
+  pct_w: 34                # 숫자 칸(오른쪽 정렬)
+  name_size: 10
+  pct_size: 10
+  src_size: 9.5            # = layout_480p.min_font_px(glyph_size hard)
+  src_h: 13
+  radius: 5
+  gap_px: 16               # 앵커 점 ↔ 상자 간격
+  bg_a: 0.9                # 바탕 = 지도 테마 halo 색(light 흰빛·dark 어둠)
+  track_a: 0.1             # 막대 바탕(100 % 자리) — 글자색 알파
+  grow_sec: 0.8            # 막대 자라기
+  row_stagger_sec: 0.15
+  fade_sec: 0.6   # 0.4 → 0.6 = 2026-12-05 main 병합, UF-159 ×1.5(transition.element_fade_min_sec 하한)
+  hold_min_sec: 4.0        # [bars-hold] hard — 보이는 시간 하한
+  counting_dash: [3.0, 2.0]   # status counting = 막대 끝 점선 덧그림 + 출처 줄에 counting_note
+  counting_note: "유력"      # v7.4.0 사용자 결정 UF-182·D530(D-0308) — AP 승자 발표 전 선두 = "유력"(UF-181 "개표 중" 금지)
+  side_order: [right, left, below, above]   # 연출 side 가 화면 밖이면 이 차례로 첫 맞는 자리(결정적). 다 벗어나면 [bars-offscreen] hard
+  safe_margin_px: 6
+  cols: [dem, rep, muted]
+  data_file: data/state_results.yaml   # [bars-data-mismatch] 대조 기준(area 와 같은 파일)
+
 island:                    # v5.1.0 back_and_forth D-0123 §1·D-0126(Q1~Q4 A) — backdrop 무대 위 내용물 상자(아일랜드) 공통 규칙. engine/island.py. 설계 px(480p)
   # v7.4.0 back_and_forth D-1010 §1(사용자 의견 UF-305 "차트를 감싸는 외곽 라인이 너무 타이트하게 붙어있는 점") — 아일랜드 안쪽 여백(감독 명세).
   # 상자 크기·자리(boxes)는 그대로, 내용 영역(구성 무대·시간축 뷰포트)을 이만큼 안으로. 글자·행 크기는 줄이지 않는다(UF-304). 검사 [island-inner-pad] hard
@@ -2613,7 +2735,7 @@ genre_prompt:              # v4.4.0 D-0090 작업 1 — 장르 프롬프트 층(
       - "정책 금리 계단·목표 범위 띠는 color_by: change(인상·인하·동결 색을 코드가 레코드 변화로 정한다). 시장 금리·물가 선은 fixed."   # v4.4.0 D-0091 ②
 
 data:                      # v4.3.0 D-0084 작업 1 — 데이터 레코드(docs/handoff/20 §5.1, schemas/data_models.py:SeriesRecord). 이 목록 밖 값 = 로드 오류(15 P6)
-  units: ["%", "%p", "bp", "억 달러", "지수", "명", "원", "달러/갤런", "mb/d", "kb/d", "건", "척", "ton", "조 원", "십억 달러", "달러", "곳", "배", "개"]   # 개 = v7.4.0 감독 결정 D508(china_tech_export_controls_2026 dots 패널 "기술 40개 중 14개"). 건·척 = v7.4.0 D-0229 §4.3(점 패널 "몇 척 중 몇 척", UF-113). mb/d·kb/d = v7.3.0 D232 U4(하루 백만·천 배럴, 정제 처리량·경유 수출). v5.3.1 달러/갤런 = 미국 경유 소매가(EIA GASDESW, valdai-2026). 화면 단위(20 §5.3 "단위를 화면에 표시")
+  units: ["%", "%p", "bp", "억 달러", "지수", "명", "원", "달러/갤런", "mb/d", "kb/d", "건", "척", "ton", "조 원", "십억 달러", "달러", "곳", "배", "개", "석"]   # 석 = v7.4.0 감독 결정 D524(us_midterms_2026 dots 패널 "상원 100석" — 의석 수, R-0305·D-0302). 개 = v7.4.0 감독 결정 D508(china_tech_export_controls_2026 dots 패널 "기술 40개 중 14개"). 건·척 = v7.4.0 D-0229 §4.3(점 패널 "몇 척 중 몇 척", UF-113). mb/d·kb/d = v7.3.0 D232 U4(하루 백만·천 배럴, 정제 처리량·경유 수출). v5.3.1 달러/갤런 = 미국 경유 소매가(EIA GASDESW, valdai-2026). 화면 단위(20 §5.3 "단위를 화면에 표시")
   # v7.4.0 D-0241 §3(UF-122 "십자가 처럼 보이는 t를 쓰지 말고 ton으로") — 화면 무게 단위는 ton. 숫자 뒤 t 가 화면 문자열에 남으면 [unit-ton-glyph] hard
   unit_ton_pattern: '(?<![A-Za-z])(\d|[만천억백])\s?t(?![A-Za-z])'
   licenses_allowed: [us_gov_public_domain, cc_by_4, press_cited, public_filing, private_only_market_data, kogl_1, kr_public_work]   # kr_public_work = v7.4.0 D-1006(국가기관 업무상 공공저작물 — 저작권법 제24조의2, 공공누리 표시 없는 국회예산정책처 발간물. 수치만 레코드, 표 이미지는 옮기지 않는다). kogl_1 = v7.4.0 D-1003(공공누리 제1유형 — 출처 표시, 정부 예산 문서). public_filing·private_only_market_data = v7.4.0 D-0278 §4.2(E3) — 공개 공시 기록(DART/EDGAR, 사실 데이터)·시세(재배포 제한 — 비공개 시청 D264, license_note 에 약관 메모). 재배포 가능한 공개 라이선스만(20 §5.1 "시리즈마다 이용 조건 확인"). press_cited = v7.3.0 D232 U4 — 보도 인용값(값 자체는 사실 인용, 값마다 cited 필수)
@@ -2905,15 +3027,6 @@ golden:                    # v3.6.0 D-0066 작업 4 · D-0067 요건 4 — 1080p
   # 남는 차이는 래스터 선명도(지형 ppd 216 vs 96, 사진 원본 해상도)와 글자 힌팅·안티에일리어싱뿐 → 최대 실측 + 여유 약 10%
   res_compare_mad_max: 0.02
 
-thumbnail:                 # v7.4.0 사용자 의견 UF-923·UF-924(D938 — "썸네일 이미지도 같이 줘. 제목이 표시 되는 이미지있지? 그거면 될거 같아. 그리고 내가 옅은 테두리를 썸네일로 하기로 규약을 정한거 같은데."
-  # · "저 이미지 외곽 테두리가 아니라 이미지 외곽에서 몇 px 들어와서 그려지는 고급진 테두리를 말하느거잖아")
-  # 썸네일 = 제목 카드 프레임(완성 영상과 같은 렌더러) + 안쪽 액자선. engine.mux 가 완성본과 함께 out/thumbnail.png 로 쓴다(engine.thumbnail).
-  # 액자선은 이미지 맨 가장자리에 붙이지 않는다 — 가장자리에서 inset 만큼 안으로 들어와 가는 선 한 줄로 그린다(inset 0 = 스키마 오류).
-  profile: final             # 출력 프로파일(config engine.final — 1280×720)
-  title_at: 0.6              # 제목 카드 구간의 이 비율 시각(등장이 끝나고 퇴장 전 — 제목·부제·날짜가 다 보일 때)
-  # 길이 = 설계 px(854×480). 720p 에서 inset 24px · 선 1.5px. rgb = skin.hairline 과 같은 잉크, alpha = 옅게
-  border: {inset: 16, w: 1.0, rgb: "#141820", alpha: 0.32}
-
 preview:                   # v3.3.0 D-0056 F6 — `--preview auto` 샘플. 짧은 영상에서 전면 카드만 뽑히지 않게 본편(문장 읽는 중) 컷 최소 수. golden 모드 무관
   min_body_cuts: 4
 
@@ -3015,6 +3128,9 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
     ft: {names: [파이낸셜타임스, Financial Times], domains: [ft.com]}
     bbc: {names: [BBC, 비비씨], domains: [bbc.com, bbc.co.uk]}
     cnn: {names: [CNN, 씨엔엔], domains: [cnn.com]}
+    nbc: {names: [엔비씨, NBC], domains: [nbcnews.com]}   # v7.4.0 D-0292 §2.2 — us_midterms_2026 귀속 매체
+    cbs: {names: [씨비에스, CBS], domains: [cbsnews.com]}
+    npr: {names: [엔피알, NPR], domains: [npr.org]}
   # v7.4.0 back_and_forth D-0251 §6.2-3·D-0252(사용자 의견 UF-135 ① "너무 차트만 나오기도 하고") — 차트·카드만 보이는 구간이 max_sec 를 넘으면 [chart-only-run] hard.
   # 모든 무대·장르, 콘티 판·프리뷰·전편 같은 키(C12-3). 지도 = 비차트(장소), timeline 무대의 시간축 = 차트. provenance chart_only_runs
   chart_only_run:
@@ -3036,8 +3152,8 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
     max_sec: 18
     step_sec: 0.1
     appear_hold_sec: 4
-    element_types: [photo, clip, cutout, article, quote, panel, badge, island, backdrop, inset, cascade, primitive, series]   # card 이벤트는 v7.4.0 D-0306(UF-148)에서 폐지 — main 병합 때 뺌
-    appear_types: [marker, route, country]
+    element_types: [photo, clip, cutout, article, quote, panel, badge, island, backdrop, inset, cascade, primitive, series, bars]   # card 이벤트는 v7.4.0 D-0306(UF-148)에서 폐지 — main 병합 때 뺌. bars = v7.4.0 D-0303(득표율 막대 상자 — 화면 요소)
+    appear_types: [marker, route, country, area]   # area = 주 채움(country 와 같은 지도 위 나타남 — 2026-12-05 중간선거 트랙 병합)
     # 회귀 기준 면제 = qa_checks.regression_refs 한 곳(v7.4.0 D-0311 — main 병합 때 옛 exempt_projects 를 regression_ref_checks 로 옮김)
     director_line: "화면 요소(사진·기사·인용·패널·뱃지 등) 없이 지도·자막만 이어지는 구간은 {max_sec}초 이하 — 넘으면 사진 한 장이나 새 지도 요소를 넣는다(검사 [element-gap] hard, UF-160)."
   # v7.4.0 사용자 의견 UF-161(D-0289 "경로 개략, 좌표 비공개 라는 문구는 빼") — 지도 라벨에 고지 낱말 금지. 고지는 엔딩 카드 표기 행(end_card.notice_*)으로만. [label-banned-terms] hard
@@ -3104,17 +3220,17 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
   # 콜드 오픈(타이틀 카드 전)·타이틀·엔딩 카드·카메라 이동(move)·dip 전환 중은 제외. provenance visual_void 에 구간 목록. 값 = 감독 제안(D-0312)
   visual_void_max_sec: 5
   visual_void_step_sec: 0.1
-  visual_void_types: [marker, route, flight, badge, photo, clip, cutout, article, post, quote, panel, island, cascade, primitive, series, boom, ships, tanker_loop, barrier]
+  visual_void_types: [marker, route, flight, badge, photo, clip, cutout, article, post, quote, panel, island, cascade, primitive, series, boom, ships, tanker_loop, barrier, area, bars]   # area·bars = 중간선거 트랙 새 이벤트(2026-12-05 병합 — C7 세 곳 동시·P10)
   regression_refs:
     hormuz_korea: "v3 골든 회귀 기준(사용자 합격본 2026-09-28, 화소 골든 25컷) — 고치면 골든이 바뀐다"
     fed_timeline_demo: "시간축 엔진 검증용 데모(배포 영상 아님) — 미디어 없는 순수 차트 픽스처"
   # v7.4.0 UF-903 ③(사용자 "이 테마로 할지 저 테마로 할지 고민 하지 말고") — [map-theme-legacy] hard: 지도 테마는 장르 기본값(porcelain) 하나.
   # direction stage_config.mercator.theme 이 장르 기본값과 다르면 실패 — 아래 옛 프로젝트(이 결정 전에 테마를 고정해 둔 추적 프로젝트)만 그대로 둔다
-  map_theme_legacy_projects: [china_tech_export_controls_2026, diesel_road_2026, hormuz_korea, iran_ceasefire_2026]
+  map_theme_legacy_projects: [china_tech_export_controls_2026, diesel_road_2026, hormuz_korea, iran_ceasefire_2026, us_midterms_2026]   # us_midterms_2026 = 2026-12-05 중간선거 트랙 병합(11-05 영상, UF-903 전에 light 고정 — 감독 결정 D515)
   # v7.4.0 D-0630 §2(UF-261 "지도가 확대될때 해상도가 크게 낮아지네") — [basemap-upscale] hard. 화면 장치 px/도 ÷ 지형 원천 실효 px/도(레벨·타일 줌 256·2^z/360 중 작은 값)가 max_ratio 넘게 max_sec 넘게 이어지면 실패. step_sec 표본
   basemap_upscale: {max_ratio: 1.5, max_sec: 0.75, step_sec: 0.25}
   sea_tile_step: {step_sec: 1.0, band_px: 2, gap_px: 1, min_run_px: 30, max_step: 8.0, sea_blue_minus_red: 25, sea_erode_px: 4, ctrl_px: 6}
-  regression_ref_checks: [basemap_upscale, media_density, chart_only_run, plot_height, axis_empty_band, text_restates_narration, photo_subject_unmatched, photo_subject_background, chart_overload, element_hold, media_overlap, media_sentence_span, map_opening, map_cover_share, map_event_covered, spoken_number_visible, element_gap, badge_hold, panel_part_hold, map_still]   # spoken_number_visible = v7.4.0 UF-304·R-0611(감독 수용) — 검사는 약화하지 않고 데모 고정물만 예외. 합성 fed 데모(음성 없음, 합성 시각)에서 핀 3개가 단 없이 점만(pin_labels.dropped)·카메라가 다른 해를 비춰 8.98%·5.33%·3.35% 가 라벨에 없음(데모 연출 불변, 기록만). map_event_covered = v7.4.0 D-1000 S3 — 골든 route teal 142.8초·marker 아덴만 147.1초가 사진 밑(골든 연출 불변, 기록만). media_sentence_span·map_opening·map_cover_share = v7.4.0 D-0470(UF-173) 골든 연출 불변. element_hold·media_overlap = v7.4.0 D-0462(UF-171·172) 골든 연출 불변(회귀 기준). text_restates_narration = v7.4.0 D-0316 ② 조사 떼기 뒤 골든 핀 '9월 8일 파병 반대 집회' 60%(골든 연출 불변)   # chart_overload = v7.4.0 D-0344 — fed 데모 두 층 0.30초 동시(데모 연출 불변, 기록만) element_gap = v7.4.0 UF-160(main 병합 — 옛 element_gap.exempt_projects, D-0311 한 곳 원칙). badge_hold = v7.4.0 UF-162, 감독 결정 D516(back_and_forth D-0293 §1, 미국 중간선거 트랙) — 골든 뱃지 '울산' 42.6~44.2초(1.6초), 뱃지 t1 을 늘리면 골든이 바뀐다(골든 연출 불변, 기록만).
+  regression_ref_checks: [basemap_upscale, media_density, chart_only_run, plot_height, axis_empty_band, text_restates_narration, photo_subject_unmatched, photo_subject_background, chart_overload, element_hold, media_overlap, media_sentence_span, map_opening, map_cover_share, map_event_covered, spoken_number_visible, element_gap, badge_hold, panel_part_hold, map_still, screen_wording]   # spoken_number_visible = v7.4.0 UF-304·R-0611(감독 수용) — 검사는 약화하지 않고 데모 고정물만 예외. 합성 fed 데모(음성 없음, 합성 시각)에서 핀 3개가 단 없이 점만(pin_labels.dropped)·카메라가 다른 해를 비춰 8.98%·5.33%·3.35% 가 라벨에 없음(데모 연출 불변, 기록만). map_event_covered = v7.4.0 D-1000 S3 — 골든 route teal 142.8초·marker 아덴만 147.1초가 사진 밑(골든 연출 불변, 기록만). media_sentence_span·map_opening·map_cover_share = v7.4.0 D-0470(UF-173) 골든 연출 불변. element_hold·media_overlap = v7.4.0 D-0462(UF-171·172) 골든 연출 불변(회귀 기준). text_restates_narration = v7.4.0 D-0316 ② 조사 떼기 뒤 골든 핀 '9월 8일 파병 반대 집회' 60%(골든 연출 불변)   # chart_overload = v7.4.0 D-0344 — fed 데모 두 층 0.30초 동시(데모 연출 불변, 기록만) element_gap = v7.4.0 UF-160(main 병합 — 옛 element_gap.exempt_projects, D-0311 한 곳 원칙). badge_hold = v7.4.0 UF-162, 감독 결정 D516(back_and_forth D-0293 §1, 미국 중간선거 트랙) — 골든 뱃지 '울산' 42.6~44.2초(1.6초), 뱃지 t1 을 늘리면 골든이 바뀐다(골든 연출 불변, 기록만).
   # v7.4.0 D-0229 §2.6(UF-113 "몇 척중 몇척은 제재 대상임을 그래픽으로") — 문장에 "N 척 중·가운데 M" 문형이 있는데 그 문장 구간에 dots·versus 패널·series 가 없으면 warning ratio_graphic
   ratio_patterns:
     - '(\d+|[일이삼사오육칠팔구십백천만]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|스물)\s*(척|곳|건|명|개|대|기)\s*(중|가운데)'

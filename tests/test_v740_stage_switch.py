@@ -61,6 +61,7 @@ class _SynthAssets(Assets):
         self.plc = [place]
         self.plc_rank, self.plc_pop = np.array([1]), np.array([1_000_000])
         self.plc_cap, self.plc_cap0 = np.array([True]), np.array([True])
+        self.plc_cap_main = np.array([True])   # geo.pkl cap_main(v7.4.0 UF-918 — skin 지도는 지금의 수도만). 2026-12-05 병합 때 합성 자산에 보탬(1f860f9e 에서도 이 키가 없어 실패)
 
 
 def _direction(raw: dict[str, Any], **over: Any) -> dict[str, Any]:

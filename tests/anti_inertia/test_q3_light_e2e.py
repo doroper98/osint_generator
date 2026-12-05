@@ -2,7 +2,7 @@
 
 `projects/hormuz_korea` 를 임시 폴더에 링크로 펼치고 direction 의 stage_config.mercator 만 light(사유 포함)로 바꾼다.
 `geo.prep --theme light` 로 assets/theme_light 를 만든 뒤 `engine.render --preview golden` → 25컷 md5(25_END 도장 가림) =
-`docs/handoff/reports/phaseUF921/hormuz_light_baseline.json`(v7.4.0 UF-921 재기준 D940, 옛 phaseD0329·phaseD0325·phaseD0306·phaseQ3). provenance map_theme(light·direction — UF-903 뒤 장르 기본값 porcelain 과 달라 사유 적힌 override warning 한 줄, 옛 기록: 장르와 같아 override warning 없음),
+`docs/handoff/reports/phaseUF175/hormuz_light_baseline.json`(v7.4.0 중간선거 트랙 병합 재기준 2026-12-05, 옛 phaseUF921(UF-921 D940)·phaseD0329·phaseD0325·phaseD0306·phaseQ3). provenance map_theme(light·direction — UF-903 뒤 장르 기본값 porcelain 과 달라 사유 적힌 override warning 한 줄, 옛 기록: 장르와 같아 override warning 없음),
 지도 대비 hard 0. 자산이 없는 컨테이너에서는 test_provenance_e2e 처럼 **오류로 실패**한다(조용히 넘어가지 않는다).
 """
 
@@ -73,8 +73,9 @@ class LightE2ETest(unittest.TestCase):
             self.assertEqual(next(i for i in chk["items"] if i["id"] == "map_contrast")["count"], 0)
             # v7.4.0 D-0306 — card 7개 삭제로 7컷 바뀐 phaseD0306 기준선(changed_vs_prev). 옛 기준선 = phaseQ3
             # v7.4.0 D-0325 — 전환 ×1.5 로 2컷 바뀐 phaseD0325 기준선. 옛 = phaseD0306
+            # v7.4.0 중간선거 트랙 병합(2026-12-05, UF-175 숏 단위 지명 라벨 일정 D-0311) — dark·light 각 8컷의 지명 라벨 상자만 바뀐 phaseUF175 기준선. 옛 = phaseUF921
             # v7.4.0 UF-921(D940) — 선 머리 보간으로 6컷 바뀐 phaseUF921 기준선. 옛 = phaseD0329
-            base = json.loads((REPO / "docs/handoff/reports/phaseUF921/hormuz_light_baseline.json").read_text(encoding="utf-8"))
+            base = json.loads((REPO / "docs/handoff/reports/phaseUF175/hormuz_light_baseline.json").read_text(encoding="utf-8"))
             want = {c["png"]: c.get("md5_masked") or c["md5"] for c in base["cuts"]}
             masked = {c["png"] for c in base["cuts"] if c.get("mask")}
             got = {p.name: (_masked_md5(p, base["stamp_box"], base["mask_pad_px"]) if p.name in masked else hashlib.md5(p.read_bytes()).hexdigest())

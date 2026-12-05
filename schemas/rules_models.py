@@ -81,6 +81,19 @@ class ScriptVocab(_Strict):
     contrast_heads: list[str] = Field(min_length=1)     # 대조 접속어 문장 머리
     statement_verbs: list[str] = Field(min_length=1)    # 앞 문장이 발표·주장이면 [contrast-conjunction] 경고
     contrast_hint: str = Field(min_length=1)
+    # v7.4.0 D-0309(C12-2, UF-163·164·171·172·173)
+    election_markers: list[str] = Field(default_factory=list)
+    election_basics: Optional["ElectionBasics"] = None
+    counting_banned: list[str] = Field(default_factory=list)
+    counting_label: Optional[str] = None
+    outlet_display: dict[str, str] = Field(default_factory=dict)
+    symbol_terms: list[str] = Field(default_factory=list)
+    # 회귀 기준 면제는 qa_checks.regression_ref_checks 한 곳(중간선거 트랙 병합 — 옛 wording_exempt_projects 삭제, D-0311·D901)
+
+
+class ElectionBasics(_Strict):
+    terms_all: list[list[str]] = Field(min_length=1)   # 각 묶음 중 하나씩 모두 들어 있는 문장
+    within_ratio: float = Field(gt=0, le=1)
 
 
 class TempoRules(_Strict):
@@ -1402,6 +1415,8 @@ class Colors(_Strict):
     green: str
     muted: str
     amber: str
+    dem: str                 # v7.4.0 D-0290 §3-2 — area 채움 전용
+    rep: str
     water: str
     badge_bg: str
     panel_cover: Color4
@@ -1423,6 +1438,42 @@ class Fonts(_Strict):
     glyph_fallback: dict[str, str] = Field(default_factory=dict)   # v7.4.0 D-0250(UF-131) — 글꼴 키 → 그 글꼴에 없는 글자를 그릴 글꼴 키
 
 
+class Admin1Cities(_Strict):
+    """v7.4.0 D-0303 §1(UF-167·168) — prominent 모드의 도시 지명. 주 이름이 주인공이라 도시는 적게·작게·얇은 테두리."""
+
+    max_per_frame: int = Field(ge=0)
+    foreign: bool                      # False = province_countries(초점 나라) 밖 도시 제외
+    capitals_only_above_w: float       # 이 폭(도)보다 넓으면 수도(주도·나라 수도)만
+    size: float = Field(gt=0)
+    halo: float = Field(ge=0)          # 작은 글자 흰 테두리(UF-168 — 얇게)
+    alpha: float = Field(gt=0, le=1)   # 도시 글자 불투명도(subtle 은 v3 0.82)
+
+
+class Admin1Mode(_Strict):
+    """v7.4.0 D-0303 §1 — 1급 행정구역(주·도) 이름 표기 한 벌. subtle = v7.3 값 그대로(골든·옛 영상), prominent = 주 이름이 주인공(UF-167)."""
+
+    below_w: float = Field(gt=0)       # 화면 폭(도)이 이보다 좁을 때 표시
+    size: float = Field(gt=0)
+    font: Literal["sans", "sansm", "sansb"]
+    alpha: float = Field(gt=0, le=1)
+    halo: float = Field(ge=0)
+    halo_a: float = Field(ge=0, le=1)
+    cities: Optional[Admin1Cities] = None   # None = 도시 지명 기존 규칙 그대로(subtle)
+    color: Literal["admin_label", "ink"] = "admin_label"   # v7.4.0 D-0305(D527) — 주 이름 색: admin_label = 테마 회색(v7.3), ink = 테마 white 토큰(짙은 채움 위)
+    marker_sub: Literal["gold", "ink"] = "gold"   # v7.4.0 D-0304(DECISIONS D526) — 마커 부제 색: gold = 테마 gold_text(v7.3), ink = 테마 white 토큰(주 채움 위 대비)
+
+
+class LabelStability(_Strict):
+    """v7.4.0 D-0311(UF-175) — 숏 단위 라벨 일정(engine/labels_plan.py)."""
+
+    fade_sec: float = Field(gt=0)
+    min_hold_sec: float = Field(gt=0)
+    lod_hysteresis: float = Field(ge=1)
+    sample_every_frames: int = Field(ge=1)
+    max_events_per_shot: int = Field(ge=1)
+    still_eps: float = Field(gt=0)
+
+
 class LabelRules(_Strict):
     border_lod_w: float
     admin1_fade_w: Range2
@@ -1438,6 +1489,24 @@ class LabelRules(_Strict):
     capitals_only: bool = False
     admin_names: bool = True
     capital_exclude_ko: list[str] = Field(default_factory=list)   # 자료가 수도로 표기했지만 지금 수도가 아닌 곳(한글 이름)
+    # v7.4.0 back_and_forth D-0303 §1(사용자 의견 UF-167·168, DECISIONS D525) — 주 이름 표기 모드. 고르기 = direction stage_config.mercator.admin1_labels
+    small_text_halo_max: Optional[float] = None   # v7.4.0 D-0309(UF-168)
+    stability: Optional[LabelStability] = None     # v7.4.0 D-0311(UF-175) — 없으면 프레임별 선택(옛 규칙 파일)
+    admin1_modes: dict[str, Admin1Mode] = Field(default_factory=dict)
+    admin1_mode_default: str = "subtle"
+
+    @model_validator(mode="after")
+    def _admin1(self) -> "LabelRules":
+        if self.admin1_modes and self.admin1_mode_default not in self.admin1_modes:
+            raise ValueError(f"labels.admin1_mode_default {self.admin1_mode_default!r} 가 admin1_modes 에 없다")
+        hm = self.small_text_halo_max
+        if hm is not None:   # UF-168 — 작은 지명 글자 흰 테두리 상한
+            for k, m in self.admin1_modes.items():
+                if k != "subtle" and m.size <= 10 and m.halo > hm:
+                    raise ValueError(f"labels.admin1_modes.{k}.halo {m.halo} > small_text_halo_max {hm}(UF-168)")
+                if m.cities is not None and m.cities.size <= 10 and m.cities.halo > hm:
+                    raise ValueError(f"labels.admin1_modes.{k}.cities.halo {m.cities.halo} > small_text_halo_max {hm}(UF-168)")
+        return self
 
 
 class GazetteerRules(_Strict):
@@ -2025,7 +2094,7 @@ class BadgeHold(_Strict):
     min_hold_sec: float = Field(gt=0)
     handoff_sec: float = Field(ge=0)
     handoff_types: list[str] = Field(default_factory=list)
-    director_line: str                                # {min_hold_sec} 자리
+    director_line: str                                # {min_hold_sec} 자리 · 회귀 기준 면제 = qa_checks.regression_ref_checks(D516 의 옛 exempt_projects 삭제)
 
 
 class GridTextCross(_Strict):
@@ -2301,23 +2370,6 @@ class CatalogRules(_Strict):
     mp4_comment: str = Field(min_length=1)  # mp4 메타데이터 표식 — deliver(engine.mux)가 보면 거부
     sample_every_sec: float = Field(gt=0)   # 요소 표(out/catalog_frames.json) 표본 간격
     label: CatalogLabel
-
-
-class ThumbnailBorder(_Strict):
-    """썸네일 안쪽 액자선(v7.4.0 UF-924 — 이미지 맨 가장자리가 아니라 inset 만큼 안으로 들어온 가는 선). 길이 = 설계 px(854×480)."""
-
-    inset: float = Field(ge=8, le=40)    # 가장자리에서 안으로 들어온 거리 — 가장자리에 붙인 선(0)은 규약 밖이라 오류
-    w: float = Field(gt=0, le=2.5)       # 가는 선 — 굵은 띠는 규약 밖
-    rgb: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
-    alpha: float = Field(gt=0, le=0.5)   # '옅은' 테두리 — 0.5 를 넘는 진한 선은 규약 밖
-
-
-class ThumbnailRules(_Strict):
-    """v7.4.0 UF-923·UF-924(D938) — 썸네일 = 제목 카드 프레임 + 안쪽 액자선(engine.thumbnail, mux 가 완성본과 함께 쓴다)."""
-
-    profile: str
-    title_at: float = Field(gt=0, lt=1)
-    border: ThumbnailBorder
 
 
 class PreviewRules(_Strict):
@@ -3054,6 +3106,134 @@ class FlightRules(_Strict):
     def _model_kinds(self) -> "FlightRules":
         if not set(self.model.size_px) <= set(self.icon.shapes) or not set(self.model.lines) <= set(self.icon.shapes):
             raise ValueError("flight.model: size_px·lines 의 종류는 icon.shapes 에 있어야 한다")
+        return self
+
+
+class AreaHatch(_Strict):
+    spacing: float = Field(gt=0)
+    width: float = Field(gt=0)
+    alpha: float = Field(ge=0, le=1)
+
+
+class AreaBandMargin(_Strict):
+    lean_below: float = Field(gt=0)
+    solid_below: float = Field(gt=0)
+
+
+class ThumbnailBorder(_Strict):
+    """금빛 얇은 테두리(설계 px, 색 = 테마 gold·skin_gold). 최외곽에서 inset 만큼 안쪽에 한 줄 + 옅은 바깥 번짐(CLAUDE.md C13).
+    v7.4.0 UF-924(D938) — 이미지 맨 가장자리에 붙인 선은 규약 밖: inset 8 설계px 미만이면 규칙 로드 오류."""
+
+    inset: float = Field(ge=8, le=40)    # UF-924 "이미지 외곽에서 몇 px 들어와서" — 가장자리 선(0~7) 거부
+    width: float = Field(gt=0, le=2.5)   # 얇은 선(UF-177 "금빛 얇은 선") — 굵은 띠는 규칙 로드 오류
+    radius: float = Field(ge=0)
+    alpha: float = Field(gt=0, le=1)
+    glow_width: float = Field(ge=0)
+    glow_alpha: float = Field(ge=0, le=0.3)
+
+
+class ThumbnailTheme(_Strict):
+    """v7.4.0 back_and_forth D-0321(사용자 판정 UF-178 "색조만 살짝 다르게 … 일관된 디자인", CLAUDE.md C13) — 색 값만.
+    기하·크기 키는 _Strict(extra=forbid) 라 모델 오류. gold null = C["gold"](공통 금색)."""
+
+    gradient_rgb: tuple[float, float, float]
+    gold: Optional[tuple[float, float, float]] = None
+    subtitle_rgb: tuple[float, float, float]
+    # skin 무대(C0.0 밝은 타이틀 카드, engine.fullcards.draw_title_skin) — 흰 장막 색·안쪽 금빛 선 색(v7.4.0 중간선거 트랙 병합)
+    skin_veil_rgb: tuple[float, float, float]
+    skin_gold: tuple[float, float, float]
+
+
+class ThumbnailRules(_Strict):
+    """v7.4.0 back_and_forth D-0320(사용자 의견 UF-177 "썸네일은 제목 페이지에서 제목을 좀 더 키우고 … 금빛 얇은 선 테두리", CLAUDE.md C13)
+    · UF-923·UF-924(D938, engine.mux 가 완성본과 함께) — engine.thumbnail. 장면·글자 배치 = 영상 타이틀 카드(engine.fullcards
+    draw_title_skin·draw_title_card) 그대로, 제목만 title_scale 배."""
+
+    title_scale: float = Field(gt=1.0, le=2.5)
+    title_at: float = Field(gt=0, lt=1)   # v7.4.0 UF-923(D938) — 렌더 썸네일 바탕 시각 = 타이틀 카드 구간의 이 비율
+    title_line_gap: float = Field(gt=0.8, le=1.6)   # 2줄 기준선 간격(em)
+    max_lines: Literal[1, 2] = 2
+    border: ThumbnailBorder
+    jpg_quality: int = Field(ge=60, le=100)
+    jpg_max_bytes: int = Field(gt=0)
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+    theme_default_by_genre: dict[str, str] = Field(default_factory=dict)   # 장르(order.yaml genre) → 테마. 없는 장르 = theme_fallback
+    theme_fallback: str
+    themes: dict[str, ThumbnailTheme] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _theme_refs(self) -> "ThumbnailRules":
+        bad = sorted({v for v in self.theme_default_by_genre.values() if v not in self.themes} | ({self.theme_fallback} - set(self.themes)))
+        if bad:
+            raise ValueError(f"thumbnail 테마 이름이 themes 에 없다: {bad}")
+        return self
+
+
+class DeliveryPackageRules(_Strict):
+    """v7.4.0 back_and_forth D-0320(UF-177 "영상 줄때 매번 만들어서 주는 규칙으로 하자. 제목, 설명, 태그, 썸네일") — tools/deliver_package.py.
+    네 항목 중 하나라도 없거나 한도를 넘으면 오류(P6)."""
+
+    items: list[Literal["title", "description", "tags", "thumbnail"]] = Field(min_length=4, max_length=4)
+    title_max_chars: int = Field(gt=0)
+    description_max_chars: int = Field(gt=0)
+    tags_max_chars: int = Field(gt=0)
+    hashtags_count: int = Field(ge=1)
+    key_links_max: int = Field(ge=1)
+
+
+class BarsRules(_Strict):
+    """v7.4.0 back_and_forth D-0303 §3(UF-179) — 후보별 득표율 막대(bars). 설계 px(480p). engine/layers/bars.py·engine/checks 만 읽는다."""
+
+    box_w: float = Field(gt=0)
+    pad: float = Field(ge=0)
+    row_h: float = Field(gt=0)
+    bar_h: float = Field(gt=0)
+    name_w: float = Field(gt=0)
+    pct_w: float = Field(gt=0)
+    name_size: float = Field(gt=0)
+    pct_size: float = Field(gt=0)
+    src_size: float = Field(gt=0)
+    src_h: float = Field(gt=0)
+    radius: float = Field(ge=0)
+    gap_px: float = Field(ge=0)
+    bg_a: float = Field(ge=0, le=1)
+    track_a: float = Field(ge=0, le=1)
+    grow_sec: float = Field(gt=0)
+    row_stagger_sec: float = Field(ge=0)
+    fade_sec: float = Field(gt=0)
+    hold_min_sec: float = Field(gt=0)
+    counting_dash: tuple[float, float]
+    counting_note: str = Field(min_length=1)
+    side_order: list[Literal["right", "left", "below", "above"]] = Field(min_length=1)
+    safe_margin_px: float = Field(ge=0)
+    cols: list[str] = Field(min_length=1)
+    data_file: str = Field(min_length=1)
+
+
+class AreaRules(_Strict):
+    """v7.4.0 back_and_forth D-0290 §3 — 1급 행정구역 채움(area). 설계 px(480p). engine/layers/areas.draw_area·engine/checks 만 읽는다."""
+
+    alpha_bands: dict[Literal["lean", "solid", "landslide"], float]
+    outline: list[tuple[float, float]] = Field(min_length=1)
+    fade_sec: float = Field(gt=0)
+    hatch: AreaHatch
+    max_items_warn: int = Field(ge=1)
+    band_margin_pts: AreaBandMargin
+    cols: list[str] = Field(min_length=1)
+    data_file: str = Field(min_length=1)
+    outline_max_px: Optional[float] = None   # v7.4.0 D-0309(UF-169)
+
+    @model_validator(mode="after")
+    def _outline(self) -> "AreaRules":
+        if self.outline_max_px is not None and max(w for w, _ in self.outline) > self.outline_max_px:
+            raise ValueError(f"area.outline 가장 굵은 단 {max(w for w, _ in self.outline)} > outline_max_px {self.outline_max_px}(UF-169)")
+        return self
+
+    @model_validator(mode="after")
+    def _bands(self) -> "AreaRules":
+        if set(self.alpha_bands) != {"lean", "solid", "landslide"}:
+            raise ValueError(f"area.alpha_bands 는 lean·solid·landslide 셋: {sorted(self.alpha_bands)}")
         return self
 
 
@@ -5648,7 +5828,6 @@ class VideoRules(_Strict):
     registries: Registries
     audio: AudioRules
     preview: PreviewRules          # v3.3.0 — D-0056 F6
-    thumbnail: ThumbnailRules      # v7.4.0 — UF-923·UF-924(D938) 썸네일(제목 카드 + 안쪽 액자선)
     animatic: AnimaticRules        # v4.9.0 — D-0108 콘티 판
     catalog: CatalogRules          # v7.4.0 — D-0251 카탈로그 판
     golden: GoldenRules            # v3.6.0 — D-0066 작업 4
@@ -5667,6 +5846,10 @@ class VideoRules(_Strict):
     cascade: CascadeRules                # v5.2.0 — 겹침 카드(사용자 재구성 2026-10-01, v5.3.0 D-0139 채택)
     quote_center: QuoteCenterRules       # v5.3.1 — 인물 발언 중앙 인용(시안, valdai-2026 한정)
     flight: FlightRules                  # v7.3.0 — 비행·착탄·위성 인셋(D-0206)
+    area: AreaRules                      # v7.4.0 — 주(1급 행정구역) 채움(D-0290)
+    bars: BarsRules                      # v7.4.0 — 후보별 득표율 막대(D-0303, UF-179)
+    thumbnail: ThumbnailRules            # v7.4.0 — 썸네일(D-0320, UF-177)
+    delivery_package: DeliveryPackageRules   # v7.4.0 — 전달 패키지 네 항목(D-0320, UF-177)
     border_glow: BorderGlowRules         # v5.3.1 — 국경선 글로우(시안, direction stage_config.mercator.border_glow)
     flag_fill: FlagFillRules             # v7.4.0 UF-900 R2·UF-901(D904) — country 국기 채움
     data: DataRules                # v4.3.0 — D-0084 작업 1
@@ -5687,6 +5870,9 @@ class VideoRules(_Strict):
         bad = sorted(set(self.pacing.static_window.change_kinds) - set(self.registries.event_types) - {"camera"})
         if bad:
             raise ValueError(f"pacing.static_window.change_kinds 가 registries.event_types(+camera) 에 없다: {bad}")
+        bad = sorted(set(self.area.cols) - set(self.registries.accents))
+        if bad:
+            raise ValueError(f"area.cols 가 registries.accents 에 없다: {bad}")   # v7.4.0 D-0290
         bad = sorted(set(self.genre_prompt.stage_grammar) - set(self.registries.stages))
         if bad:
             raise ValueError(f"genre_prompt.stage_grammar 의 무대가 registries.stages 에 없다: {bad}")

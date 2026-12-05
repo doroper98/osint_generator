@@ -43,6 +43,13 @@ def features(keys: list[CamKey], events: list[dict]) -> dict:
            if (fl := [e for e in events if e["type"] == "flight"]) else {}),   # v7.3.0 D-0206 §4 — 비행·인셋 사용 수(없으면 기록 없음, P5)
         **({"flag_fill": sorted({e["flag"] for e in ff})} if (ff := [e for e in events if e["type"] == "country" and e.get("fill") == "flag"])
            else {}),   # v7.4.0 UF-900 R2 — 국기 채움에 쓴 국기(없으면 기록 없음, P5)
+        **({"area": {"events": len(ar), "items": sum(len(e["items"]) for e in ar),
+                     "counting": sum(1 for e in ar for i in e["items"] if i["status"] == "counting")}}
+           if (ar := [e for e in events if e["type"] == "area"]) else {}),   # v7.4.0 D-0290 §3-7 — 주 채움 사용 수(없으면 기록 없음, P5)
+        **({"bars": {"events": len(bs), "counting": sum(1 for e in bs if e["status"] == "counting"),
+                     "codes": sorted({f"{e['code']}:{e['race']}" for e in bs}),
+                     "side_auto": sorted(f"{e['code']}:{e['race']} {e['side_auto']}→{e['side']}" for e in bs if e.get("side_auto"))}}
+           if (bs := [e for e in events if e["type"] == "bars"]) else {}),   # v7.4.0 D-0303 §3 — 득표율 막대 사용 수(없으면 기록 없음, P5)
         **({"route_cross_exempt": ex} if (ex := [{"label": e.get("label"), **e["route_cross_exempt"]} for e in events
                                                   if e.get("route_cross_exempt")]) else {}),   # v5.21.11 D-0203 — 적용된 면제(P5)
     }
@@ -215,7 +222,12 @@ def emblem_usage(events: list[dict], emblem_flag: Callable[[str], str | None]) -
                 used.add(img)
             else:
                 fallback[img] = fb
-    return {"used": sorted(used), "flag_fallback": dict(sorted(fallback.items()))}
+    from engine.entities import load_emblem_registry  # noqa: PLC0415 — v7.4.0 D519 권리 예외 기록(P5)
+
+    reg = load_emblem_registry().emblems
+    exc = {i: {"user_exception": reg[i].user_exception, "scope": reg[i].exception_scope} for i in sorted(used)
+           if i in reg and reg[i].user_exception is not None}
+    return {"used": sorted(used), "flag_fallback": dict(sorted(fallback.items())), **({"rights_exceptions": exc} if exc else {})}
 
 
 def build(plan: Plan, keys: list[CamKey], events: list[dict], repo_version: str, stages: dict[str, bool],

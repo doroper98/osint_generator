@@ -137,6 +137,7 @@ class SkinMapRenderTest(unittest.TestCase):
         A.plc = [place]
         A.plc_rank, A.plc_pop = np.array([1]), np.array([1_000_000])
         A.plc_cap, A.plc_cap0 = np.array([True]), np.array([True])
+        A.plc_cap_main = np.array([True])   # geo.pkl cap_main(v7.4.0 UF-918). 2026-12-05 병합 때 합성 자산에 보탬(1f860f9e 에서도 이 키가 없어 실패)
         A.theme = "porcelain"
         cls.A = A
         cls.st = MercatorStage(A, config={"theme": "porcelain", "theme_reason": "시험"})

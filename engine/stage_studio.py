@@ -200,7 +200,7 @@ class StudioStage:
                 ctx.arc(float(px), py, rad, 0, math.tau)
             ctx.fill()
 
-    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0) -> None:
+    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0, t: "float | None" = None) -> None:
         """라벨 없음(무대는 장식 — 내용은 아일랜드·카드)."""
 
     def lod_rules(self) -> dict[str, Any]:

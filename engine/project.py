@@ -560,6 +560,18 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
         attach_world(events, map_st, chart_stage)   # type: ignore[arg-type]
     except ValueError as ex:   # 앵커 키가 무대와 다름(지도 핀을 시간축에, 등) = 오류(P10, D-0085)
         raise ProjectError(f"앵커 오류: {ex}") from ex   # 앵커(lon·lat) → 월드 좌표. 레이어·검사기는 이 값과 View 만 쓴다(D-0076 작업 3)
+    from engine.layers.bars import resolve_sides  # noqa: PLC0415
+
+    resolve_sides(events, R.stage, cams, FPS)   # v7.4.0 D-0303 §3 — bars 자리(마커 이름표·화면 밖 회피, 코드가 고른다)
+    if (cams is not None and R.stage.name == "mercator" and getattr(R.stage, "assets", None) is not None
+            and load_rules().labels.stability is not None):   # v7.4.0 D-0311(UF-175) — 숏 단위 지명 라벨 일정(렌더 전 1회, 결정적)
+        from engine.labels_plan import build_plan  # noqa: PLC0415
+
+        R.stage.label_plan = build_plan(R.stage, cams, keys, events, n, FPS)
+        (proj / "out").mkdir(parents=True, exist_ok=True)   # 기록(결정적 — 병렬 구간 워커가 같은 내용을 쓴다, 임시 파일 → 교체)
+        tmp = proj / "out" / f".labels_plan.{id(R)}.json"
+        tmp.write_text(json.dumps(R.stage.label_plan.to_json(), ensure_ascii=False), encoding="utf-8")
+        tmp.replace(proj / "out" / "labels_plan.json")
     R.cache["backdrop"] = backdrop_report(events, R.assets.media_assets)   # v5.1.0 D-0123 §3 — checks backdrop_rights·backdrop_repeat·provenance
     R.cache["stage_choice"] = doc.stage_choice()                          # v5.1.0 D-0123 §2 — checks stage_choice(warning)
     _check_quotes(proj, events)      # v4.4.0 — statement_diff 문구 = intake 원문(D-0090 작업 4)

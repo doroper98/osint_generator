@@ -463,7 +463,7 @@ class TimelineStage:
         for s, x, kind in self.tick_items(view):
             text(ctx, s, x, bot + K.tick.dy, K.tick.size, K.tick.font, skin.INK if kind == "year" else skin.INK3, alpha, 0, "c")
 
-    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0) -> None:
+    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0, t: "float | None" = None) -> None:
         T = TIMELINE  # noqa: N806
         if skin.active():
             self._draw_labels_skin(ctx, view, alpha)

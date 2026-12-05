@@ -193,3 +193,57 @@ stroke 4px (#ff4d5e, 0.3a) + 1.4px (0.95a)
 - 엔딩 카드 맨 아래 한 줄(D85 방식)로 "비행 경로·출발 위치는 개략 표현" 을 알린다(연출·크레딧 몫).
 - 콘티 판은 같은 기하, 인셋만 원형 자리표시 `[인셋: mid]`.
 - `arc`(탄도 궤적·고도 단면)는 여전히 planned — `flight` 는 평면 개략 비행이다.
+
+## v7.4.0 — 주(1급 행정구역) 채움 `area` (back_and_forth D-0290 §3, 감독 결정 D515)
+
+선거 결과처럼 주(州) 단위 사실을 지도 위에 색으로 입힌다. 새 무대(Albers 등)를 만들지 않고 mercator 무대 그대로 — 카메라가 연속 세계 안에서 주로 들어간다(C0).
+렌더러 `engine/layers/areas.draw_area`, 수치 `rules area`(값 복사 금지 — 키만 인용).
+
+| 항목 | 규칙 | 근거 |
+|---|---|---|
+| 지오 | `geo.prep` 가 NE `iso_3166_2` 를 admin1 항목 `code` 로 보존 → `MercatorStage.adm_rings(country, code)` | 옛 geo.pkl(code 없음)에 area 가 오면 `StageError` — 다시 `geo.prep`(P6) |
+| 필드 | `country`·`race`(senate·governor)·`src`(출처 줄 필수)·`items[code·col·band·status·delay]` | 연출은 band 이름만, 알파·두께 수치 금지(P8) |
+| 색 | `col` ∈ `rules area.cols`(dem·rep·muted). dem·rep = `registries.accents`·`colors`(+`themes.light`) — 채움 전용 | 글자 색 아님 |
+| 알파 | `area.alpha_bands[band]` — band 는 데이터 득표 차로 정해진다(`area.band_margin_pts`, D518) | 연출이 고르지 않는다(P8) |
+| 외곽선 | `area.outline` 3단(draw_country 와 같은 방식) | |
+| 개표 중 | `status: counting` = muted 채움 위 사선 빗금(`area.hatch`) | 콜 없는 결과를 확정처럼 칠하지 않는다 |
+| 등장 | 항목마다 t0 + `delay` 에 `area.fade_sec` 페이드 | 동→서 차례 등장 |
+
+- 레이어 순서: `country` 바로 뒤(`engine.registry.MAP_LAYER_ORDER`). 콘티 판도 같은 기하.
+- 검사(hard, `engine/checks` 키 `area`): `[area-code-missing]` · `[area-src-missing]` · `[area-col]` · `[area-data-mismatch]`(프로젝트 `rules area.data_file` = `data/state_results.yaml`, 모델 `schemas/election_models.py`) · `[area-overlap]`. 경고 `area_dense`(`area.max_items_warn`).
+- provenance `features_used.area` = {events, items, counting}.
+- 외곽선 값은 v7.4.0 D-0303 §2(사용자 의견 UF-169 "테두리 라인 두께 얇게, 투박")로 얇아졌다 — `area.outline` 키를 본다.
+
+## v7.4.0 — 후보별 득표율 막대 `bars` (back_and_forth D-0303 §3, 사용자 의견 UF-179, DECISIONS D525)
+
+"주별 선거 결과를 … 막대그래프로 직관적으로" — 지도 위 그 주 옆 작은 상자에 후보 2~3줄 가로 막대(이야기 안에 박힌 데이터, 기준 작품 문법).
+렌더러 `engine/layers/bars.draw_bars`, 수치 `rules bars`(키만 인용).
+
+| 항목 | 규칙 | 근거 |
+|---|---|---|
+| 필드 | `lon·lat`(또는 `at_place`)·`side`·`race`·`code`·`status`·`src`(출처 줄 필수)·`rows[name·col·pct]` 2~3줄 | 연출은 side 이름만, 픽셀·색 수치 금지(P8) |
+| 축척 | 막대 길이 = pct/100 × 막대 폭 — 모든 주 같은 축척 | 한 세계(UF-135·138) |
+| 자리 | `bars_box` — 연출 side 가 화면 안이면 그대로, 아니면 `bars.side_order` 차례로 첫 맞는 자리. 상자는 `R.reserved`(지명이 피한다) | 다 벗어나면 `[bars-offscreen]` hard |
+| 개표 중 | `status: counting` = 막대 끝 점선 + 출처 줄에 `bars.counting_note` | 확정처럼 보이지 않게 |
+| 데이터 | `data/state_results.yaml` 의 `names_ko`·`parties`·`pct`(1위·2위 차례) | `[bars-data-mismatch]` hard |
+
+- 레이어 순서: `marker` 뒤·`badge` 앞(`MAP_LAYER_ORDER`). 콘티 판·카탈로그 판도 같은 렌더러.
+- 검사(hard, 키 `bars`): `[bars-src-missing]` · `[bars-data-mismatch]` · `[bars-hold]`(< `bars.hold_min_sec`) · `[bars-overlap]`(같은 시각 패널·사진·영상·기사·인용·카드, 마커 이름표와 상자 겹침) · `[bars-offscreen]` · `[bars-name-clip]`(이름이 고정 이름 칸 `bars.name_w` 를 넘침 — 칸은 축척 동일 위해 고정). 자리 = `resolve_sides`(렌더 전, 마커 이름표·화면 밖 회피, provenance `side_auto`). 경고 `bars_no_camera`(그 주가 화면 밖).
+- provenance `features_used.bars` = {events, counting, codes}.
+
+## v7.4.0 — 주 이름 표기 모드 `admin1_labels` (back_and_forth D-0303 §1, 사용자 의견 UF-167·168)
+
+`rules labels.admin1_modes` 두 벌 — `subtle`(기본, v7.3 값 그대로 = 골든 불변) · `prominent`(주 이름이 주인공: 크게·본토 전체 폭까지, 도시는 화면당 적게·초점 나라 안만·넓은 화면은 수도만·작은 글자 흰 테두리 얇게).
+고르기 = direction `stage_config.mercator.admin1_labels`. 초점 나라 = 프로젝트 `labels.yaml province_countries`, 도시 iso 대조 = `labels.yaml iso3`(없으면 오류, P6). 대비 미달 도시 글자는 기존 국소 보정(`label_contrast_fix`)이 다시 그린다.
+
+## v7.4.0 — 숏 단위 지명 라벨 일정 `labels_plan` (back_and_forth D-0311, 사용자 의견 UF-175)
+
+옛 방식은 프레임마다 LOD·충돌로 라벨 집합을 새로 골라, 확대·축소 중 지명이 나타났다 사라지고 새 라벨이 끼어들었다(깜빡임).
+지금은 렌더 전 한 번 `engine/labels_plan.build_plan` 이 숏(카메라 키 구간)마다 라벨이 보이는 구간을 정하고, `draw_labels(…, t)` 는 그 일정만 읽는다(결정적 — 병렬 구간 렌더도 같음).
+- 경계: `cut`(dip 포함) = 단단한 경계(라벨을 닫고 새로 시작, 페이드 없음) · `move`·`drift` = 부드러운 경계(라벨을 이어 간다).
+- 기존 라벨 유지: 폭 LOD 이력 `labels.stability.lod_hysteresis`. 화면 밖·마커/막대 상자에 덮이면 퇴장(페이드 `fade_sec`).
+- 새 라벨: 카메라가 멈춘 뒤에만(`still_eps`), 숏 끝까지 매 표본(`sample_every_frames`)에서 남을 때만 들인다. 퇴장한 라벨은 `min_hold_sec` 안에 다시 들이지 않는다.
+- 검사: `label_flicker`(hard — 재등장·`min_hold_sec` 미만 노출, 지도 무대에 일정이 없으면 실패) · `label_churn`(warning — 숏 안 새 등장 시각 > `max_events_per_shot`).
+- 산출: `out/labels_plan.json`(schema_version 1), provenance `features_used.label_plan` = {shots, labels, events}.
+- 시각 없는 호출(검사·아일랜드)은 옛 프레임 선택을 쓴다. 골든 기준선은 D-0312 로 교체(dark·light 각 8컷, 지명 상자만 차이, 옛 기준선 `*_pre_uf175.json`).
+

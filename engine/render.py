@@ -56,7 +56,7 @@ def log(msg: str) -> None:
 QA_CONTRAST = load_rules().qa_checks
 
 
-def render_frame(P: Project, i: int) -> tuple[cairo.ImageSurface, bytearray]:  # noqa: N803
+def render_frame(P: Project, i: int, thumb: "dict | None" = None) -> tuple[cairo.ImageSurface, bytearray]:  # noqa: N803
     """한 프레임. 모든 레이어는 설계 좌표(854×480)로 그리고, 장치 해상도는 여기서 한 번 건 변환(translate pad_x · scale k)이
     맡는다 — `px()` 의 전역 적용(v3.6.0 D-0067 A). k=1 이면 변환을 걸지 않는다(480p 항등)."""
     R = P.R  # noqa: N806
@@ -66,22 +66,23 @@ def render_frame(P: Project, i: int) -> tuple[cairo.ImageSurface, bytearray]:  #
         route_label_slots(P)
     sw = R.cache.get("stage_switch")
     if sw is None:
-        return _render_frame(P, i, P.cams[i], None)
+        return _render_frame(P, i, P.cams[i], None, thumb)
     from engine.direction import stage_at  # noqa: PLC0415
 
     name = stage_at(sw["track"], sw["main"], i / FPS)   # v7.4.0 R9(UF-902) — 이 프레임의 렌더 무대(지도 ↔ 스튜디오)
     if name == sw["main"]:
-        return _render_frame(P, i, P.cams[i], name)
+        return _render_frame(P, i, P.cams[i], name, thumb)
     st, cams = sw["alt"][name]
     main = R.stage
     R.stage = st   # 그 무대의 배경·라벨·테마를 그리는 동안만(레이어는 view.stage·R.stage 를 읽는다). 검사·provenance 는 주 무대 그대로
     try:
-        return _render_frame(P, i, cams[i], name)
+        return _render_frame(P, i, cams[i], name, thumb)
     finally:
         R.stage = main
 
 
-def _render_frame(P: Project, i: int, cam_i: object, active: str | None) -> tuple[cairo.ImageSurface, bytearray]:  # noqa: N803
+def _render_frame(P: Project, i: int, cam_i: object, active: str | None,
+                  thumb: "dict | None" = None) -> tuple[cairo.ImageSurface, bytearray]:  # noqa: N803
     """render_frame 본체 — cam_i = 렌더 무대(R.stage)의 이 프레임 카메라, active = 무대 전환 영상의 렌더 무대 이름(한 무대 영상 None)."""
     R = P.R  # noqa: N806
     OP = R.out  # noqa: N806
@@ -133,7 +134,7 @@ def _render_frame(P: Project, i: int, cam_i: object, active: str | None) -> tupl
 
     flush_route_labels(ctx, R, view, act, t)   # 그린 라벨 상자는 R.reserved 로 — 배경 지명이 피한다
     if panel_a < 0.99:
-        R.stage.draw_labels(ctx, view, R.reserved, 1 - panel_a)
+        R.stage.draw_labels(ctx, view, R.reserved, 1 - panel_a, t)   # t — v7.4.0 D-0311 숏 단위 라벨 일정
     if frame is not None:
         ctx.restore()
     from engine import typography as _ty  # noqa: PLC0415
@@ -174,7 +175,7 @@ def _render_frame(P: Project, i: int, cam_i: object, active: str | None) -> tupl
             if e["type"] == "dip" and not e.get("under"):
                 L.resolve(e).render(ctx, R, t, e)
     draw_date(ctx, R, t)
-    draw_fullcards(ctx, R, t)
+    draw_fullcards(ctx, R, t, thumb)   # thumb — v7.4.0 D-0320·C13 썸네일(engine.thumbnail)만
     draw_subtitle(ctx, R, t)
     draw_source_note(ctx, R, t, R.cache.get("source_notes") or {})   # v5.6.0 — 참조 출처(위키백과 등) 아주 작게 왼쪽 아래
     if not dip_below:

@@ -35,6 +35,7 @@ class Labels(BaseModel):
     ko: dict[str, str] = Field(default_factory=dict)
     seas: list[SeaLabel] = Field(default_factory=list)
     province_countries: list[str] = Field(default_factory=list)
+    iso3: dict[str, str] = Field(default_factory=dict)   # v7.4.0 D-0303 §1 — 나라 키(ISO A2) → 도시 iso(ADM0_A3). admin1 prominent 의 foreign: false 가 쓴다
     hide_country_label_below_w: dict[str, float] = Field(default_factory=dict)
 
 
@@ -119,6 +120,7 @@ class Assets:
         not_cap = set(load_rules().labels.capital_exclude_ko)   # 자료가 수도로 함께 표기한 옛 수도(양곤)
         self.plc_cap_main = (np.array([bool(p["cap_main"]) and p["ko"] not in not_cap for p in plc])
                              if plc and "cap_main" in plc[0] else None)
+        self.plc_iso = np.array([str(p.get("iso") or "") for p in plc])   # v7.4.0 D-0303 §1 — 초점 나라 밖 도시 제외(admin1 prominent)
 
     def _load_registries(self, a: Path) -> None:
         # 권리·미디어 레지스트리: 파일이 없으면 빈 레지스트리 — 그 상태에서 인물·휘장·미디어를 쓰면

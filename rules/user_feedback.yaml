@@ -2451,6 +2451,102 @@ entries:
   status: guarded
   decision: D-0289(감독 — act4_6 뱃지를 act4_7 끝까지 유지. 장치는 전달 뒤)
   source: 감독 세션(Fable, 중국 트랙) 사용자 대화 2026-10-30
+- id: UF-163
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 게이트 ① 원고 v1.1 검토(사용자 대화, 감독 세션) — 원고에 제도 설명(왜 치르는가·무엇을 뽑는가)이 없음
+  quote: 중간선거 의의에 대한 내용도 좀 추가해줘. 왜 하는지, 뭘 뽑는지 등
+  quote_kind: verbatim
+  category: 원고 구성 — 선거·제도 소재 영상은 "왜 하는가·무엇을 뽑는가" 제도 설명 막을 둔다(사실 1차 출처 — 헌법·연방법). 장치 = script_grammar 규칙 줄 + 린트(전달 뒤)
+  guards:
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::ElectionBasicsTest::test_missing_basics_fails}
+  - {kind: rule, ref: script_vocab.election_basics}
+  - {kind: code, ref: script.lint.election_issues}
+  status: guarded
+  decision: D-0294(감독 — 막 basics 신설 6~8문장, 1차 출처 미국 헌법 1조·수정 17조·2 U.S.C. §7·Federalist 52, 원고 v1.2 → 게이트 ① 재요청. 장치는 영상 전달 뒤 첫 작업)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-164
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 게이트 ① 원고 검토 중(사용자 대화, 감독 세션) — 미디어 계획에 정당 상징(당나귀·코끼리)이 없음
+  quote: 민주 공화를 의미하는 그 당나귀와 코끼리 이미지도 보이게 되는거지?
+  quote_kind: verbatim
+  category: 미디어 계획 — 정당·진영이 주역인 영상은 그 상징(휘장·만평)을 화면에 둔다. 권리는 D5(상표 휘장 금지 — PD 만평·CC0 실루엣으로 대체)·D264 기록
+  guards:
+  - {kind: check, ref: symbol_media}
+  - {kind: rule, ref: script_vocab.symbol_terms}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::SymbolMediaTest::test_no_media_fails}
+  status: guarded
+  decision: D-0295(감독 — basics 막에 내스트 만평 2장(PD, 1870·1874)과 상징 유래 1~2문장, CC0 실루엣 emblem 뱃지로 파랑·빨강 범례. 공식 로고(상표)는 쓰지 않는다. 장치는 전달 뒤)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-165
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 게이트 ① 원고 검토 중(사용자 대화, 감독 세션) — 감독이 D-0295 에서 공식 로고 대신 PD 만평·CC0 실루엣을 쓰겠다고 보고한 뒤
+  quote: 공식 로고를 띄워. 내가 지시한다
+  quote_kind: verbatim
+  category: 권리 예외(사용자 고유 결정) — 정당 공식 로고(상표)를 이 영상에 쓴다. D5(상표 휘장 대체) 의 사용자 예외, 권리는 D264 방식으로 기록(scope private_only, 상표 표기). 장치 = 예외는 레지스트리 권리 기록 + provenance 에 남는다(조용한 우회 금지)
+  guards:
+  - {kind: test, ref: tests/test_party_logo_exception.py::PartyLogoExceptionTest::test_d519_only_party_logos}
+  - {kind: test, ref: tests/test_party_logo_exception.py::PartyLogoExceptionTest::test_provenance_records_exception}
+  - {kind: test, ref: tests/test_party_logo_exception.py::CreditsEmblemExceptionTest::test_restricted_emblem_needs_registered_exception}
+  - {kind: code, ref: schemas.emblem_models.decide_emblem}
+  status: guarded
+  decision: 사용자 결정 D519(DECISIONS) · D-0296(감독 — DNC 당나귀·RNC 코끼리 공식 로고를 emblem 뱃지로, 권리 기록 trademarked·private_only·사유 UF-165, provenance rights_exceptions. 내스트 만평은 유래 장면에 그대로)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-166
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 게이트 ① 승인 직후(사용자 대화, 감독 세션) — 작업 순서
+  quote: 콘티 나한테 승인 받을 필요 없이 니가 검토해서 승인하고 완성본 직행해
+  quote_kind: verbatim
+  category: 작업 순서(사용자 위임) — 이 영상의 콘티 판 흐름 검토와 게이트 ② 승인을 감독(Fable)에게 위임, 완성본 직행. 콘티 판 자체는 코드 강제(require_animatic)라 만든다. 산출물은 그대로 사용자에게 전달(UF-144)
+  guards:
+  - {kind: doc, ref: "back_and_forth/README.md#콘티 판 흐름 검토와 게이트 ② 승인을 감독이 대신한다"}
+  - {kind: code, ref: orchestrator.project_manager.require_preview}   # 2026-12-05 main 병합 — require_animatic 은 UF-914(콘티 단계 폐지)로 삭제됨. 게이트 ② 는 감독이 프리뷰로 승인(CLAUDE.md C8-6)
+  status: guarded
+  decision: 사용자 결정 D521 · D-0299(감독 — 콘티 판 감독 검토 → 프리뷰 → 감독 approve --gate preview_approval --by fable '사용자 위임 UF-166' → 720p 전편 → 전달)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-167
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 콘티 판 v1 메인(Maine) 장면(약 288초, 사용자 첨부 캡처) — 지도에 도시 이름(퀘벡·몬트리올·뱅고어·오거스타·포틀랜드 등)만 있고 주 이름은 마커뿐
+  quote: 이번에는 도시 이름들 보다 주 이름이 표기 되면 좋겠어.
+  quote_kind: verbatim
+  category: 지도 라벨 — 주(admin-1) 단위 영상은 주 이름을 지도 라벨로 또렷이, 도시 이름은 줄인다(수도·주요 도시만, 외국 도시 제외). 장치 = stage_config admin1_labels 모드 + 규칙 키 + 검사(전달 뒤)
+  guards:
+  - {kind: check, ref: admin1_label_missing}
+  - {kind: rule, ref: labels.admin1_modes.prominent}
+  - {kind: test, ref: tests/test_bars_event.py::Admin1ModeTest::test_modes}
+  status: guarded
+  decision: D-0303(감독 — mercator stage_config admin1_labels prominent 모드 신설, 이 영상 적용)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-168
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 같은 캡처 — light 지도의 작은 도시 이름 글자에 흰색 halo(테두리)
+  quote: 그리고 흰색 테두리가 너무 작은 글씨에는 맞지 않는거 같아.
+  quote_kind: verbatim
+  category: 타이포 — light 테마 작은 지명 글자의 흰 halo 를 얇게/없앤다(글자 크기에 비례). 이 영상은 prominent 모드 값으로, 일반 규칙(light 테마 전체·골든 재기준)은 전달 뒤 결정
+  guards:
+  - {kind: rule, ref: labels.small_text_halo_max}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::LabelHaloTest::test_thick_small_halo_rejected}
+  status: guarded
+  decision: D-0303(감독 — 모드 값으로 먼저 적용, light 테마 일반화는 D-0053 방식 골든 재기준과 함께 전달 뒤)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-169
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 같은 캡처 — area 주 채움 외곽선(3단, rules area.outline 5/2.2/0.9 px)이 굵고 투박
+  quote: 그리고 주를 나타내는 테두리 라인의 두께를 좀 얇게 해. 너무 투박해.
+  quote_kind: verbatim
+  category: area 외곽선 — 두께를 절반 안팎으로(rules area.outline). 장치 = 규칙 키 상한 + 테스트(전달 뒤)
+  guards:
+  - {kind: rule, ref: area.outline_max_px}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::AreaOutlineTest::test_old_thick_outline_rejected}
+  status: guarded
+  decision: D-0303(감독 — outline 값 축소, 컷으로 확인 뒤 확정)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
 - id: UF-170
   date: '2026-11-01'
   project: iran_ceasefire_2026
@@ -2509,6 +2605,147 @@ entries:
   status: guarded
   decision: "D-0466(이 영상 — 연출 v10. 도하 사진 두 장 삭제, 첫 화면 지도, 요소는 자기 문장 안에서만 6초, 못 맞추면 늘리지 않고 다른 맞는 문장으로 옮기거나 뺀다. 장치는 전달 뒤 첫 작업)"
   source: 감독 세션 사용자 대화 2026-11-02
+- id: UF-174
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 완성본 전달 뒤(사용자 대화, 감독 세션) — 원고에 문장 첫머리 "한편" 4곳, 접속사 시작 문장 33/79(또한·이어서·이로써·게다가·그래서·그리고 등)
+  quote: 무지성으로 한편같은거 넣지 말라고 하지 않았어?
+  quote_kind: verbatim
+  category: "원고 문체 — 문장 첫머리의 군더더기 접속사('한편'·'또한'·'이어서'·'이로써'·'게다가'·'그래서'·'그리고')를 넣지 않는다. 논리 관계가 꼭 필요한 접속사(반면·다만·하지만·이에 대해·그렇다면)만, 전체의 1/5 이하. 앞선 같은 취지의 지시가 원장에 없었음(기록 누락) + 규칙 script_grammar 가 '한편'을 권장하고 있었음(규칙 결함). 장치 = banned_phrases '^한편' hard + connective_max_ratio 하향 + script_grammar 개정"
+  guards:
+  - {kind: rule, ref: banned_phrases.patterns}
+  - {kind: rule, ref: script_grammar.connective_initial_max_ratio}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::LeadingConnectiveTest::test_hanpyeon_head_is_slop}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::LeadingConnectiveTest::test_v14_connective_overuse_warns}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::LeadingConnectiveTest::test_rules_no_longer_recommend_hanpyeon}
+  status: guarded
+  decision: 사용자 결정 D532 · D-0310(감독 — 18문장 접속사 삭제·재합성·재렌더, 규칙 개정·린트 장치 동시)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-175
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 완성본(교체본 1) 시청 — 카메라 확대·축소 중 지도 지명(도시·주 이름)이 프레임마다 다시 배치되어 나타났다 사라지거나 깜빡임
+  quote: 그리고 지도가 확대 되거나 축소 될때 도시 이름이 나왔다 사라지거나 없던게 나온다거나 깜빡깜빡 거리는거 있는데 그런것도 없애라고 했잖아. 왜 기억을 못하니
+  quote_kind: verbatim
+  category: "지도 라벨 안정성 — 한 숏 안에서 지명 라벨은 한 번 나타나면 숏이 끝나거나 화면 밖으로 나갈 때까지 유지(페이드), 중간에 새 라벨이 끼어들어 기존 라벨을 밀어내지 않는다, 폭 LOD 는 이력(hysteresis). 앞선 같은 지시가 원장에 없음(기록 누락 — 재발). 장치 = 라벨 일정 사전 계산 + [label-flicker] hard(그려진 상자 기준)"
+  guards:
+  - {kind: check, ref: label_flicker}
+  - {kind: rule, ref: labels.stability}
+  - {kind: code, ref: engine.labels_plan.build_plan}
+  - {kind: test, ref: tests/test_label_stability.py::LegacyFlickerProvenTest::test_per_frame_selection_flickers}
+  - {kind: test, ref: tests/test_label_stability.py::PlanStableTest::test_build_plan_no_flicker_and_waits_for_still}
+  status: guarded
+  decision: 사용자 결정 D533 · D-0311(감독 — 라벨 일정 사전 계산·이력 LOD·[label-flicker] hard, 골든 영향은 R 로 보고 뒤 재기준 결정)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-176
+  date: '2026-11-06'
+  project: us_midterms_2026
+  at: 교체본 2 시청 — cold_0 "지도 위의 주가 하나씩 색을 입기 시작했습니다" 의 "주(州)가" 가 "주까"(株價 발음)로 들림
+  quote: 아 시작하자마자 "states가"를 의미하는 "주가"를 stock price의 주까 라고 말하면 어떻게 해.
+  quote_kind: verbatim
+  category: "TTS 발음 — 명사 '주(州)' + 조사 '가' 가 낱말 '주가(株價)' 로 묶여 경음화. UF-127(경유가 → 경유까) 과 같은 유형의 재발(recurs_of UF-127): 장치가 '유' 계열 명사만 다뤘고 다른 동음 명사(주·가 등)는 빠짐. 장치 = tensification_traps 확장(주·州 등 조사 '가' 와 낱말을 이루는 짧은 명사) + 합성 실측 검사(폐쇄 구간 길이) + TTS-AP 항목"
+  recurs_of: UF-127
+  guards: []
+  status: open
+  decision: 사용자 의견 → D-0318(감독 — 합성 실측으로 발음 확정, 장치 확장, 교체본 3) → 사용자 지시(2026-11-06 "일단 수정은 하지말고 원장에 잘 기록해둬")로 D-0318 보류(D539). 교체본 2(1816baa5) 그대로. 장치·수정은 사용자 재지시 또는 다음 영상 게이트 ② 전(C12-2)에 단다.
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-06
+- id: UF-177
+  date: '2026-11-06'
+  project: us_midterms_2026
+  at: 교체본 2 전달 뒤 — 제목·태그·설명을 받은 다음 썸네일과 전달 규칙 지시
+  quote: 썸네일도 만들어. 썸네일은 제목 페이지에서 제목을 좀 더 키우고(필요하다면 어색하지ㅜ않은 줄바꿈 가능) 주위에 금빛 얇은 선 테두리를 최외곽에서 조금 떨어진 곳에 고급지게 그려서 만들어. 이건 영상 줄때 매번 만들어서 주는 규칙으로 하자. 제목, 설명, 태그, 썸네일
+  quote_kind: verbatim
+  category: "전달 패키지 — 영상을 줄 때마다 제목·설명·태그·썸네일 네 가지를 함께 준다. 썸네일 = 타이틀 카드 구성에서 제목만 키우고(자연스러운 줄바꿈 허용), 최외곽에서 조금 안쪽에 얇은 금빛 선 테두리. 장치 = rules thumbnail·delivery_package 블록 + tools/thumbnail.py(엔진 타이틀 카드 재사용) + 전달 패키지 검사(네 항목 없으면 실패) + provenance 기록"
+  guards:
+  - {kind: rule, ref: thumbnail.border}
+  - {kind: rule, ref: delivery_package.items}
+  - {kind: code, ref: tools.deliver_package.check_package}
+  - {kind: code, ref: engine.fullcards.draw_title_card}
+  - {kind: test, ref: tests/test_thumbnail.py::PackageCheckTest::test_four_items_required}
+  - {kind: test, ref: tests/test_thumbnail.py::TitleLinesTest::test_wide_title_breaks_at_space_not_inside_word}
+  - {kind: test, ref: tests/test_thumbnail.py::SameCodeAsVideoTest::test_scale_one_byte_equal}
+  - {kind: test, ref: tests/test_thumbnail.py::BorderRulesTest::test_border_from_rules_and_thick_rejected}
+  - {kind: doc, ref: "WORKFLOWS.md#final_deliver + delivery 패키지 네 항목(제목·설명·태그·썸네일)"}
+  status: guarded
+  decision: 사용자 지시 → D-0320(감독 — 썸네일 도구·전달 패키지 규칙·장치, 이번 영상 썸네일부터 적용). D540
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-06
+- id: UF-178
+  date: '2026-11-06'
+  project: us_midterms_2026
+  at: 썸네일 초안(artifacts 6d082b2, png md5 b8830301) 검토 — 합격 판정 + 장르 테마 규칙 + 전쟁사 트랙 전달 지시
+  quote: "그리고 썸네일 아주 만족해. 지정경제학적 테마와 전쟁사/역사물에 대한 테마는 색조만 살짝 다르게 적용할 수 있도록 저장소 최상위 규칙에 적어두고, 일관된 디자인이 유지 될 수 있도록 해. 그리고 그것을 https://claude.ai/code/cshk_017Yuw8i7EwyZ4z45XtcvjkgQ576B51RVpfU32ZLBd8JCj 이 세션에 전달 해서 전쟁사 영상이 끝나면 우리 정책에 맞춘 썸네일 제목 설명 태그를 만들도록 지시해"
+  quote_kind: verbatim
+  category: "합격 판정(썸네일 디자인 기준 확정 — 타이틀 카드 구성·제목 1.6배·금빛 얇은 선 inset) + 규칙: 장르 테마(지정학·경제 / 전쟁사·역사)는 색조만 살짝 다르고 구도·기하·글자 크기는 동일. 헌법 CLAUDE.md C13 + rules thumbnail.themes. 장치 = 두 테마의 기하 동일성 테스트 + 장르→테마 매핑 테스트"
+  guards:
+  - {kind: rule, ref: thumbnail.themes}
+  - {kind: rule, ref: thumbnail.theme_default_by_genre}
+  - {kind: code, ref: engine.thumbnail.resolve_theme}
+  - {kind: test, ref: tests/test_thumbnail.py::ThumbnailThemeTest::test_geo_econ_equals_no_theme}
+  - {kind: test, ref: tests/test_thumbnail.py::ThumbnailThemeTest::test_themes_differ_only_in_color}
+  - {kind: test, ref: tests/test_thumbnail.py::ThumbnailThemeTest::test_unmapped_genre_falls_back}
+  - {kind: test, ref: tests/test_thumbnail.py::ThumbnailThemeTest::test_geometry_key_in_theme_rejected}
+  status: guarded
+  decision: 사용자 판정·지시 → CLAUDE.md C13(감독 기록), D-0321(구현 — thumbnail.themes 두 가지·장르 매핑·테스트), 전쟁사 감독 세션(session_017Yuw8i7EwyZ4z45Xtcvjkg)에 정책 전달. D542
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-06
+- id: UF-179
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 콘티 판 v1 주 투어(act2·act4) — 주별 결과가 마커 부제 글자(53 대 47 등)로만 표시됨 (중간선거 트랙 원번호 UF-170, 2026-12-05 main 병합 때 옮김)
+  quote: 그리고 주별 선거 결과를 보여줄때 막대그래프로 직관적으로 인지할 수 있도록 보완해.
+  quote_kind: verbatim
+  category: 데이터 시각화 — 주별 득표 결과는 지도 위 막대(후보별 득표율, 정당색)로 보여 준다. 새 지도 요소 bars(값 = data/state_results.yaml, 검사 hard). 장치 = 레지스트리·검사·연출 문법(전달 뒤 원장 연결)
+  guards:
+  - {kind: check, ref: bars}
+  - {kind: rule, ref: bars}
+  - {kind: test, ref: tests/test_bars_event.py::BarsRenderTest::test_bar_lengths_share_one_scale}
+  - {kind: test, ref: tests/test_bars_event.py::BarsChecksTest::test_data_mismatch}
+  status: guarded
+  decision: D-0303(감독 — 새 이벤트 bars 신설, 주 투어·주지사·개표 중 주에 적용)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-180
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 게이트 ② 승인 직후(사용자 대화, 감독 세션) — 자막·패널 출처 줄의 매체명이 "엔비씨 집계"·"씨비에스 출구조사" 같은 한글 음차 (중간선거 트랙 원번호 UF-171, 2026-12-05 main 병합 때 옮김)
+  quote: 그리고 방송국 같은 명칭의 자막에는 엔비씨 가 아니라 NBC 로 표기 해줘
+  quote_kind: verbatim
+  category: 자막 표기 — 방송사·통신사 같은 매체 명칭은 화면(자막·패널·막대 출처 줄·엔딩 카드)에 라틴 표기(NBC·CBS·AP), 발음 텍스트(tts)는 한글 음차 그대로. 장치 = script 린트(text 의 매체 음차 금지, tts 는 반대) + 규칙 키 매체 표기표(전달 뒤)
+  guards:
+  - {kind: check, ref: screen_wording}
+  - {kind: rule, ref: script_vocab.outlet_display}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::OutletDisplayTest::test_transliteration_in_text_fails}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::OutletDisplayTest::test_screen_event_strings}
+  status: guarded
+  decision: 사용자 결정 D528 · D-0306(감독 — 표시 텍스트만 v1.3, tts·plan 불변, 렌더 재시작)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-181
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: 게이트 ② 승인 뒤(사용자 대화, 감독 세션) — 원고 act1_2·act3_1·ending_1, 지도 빗금 라벨·bars 꼬리표·연도 카드의 "개표 중" 문구 (중간선거 트랙 원번호 UF-172, 2026-12-05 main 병합 때 옮김)
+  quote: 아 참 그리고 이미 선거는 끝났고 개표까지 끝났으니 뭐 개표중이라던지 하는 문구는 빼야 해
+  quote_kind: verbatim
+  category: '원고·라벨 문구 — "개표 중" 표현을 쓰지 않는다. 사실 대조(감독 2026-11-05 20:00 KST): AP 미콜 4곳(MS·AK 상원, KS·AK 주지사)은 "확정되지 않았다/미확정" 으로 사실에 맞게 표기(G4 — 확정처럼 쓰지 않는다). 장치 = 라벨 문구 규칙 키(status counting 표기 = "미확정") + 원고 린트 금지어(전달 뒤)'
+  guards:
+  - {kind: check, ref: screen_wording}
+  - {kind: rule, ref: script_vocab.counting_banned}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::CountingWordingTest::test_counting_in_text_or_tts_fails}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::CountingWordingTest::test_screen_wording_counting}
+  status: guarded
+  decision: 사용자 결정 D529(감독 사실 대조 첨부) · D-0307(감독 — 문구 교체·집계 시각 갱신·음성 재합성 문장만·전편 재시작)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
+- id: UF-182
+  date: '2026-11-05'
+  project: us_midterms_2026
+  at: D-0307 보고 직후(사용자 대화, 감독 세션) — 감독이 AP 미콜 4곳을 "미확정" 으로 쓰겠다고 보고한 데 대한 정정 (중간선거 트랙 원번호 UF-173, 2026-12-05 main 병합 때 옮김)
+  quote: 아니 미확정이 아니고 사실상 유력으로 정정해.
+  quote_kind: verbatim
+  category: 원고·라벨 문구(사용자 결정) — AP 미콜 레이스는 "미확정" 이 아니라 선두 후보 "사실상 유력" 으로 표기. 선두 후보명·표 차·득표율은 화면에 그대로, AP 미콜 사실은 엔딩 카드 표기 행에만(D85). 장치 = counting 표기 규칙 키 값 "유력" + 원고 린트(전달 뒤)
+  guards:
+  - {kind: rule, ref: script_vocab.counting_label}
+  - {kind: rule, ref: bars.counting_note}
+  - {kind: test, ref: tests/test_feedback_guards_uf163_182.py::CountingWordingTest::test_label_is_likely_everywhere}
+  status: guarded
+  decision: 사용자 결정 D530 · D-0308(감독 — D-0307 §1·§2 의 "미확정/확정되지 않았다" 를 "사실상 유력/유력" 으로 대체)
+  source: 감독 세션(Fable, 미국 중간선거 트랙) 사용자 대화 2026-11-05
 - id: UF-200
   date: '2026-10-31'
   project: showcase_econ
@@ -3245,7 +3482,7 @@ entries:
   recurs_of: UF-923
   guards:
   - {kind: rule, ref: thumbnail.border.inset}
-  - {kind: code, ref: engine.thumbnail.frame_rect}
+  - {kind: code, ref: engine.fullcards.draw_gold_border}
   - {kind: test, ref: tests/test_v740_thumbnail.py::FrameLineTest::test_line_is_inset_from_the_image_edge}
   - {kind: test, ref: tests/test_v740_thumbnail.py::FrameLineTest::test_schema_refuses_an_edge_border}
   - {kind: test, ref: tests/test_v740_thumbnail.py::FrameLineTest::test_line_is_fine_and_faint}

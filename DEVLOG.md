@@ -3497,3 +3497,5 @@ last_review: 2026-06-06
 - 2026-11-17 v7.4.0 영상 nvidia-chips-china-2026 수정본(D936) — 사용자 의견 UF-917~921 반영: 패널 부분 노출 검사 [panel-part-hold](RENDER-AP-042), 목록 조판 개편, 배경 지명 수도만(RENDER-AP-043), 지도 상시 흐름 + [map-still](RENDER-AP-044), 자라는 선 머리 보간 — 본 엔진·스케치 공통(RENDER-AP-045). 원장 미보호 0. 720p 재렌더·재전달.
 - 2026-11-17 v7.4.0 음악 베드 표준 변경(UF-922, D937, PIPELINE-AP-032) — 아주 낮게·문장 사이에서 올리지 않음: bed_gain 0.43 → 0.057, duck_depth 0.5 → 0, QA 범위 [-24.5, -20.5]. CLAUDE.md C0.2 개정, UF-91 대체. nvidia-chips-china-2026 재믹스·재전달(내레이션 구간 음악 −16.4 → −28.0 dB).
 - 2026-11-17 v7.4.0 썸네일 규약 신설(UF-923·UF-924, D938, PIPELINE-AP-033) — 제목 카드 프레임 + 안쪽 액자선(가장자리에서 24px, 가는 선). engine.thumbnail CLI, engine.mux 가 완성본과 함께 out/thumbnail.png 를 쓴다. nvidia-chips-china-2026 썸네일 전달.
+- 2026-11-05 v7.4.0 us_midterms_2026 교체본 2(md5 1816baa5, 584.21초, D535) — UF-174 첫머리 접속사 18문장 삭제·'^한편' 금지, UF-175 숏 단위 라벨 일정(label_flicker hard), C12-2 장치 UF-163~169·179~182, 골든 재기준 dark·light 각 8컷(D534). LLM-AP-024.
+- 2026-11-05 v7.4.0 무대 draw_labels t 인자 전파 누락 수정(cfff6aa0, D537) — timeline·backdrop 렌더 TypeError, StageSignatureTest. RENDER-AP-046.

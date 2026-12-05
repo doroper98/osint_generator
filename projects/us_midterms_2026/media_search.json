@@ -1,0 +1,584 @@
+{
+ "schema_version": 1,
+ "searches": [
+  {
+   "sid": "cold_1",
+   "query": "United States Capitol at night",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 6,
+   "top": [
+    "File:US Capitol Building at night Jan 2006.jpg",
+    "File:US Capitol dome Jan 2006.jpg",
+    "File:United States Capitol at Night (11487173253).jpg",
+    "File:United States Capitol at Night (49207005032).jpg",
+    "File:United States Capitol at night (53385131597).jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 3.0",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act1_8",
+   "query": "polling place voters line election day",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 1,
+   "top": [
+    "File:Polling place, Melbourne Suburbs, Vic, jjron, 02.07.2016.jpg"
+   ],
+   "rejected": [
+    "문서·도식(application/pdf)"
+   ]
+  },
+  {
+   "sid": "act2_2",
+   "query": "Texas State Capitol Austin",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 4,
+   "top": [
+    "File:Bullock Museum Capitol Mall Austin Texas 2023.jpg",
+    "File:TexasStateCapitol-2010-01.JPG",
+    "File:Texas State Capitol - Austin, Texas - DSC07601.jpg",
+    "File:Texas State Capitol - Austin, Texas - DSC08268.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 3.0",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_5",
+   "query": "Kansas State Capitol Topeka",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 0,
+   "top": [],
+   "rejected": [
+    "CC BY-SA 2.0",
+    "CC BY-SA 3.0"
+   ]
+  },
+  {
+   "sid": "act2_7",
+   "query": "South Carolina State House Columbia",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 3,
+   "top": [
+    "File:Columbia - South Carolina State House, 1950s.jpg",
+    "File:Columbia - South Carolina State House.jpg",
+    "File:South Carolina State Capitol.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_10",
+   "query": "Iowa State Capitol Des Moines",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 6,
+   "top": [
+    "File:Capital City Pride 2023 (Des Moines, Iowa).jpg",
+    "File:Capitol building, Des Moines, Iowa.jpg",
+    "File:Des Moines 20090110 State Capitol.JPG",
+    "File:Des Moines in the Iowa State Atlas (1904).jpg",
+    "File:Iowa State Capitol Postcard (327798029).jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_11",
+   "query": "Ohio Statehouse Columbus",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 1,
+   "top": [
+    "File:Women's suffrage representatives demonstrating on the steps of the Ohio Statehouse 1914.jpg"
+   ],
+   "rejected": [
+    "CC BY 2.0 제한",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_13",
+   "query": "North Carolina State Capitol Raleigh",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 3,
+   "top": [
+    "File:\"State Capitol\" Historical Marker.jpg",
+    "File:North Carolina State Capitol, Raleigh.jpg",
+    "File:Raleigh - North Carolina State Capitol.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_14",
+   "query": "Maine State House Augusta",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 1,
+   "top": [
+    "File:Maine state capitol.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 2.0",
+    "CC BY-SA 3.0"
+   ]
+  },
+  {
+   "sid": "act3_2",
+   "query": "Mississippi State Capitol Jackson",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 3,
+   "top": [
+    "File:Mississippi State Capitol.jpg",
+    "File:Old Mississippi Capitol Building in Jackson Mississippi.jpg",
+    "File:Old State Capitol, 100 North State Street, Jackson (Hinds County, Mississippi).jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 2.0",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act3_4",
+   "query": "Alaska State Capitol Juneau",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 6,
+   "top": [
+    "File:2019 pro-life rally, Alaska State Capitol 2.jpg",
+    "File:2019 pro-life rally, Alaska State Capitol 3.jpg",
+    "File:2019 pro-life rally, Alaska State Capitol 4.jpg",
+    "File:2019 pro-life rally, Alaska State Capitol 5.jpg",
+    "File:210103 Snowy capitol.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 2.0",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act3_5",
+   "query": "ballot counting election workers",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 5,
+   "top": [
+    "File:1937 election vote counting nyc stv.jpg",
+    "File:US Navy 090821-M-0440G-031 Afghan presidential election workers count and organize election ballots at a local school in the Nawa District.jpg",
+    "File:US Navy 090821-M-0440G-043 Voting ballots organized and arranged for counting by Afghan presidential election workers at a local school in the Nawa District.jpg",
+    "File:US Navy 090821-M-0440G-065 Afghanistan presidential election workers count and organize election ballots at a local school in the Nawa District.jpg",
+    "File:US Navy 090821-M-0440G-093 An Afghanistan presidential election worker displays ink on his hand from counting and organizing election ballots at a local school in the Nawa District.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0",
+    "문서·도식(application/pdf)"
+   ]
+  },
+  {
+   "sid": "act4_4",
+   "query": "Georgia State Capitol Atlanta",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 5,
+   "top": [
+    "File:Georgia State Capitol, Capitol Square, Atlanta, Fulton County, GA HABS GA,61-ATLA,3- (sheet 7 of 52).tif",
+    "File:The Georgia State Capitol Building.jpg",
+    "File:The Georgia State Capitol building.jpg",
+    "File:The front of the Georgia State Capitol building in Atlanta.jpg",
+    "File:The grounds of the Georgia State Capitol building.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 2.0",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act4_8",
+   "query": "Pennsylvania State Capitol Harrisburg",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 3,
+   "top": [
+    "File:Harrisburg, Pennsylvania State Capitol Building.jpg",
+    "File:Pennsylvania State Capitol, Harrisburg, PA, 1909.jpg",
+    "File:The Pennsylvania State Capitol in Fall (22158965144).jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 2.0",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act5_2",
+   "query": "United States House of Representatives chamber",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 5,
+   "top": [
+    "File:House of Representatives Chamber 1865 (8617178858).jpg",
+    "File:Tennessee State Capitol House of Representatives Chamber c. 1884.png",
+    "File:U.S. House of Representatives Bill Hopper.png",
+    "File:United States House of Representatives, February 13, 2024.jpg",
+    "File:United States House of Representatives chamber.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0",
+    "No restrictions"
+   ]
+  },
+  {
+   "sid": "act6_0",
+   "query": "United States Senate chamber",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 8,
+   "passed": 7,
+   "top": [
+    "File:111th US Senate class photo.jpg",
+    "File:Collier's 1921 United States of America - Senate Chamber.jpg",
+    "File:Crop of Senate Chamber at United States Capitol, 1867 (27269170214).jpg",
+    "File:Senate chamber desks.jpg",
+    "File:US Senate - Ketanji Brown Jackson - Confirmation Vote - 7 April 2022.jpg"
+   ],
+   "rejected": [
+    "No restrictions"
+   ]
+  },
+  {
+   "sid": "act2_3",
+   "query": "James Talarico",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 1,
+   "top": [
+    "File:¡Viva Democracy! Awesome turnout last night at the James Talarico Rally at The Backyard.jpg"
+   ],
+   "rejected": [
+    "CC BY 4.0 제한",
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_5",
+   "query": "Adam Hamilton pastor Kansas",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 4,
+   "top": [
+    "File:Adam Hamilton, 1930s.jpg",
+    "File:Adam Hamilton campaign rally, Newton, Kansas, 30 Oct 2026.jpg",
+    "File:Adam Hamilton campaign rally, Newton, Kansas, 30 Oct 2026 (3x4 cropped).jpg",
+    "File:Adam Hamilton campaign rally, Newton, Kansas, 30 Oct 2026 (cropped).jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 3.0"
+   ]
+  },
+  {
+   "sid": "act2_8",
+   "query": "Annie Andrews South Carolina",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 5,
+   "top": [
+    "File:Annie Andrews Greenville.jpg",
+    "File:Annie Andrews Greenville (cropped).jpg",
+    "File:Annie Andrews Greenville (cropped 2).jpg",
+    "File:Annie Andrews Senate Campaign Building.jpg",
+    "File:Annie E. Andrews, Esquire American Lawyer and Juvenile Justice Advocate.jpg"
+   ],
+   "rejected": [
+    "문서·도식(image/svg+xml)"
+   ]
+  },
+  {
+   "sid": "act2_10",
+   "query": "Josh Turek",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 4,
+   "passed": 0,
+   "top": [],
+   "rejected": [
+    "Copyrighted free use"
+   ]
+  },
+  {
+   "sid": "act2_12",
+   "query": "Sherrod Brown",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 3,
+   "top": [
+    "File:Sherrod Brown 113th Congress.jpg",
+    "File:Sherrod Brown official photo 2009.jpg",
+    "File:Sherrod Brown on his support for the nomination of Lisa Cook as Federal Reserve Governor.ogg"
+   ],
+   "rejected": [
+    "Public domain 제한"
+   ]
+  },
+  {
+   "sid": "act2_13",
+   "query": "Roy Cooper",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 4,
+   "top": [
+    "File:Gov. Cooper Cropped.jpg",
+    "File:Roy Cooper in November 2023.jpg",
+    "File:Roy Cooper speaks at NC by train home for the holidays 2023 (2).jpg",
+    "File:Senator Roy A. Cooper III.gif"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act2_15",
+   "query": "Troy Jackson Maine",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 5,
+   "top": [
+    "File:L-21-10-05-C-022 (51559078584) (3x4).jpg",
+    "File:Political yard signs Scarborough ME September 2026 01.jpg",
+    "File:Troy Jackson Unveils Universal Childcare Plan.jpg",
+    "File:Troy Jackson in the Senate Chamber.jpg",
+    "File:Troy Jackson in the Senate Chamber (cropped).jpg"
+   ],
+   "rejected": [
+    "문서·도식(image/svg+xml)"
+   ]
+  },
+  {
+   "sid": "act2_17",
+   "query": "Jon Ossoff",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 6,
+   "top": [
+    "File:2023 Peanut Leadership Academy with Jon Ossoff 01.jpg",
+    "File:2023 Peanut Leadership Academy with Jon Ossoff 02.jpg",
+    "File:Senator Jon Ossoff Addresses the Media, February 11, 2021.jpg",
+    "File:Senator Jon Ossoff on Bipartisan Investigation into Medical Mistreatment of Women in U.S. Detention.ogg",
+    "File:Senator Jon Ossoff on Bipartisan Investigation into the Medical Mistreatment of Women in U.S. Detention.ogg"
+   ],
+   "rejected": []
+  },
+  {
+   "sid": "act2_17",
+   "query": "Abdul El-Sayed",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 3,
+   "top": [
+    "File:Abdul El-Sayed audio sample.ogg",
+    "File:Abdul El-Sayed testifying at committee hearing, 2024.jpg",
+    "File:Abdul El Sayed senate hearing.webm"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act4_2",
+   "query": "Gina Hinojosa",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 3,
+   "top": [
+    "File:Gina Hinojosa 16 February 2017 (cropped).jpg",
+    "File:Gina Hinojosa at LBJ Library Forum.jpg",
+    "File:Gina Hinojosa at the AFL-CIO COPE convention in 2024.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0",
+    "문서·도식(image/svg+xml)"
+   ]
+  },
+  {
+   "sid": "act4_4",
+   "query": "Keisha Lance Bottoms",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 6,
+   "top": [
+    "File:David Perdue, Cory Seals, Keisha Lance Bottoms, and Johnny Isakson.jpg",
+    "File:Keisha Lance Bottoms.jpg",
+    "File:Keisha Lance Bottoms (46601210695) (cropped).jpg",
+    "File:Keisha Lance Bottoms 2019.jpg",
+    "File:Keisha Lance Bottoms in 2019.jpg"
+   ],
+   "rejected": []
+  },
+  {
+   "sid": "act4_5",
+   "query": "Amy Acton Ohio",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 6,
+   "top": [
+    "File:Amy Acton.jpg",
+    "File:Amy Acton (cropped).jpg",
+    "File:Amy Acton (cropped2).jpg",
+    "File:Double protest to Open Ohio 02IMG 0801 (49873051447).jpg",
+    "File:Double protest to Open Ohio 02aIMG 0789 (49872740076).jpg"
+   ],
+   "rejected": []
+  },
+  {
+   "sid": "act4_6",
+   "query": "Aaron Ford Nevada attorney general",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 4,
+   "top": [
+    "File:Nevada Attorney General Aaron Ford ICCPR Civil Society Consultation October 17-18, 2023.jpg",
+    "File:Nevada Attorney General Aaron Ford addresses the United Nations Human Rights Committee, October 17-18, 2023 1.jpg",
+    "File:Nevada Attorney General Aaron Ford addresses the United Nations Human Rights Committee, October 17-18, 2023 1 (cropped).jpg",
+    "File:Nevada Attorney General Aaron Ford addresses the United Nations Human Rights Committee, October 17-18, 2023 2.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0",
+    "Public domain 제한"
+   ]
+  },
+  {
+   "sid": "act4_6",
+   "query": "Rob Sand Iowa",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 5,
+   "top": [
+    "File:Rob Sand For Iowa.jpg",
+    "File:Rob Sand For Iowa (cropped).jpg",
+    "File:Rob Sand For Iowa - 54827783578.jpg",
+    "File:Rob Sand For Iowa - 54827846235.jpg",
+    "File:Rob Sand For Iowa 2.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act4_7",
+   "query": "Byron Donalds",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 1,
+   "top": [
+    "File:Rep. Byron Donalds official photo, 117th Congress.jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "sid": "act3_2",
+   "query": "Cindy Hyde-Smith",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 6,
+   "top": [
+    "File:Cindy Hyde-Smith Questioning USDA Requirements to Access Federal Aid for Rural Hospitals.ogg",
+    "File:Cindy Hyde-Smith official photo.jpg",
+    "File:Cindy Hyde-Smith official photo (cropped).jpg",
+    "File:Cindyhydesmith.jpg",
+    "File:Official headshot of US Senator Cindy Hyde-Smith (cropped 2).jpg"
+   ],
+   "rejected": []
+  },
+  {
+   "sid": "act3_4",
+   "query": "Mary Peltola",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 6,
+   "top": [
+    "File:Mary Peltola Congressional Member Portrait (2).jpeg",
+    "File:Mary Peltola and Mike Dunleavy (October 2023).jpg",
+    "File:Mary Peltola on her support for S.5087, a bill to amend the Not Invisible Act of 2019.ogg",
+    "File:Rep. Mary Peltola headshot.jpg",
+    "File:Rep. Mary Peltola swearing-in.jpg"
+   ],
+   "rejected": []
+  },
+  {
+   "sid": "act6_1",
+   "query": "Hakeem Jeffries",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 6,
+   "top": [
+    "File:Hakeem Jeffries Bio Shot - In House (crop).jpg",
+    "File:Hakeem Jeffries Portrait.jpg",
+    "File:Hakeem Jeffries official portrait.jpg",
+    "File:Hakeem Jeffries portrait (116th Congress).jpg",
+    "File:Rep-Hakeem-Jeffries-Official-Portrait (cropped).jpg"
+   ],
+   "rejected": []
+  },
+  {
+   "sid": "act6_2",
+   "query": "Chuck Schumer",
+   "pool": "commons_cc",
+   "on": "2026-11-05",
+   "found": 6,
+   "passed": 1,
+   "top": [
+    "File:Chuck Schumer official photo (cropped).jpg"
+   ],
+   "rejected": [
+    "CC BY-SA 4.0",
+    "Public domain 제한"
+   ]
+  }
+ ]
+}

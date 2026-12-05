@@ -1,0 +1,134 @@
+{
+ "schema_version": 1,
+ "role": "v7.4.0 미국 중간선거 트랙 병합(UF-175 숏 단위 지명 라벨 일정, 라벨 페이드 0.75초 = UF-159 하한) 뒤 골든 — 바뀐 컷 dark·light 각 8, 차이는 지명 라벨 상자뿐(2026-12-05) 바뀐 컷만 새 md5 이고 나머지는 옛 기준선 값 그대로다. 옛 기준선 = docs/handoff/reports/phaseUF921/hormuz_light_baseline.json",
+ "command": "geo.prep --theme light → engine.render --preview golden (tests/anti_inertia/test_q3_light_e2e.py light_project 사본)",
+ "stamp_box": [
+  797.0,
+  462.2,
+  842.0,
+  471.95
+ ],
+ "stamp_box_basis": "v99.99.99 — 오른쪽 끝 고정(W − x_from_right), 폭 = adv('v99.99.99') 45px; v5.10.0 에서 두 자리 MINOR 로 넓힘(D-0148)",
+ "mask_pad_px": 2,
+ "changed_vs_prev": [
+  "p_0035.36.png",
+  "p_0041.39.png",
+  "p_0145.33.png",
+  "p_0150.26.png",
+  "p_0189.96.png",
+  "p_0218.12.png",
+  "p_0245.60.png",
+  "p_0256.66.png"
+ ],
+ "cuts": [
+  {
+   "png": "p_0006.95.png",
+   "md5": "27ee2811b3f7d3318ec84580c4c70bd3"
+  },
+  {
+   "png": "p_0020.21.png",
+   "md5": "61f9204a10a90198b4d51361a52df9ca"
+  },
+  {
+   "png": "p_0026.71.png",
+   "md5": "91a9ea0aec167d999149a50a8059e9b9"
+  },
+  {
+   "png": "p_0035.36.png",
+   "md5": "bf8940daeed1666fe67d5f76fb2bffd2"
+  },
+  {
+   "png": "p_0041.39.png",
+   "md5": "3ba8dace3e010ef4a564c361792e4465"
+  },
+  {
+   "png": "p_0050.86.png",
+   "md5": "913a43b1f4654f9d2fa8cc8b87d53545"
+  },
+  {
+   "png": "p_0055.70.png",
+   "md5": "6a019a29408f4d6321a1cf79a8a06e85"
+  },
+  {
+   "png": "p_0059.02.png",
+   "md5": "ea9c75593bd099923fb8035573bcc613"
+  },
+  {
+   "png": "p_0072.76.png",
+   "md5": "bcffa6a8a3404dfc8e44e5b68868e394"
+  },
+  {
+   "png": "p_0076.30.png",
+   "md5": "f3b3c2334d0d4fb1f0e89b0b851a2971"
+  },
+  {
+   "png": "p_0091.50.png",
+   "md5": "7ed99938ed5429c9baf82e4cf23bffb4"
+  },
+  {
+   "png": "p_0108.92.png",
+   "md5": "e2b2a0a5917c84147d737e0f2c698240"
+  },
+  {
+   "png": "p_0120.37.png",
+   "md5": "8cab1582da7ea5c79652471fc0578093"
+  },
+  {
+   "png": "p_0138.26.png",
+   "md5": "98255808a7701d216f9a6d6523554d05"
+  },
+  {
+   "png": "p_0145.33.png",
+   "md5": "abd22165b1e0dc149c6a5e0f942ab55d"
+  },
+  {
+   "png": "p_0150.26.png",
+   "md5": "343a9ed2e62a8d370c9c92ed71956330"
+  },
+  {
+   "png": "p_0170.97.png",
+   "md5": "56e73c10bd85b758d50db328e26acf43"
+  },
+  {
+   "png": "p_0183.72.png",
+   "md5": "1d18a240d6d83949843cadb150ea6da4"
+  },
+  {
+   "png": "p_0189.96.png",
+   "md5": "680b0a29693181b639ce68a384451a5e"
+  },
+  {
+   "png": "p_0195.53.png",
+   "md5": "a7c7c561620a4ee46e62cfad3f580486"
+  },
+  {
+   "png": "p_0211.08.png",
+   "md5": "cb76b182679ab5995caf170ccc6bab34"
+  },
+  {
+   "png": "p_0218.12.png",
+   "md5": "36c71d4ee4be04fc2cd22d395b46c03d"
+  },
+  {
+   "png": "p_0229.62.png",
+   "md5": "8200accfe7be65ca78f91c44b78c939e"
+  },
+  {
+   "png": "p_0245.60.png",
+   "md5": "503a45a8b84d850ce977a3d5b735cbb1"
+  },
+  {
+   "png": "p_0256.66.png",
+   "md5": "66fda29349aad9efc8be99600415551b",
+   "mask": true,
+   "md5_masked": "33698bb8c0bafc3a3e749148887ae85c"
+  }
+ ],
+ "md5_from_branch_baseline": [
+  "p_0189.96.png"
+ ],
+ "unverified_cuts": [
+  "p_0150.26.png",
+  "p_0218.12.png"
+ ]
+}
