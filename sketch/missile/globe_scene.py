@@ -15,7 +15,7 @@ import cairo
 import numpy as np
 
 from engine.layers.routes import grown
-from engine.style import C, DATE_BADGE, output_profile
+from engine.style import C, DATE_BADGE, W_OUT, output_profile
 from engine.timebase import clamp01, ease_io, smooth, window
 from engine.typography import rrect, text, tw
 from rules import load_rules
@@ -230,8 +230,12 @@ class GlobeScene:
         for note, ny in zip(g.hud_notes, G.notes_y):
             text(ctx, self.nums.fill(note), G.notes_x * kp, ny * kp, Sx.size * kp, Sx.font, C["muted"], G.notes_alpha * na,
                  G.notes_halo * kp, **HALO)
-        B = DATE_BADGE   # 날짜(모서리 유일 요소)
-        text(ctx, sp.date, self.out.width - B.x_right * kp, B.y * kp, B.size * kp, B.font, WHITE, F.date_alpha, F.date_halo * kp, "r", **HALO)
+        B = DATE_BADGE   # 날짜(모서리 유일 요소). 2D 장면(MissileScene._date)과 같은 설계 좌표계에서 그린다 — 장치 px 로 직접 그리면
+        ctx.save()       # 글자 폭이 달라져(글꼴 힌팅) 교차 전환 동안 두 날짜가 어긋나 겹쳐 보인다
+        ctx.translate(self.out.pad_x, 0)
+        ctx.scale(kp, kp)
+        text(ctx, sp.date, W_OUT - B.x_right, B.y, B.size, B.font, WHITE, F.date_alpha, F.date_halo, "r", **HALO)
+        ctx.restore()
 
     def seam_offsets(self) -> np.ndarray:
         """2D → 3D 이음새(D-0144): 2D 마지막 프레임(handoff_2d_t + t_2d × handoff_rate)과 첫 3D 프레임(t_2d)에서

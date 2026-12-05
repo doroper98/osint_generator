@@ -6,6 +6,7 @@
 2. npz 가 없으면 load_textures 가 FileNotFoundError(메시지에 굽는 명령) — 옛 티어 PNG 로 넘어가지 않는다(P6).
 3. 규칙 sketch.globe.look 이 로드되고 지운 옛 키가 스키마에 없다(P2).
 4. globe_scene 소스에 CARD_BG 가 없고 panel_radius = 0(직각, C0.0 §3).
+5. 3D 날짜는 2D 장면과 같은 설계 좌표계에서 그린다(교차 전환에서 날짜가 겹쳐 보이지 않게).
 """
 
 from __future__ import annotations
@@ -135,6 +136,16 @@ class GlobeLookRulesTest(unittest.TestCase):
         src = (REPO / "sketch" / "missile" / "globe_scene.py").read_text(encoding="utf-8")
         self.assertNotIn("CARD_BG", src)
         self.assertEqual(load_rules().sketch.globe.panel_radius, 0)
+
+    def test_date_drawn_in_design_space_like_2d(self) -> None:
+        """3D 날짜는 2D 장면과 같은 설계 좌표계(W_OUT − x_right, 설계 글자 크기)에서 그린다 — 장치 px 로 직접 그리면 글자 폭이
+        달라져 교차 전환 동안 두 날짜가 어긋나 겹쳐 보인다(감독 판정 2026-12-05, 옛 화면부터 있던 흠)."""
+        src3 = (REPO / "sketch" / "missile" / "globe_scene.py").read_text(encoding="utf-8")
+        src2 = (REPO / "sketch" / "missile" / "scene.py").read_text(encoding="utf-8")
+        at = "W_OUT - B.x_right"
+        self.assertIn("text(ctx, self.spec.date, " + at, src2)
+        self.assertIn("text(ctx, sp.date, " + at + ", B.y, B.size,", src3)
+        self.assertNotIn("self.out.width - B.x_right", src3)
 
 
 if __name__ == "__main__":
