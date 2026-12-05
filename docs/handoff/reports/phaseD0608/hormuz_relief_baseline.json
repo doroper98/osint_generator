@@ -11,6 +11,8 @@
  "stamp_box_basis": "v99.99.99 — 오른쪽 끝 고정(W − x_from_right), 폭 = adv('v99.99.99') 45px; v5.10.0 에서 두 자리 MINOR 로 넓힘(D-0148)",
  "mask_pad_px": 2,
  "map_contrast_hard": 0,
+ "unverified_cuts": ["p_0035.36.png", "p_0041.39.png", "p_0145.33.png", "p_0150.26.png", "p_0189.96.png", "p_0218.12.png", "p_0229.62.png", "p_0245.60.png", "p_0256.66.png"],
+ "unverified_note": "2026-12-05 main 병합(D942) — 이 9컷은 main 의 선 머리 보간(UF-921)·숏 단위 지명 일정(UF-175, RENDER-AP-047)으로 화면이 바뀐 컷이다(dark·light 기준선 phaseUF175 의 changed_vs_prev 와 같은 집합). 병합한 컨테이너는 relief 25컷 전부가 기준 환경과 화소가 달라(브랜치 끝 d577df6b 도 같다) 새 md5 를 뜨지 못했다. 아래 md5 는 병합 전 값 그대로이며 기준 환경에서 다시 떠야 한다. 나머지 16컷은 브랜치 끝과 통합본이 화소 동일.",
  "cuts": [
   {
    "png": "p_0006.95.png",
