@@ -486,6 +486,27 @@ def tensification_issues(script: Script) -> list[LintIssue]:
     return out
 
 
+def homograph_issues(script: Script) -> list[LintIssue]:
+    """v7.4.0 UF-176(UF-127 재발, TTS-AP-084) — [tts-homograph] 오류: 합성 직전 발음 텍스트(pronounce_tts)에 rules tts_rules.homograph_traps 의
+    token 이 낱말 머리(앞 글자가 한글 음절이 아님)에 있고 바로 뒤도 한글 음절이 아니면 실패. 그 자리는 '명사 + 조사 가' 와 낱말을 글자로 가릴 수 없고
+    합성기는 낱말로 읽는다(주(州)+가 → [주까]). token 뒤에 조사가 붙은 꼴("주가는")은 낱말 뜻뿐이라 세지 않는다."""
+    ht = load_rules().tts_rules.homograph_traps
+    if ht is None:
+        return []
+    out = []
+    for sc in script.scenes:
+        for i, s in enumerate(sc.sentences):
+            src = s.tts or s.text
+            res = pronounce_tts(src)
+            for h in ht.traps:
+                if re.search(f"(?<![가-힣]){re.escape(h.token)}(?![가-힣])", res):
+                    out.append(LintIssue(kind="tts-homograph", severity="error", sid=f"{sc.id}_{i}", text=src,
+                                         detail=f"'{h.token}' 를 합성기는 낱말 {h.word} 로 읽는다([{h.reading}]) — 발음 텍스트(tts)에 뜻대로 적는다: "
+                                                f"낱말 뜻이면 '{h.reading}', {h.split} 뜻이면 다른 표현({h.rewrite}). "
+                                                f"rules tts_rules.homograph_traps(UF-176)"))
+    return out
+
+
 def act_frame_issues(script: Script) -> list[LintIssue]:
     """v7.4.0 D-0229 §2.9(UF-104·115) — [act-frame] 오류: 막(kind act)의 도입(intro·bridge)·정리(outro) 문장 수가 rules tempo 하한 미만."""
     T = load_rules().tempo  # noqa: N806
@@ -662,6 +683,7 @@ def lint(script: Script, claims: "dict[str, str] | None" = None, *, check_source
     out += vocab_issues(script)        # v7.4.0 D-0229 §2.8(UF-108·114)
     out += act_frame_issues(script)    # v7.4.0 D-0229 §2.9(UF-104·115)
     out += tensification_issues(script)   # v7.4.0 D-0246(UF-127)
+    out += homograph_issues(script)       # v7.4.0 UF-176(UF-127 재발) — 명사 + 조사 '가' 가 다른 낱말과 글자가 같은 자리
     out += connective_issues(script)   # v7.4.0 D-1007 §2(UF-303) — 첫머리 접속어 상한·반복 간격
     return LintReport(issues=out)
 

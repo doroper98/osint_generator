@@ -207,6 +207,29 @@ class TensificationTraps(_Strict):
     spoken: str = "{noun}{particle}"
 
 
+class HomographTrap(_Strict):
+    """v7.4.0 UF-176 — '명사 + 조사 가' 와 글자가 같은 낱말 하나. token = 겹치는 글자, reading = 합성기가 읽는 소리(낱말 쪽)."""
+
+    token: str = Field(min_length=2, pattern=r"^[가-힣]+$")
+    reading: str = Field(min_length=2, pattern=r"^[가-힣]+$")
+    word: str = Field(min_length=1)       # 낱말 뜻(오류 문구용)
+    split: str = Field(min_length=1)      # 명사 + 조사 뜻(오류 문구용)
+    rewrite: str = Field(min_length=1)    # 명사 + 조사 뜻일 때 바꿔 쓸 표현 예
+
+    @model_validator(mode="after")
+    def _reading_differs(self) -> "HomographTrap":
+        if self.reading == self.token:
+            raise ValueError(f"homograph_traps {self.token}: reading 이 token 과 같으면 뜻을 적어 가릴 수 없다")
+        return self
+
+
+class HomographTraps(_Strict):
+    """v7.4.0 UF-176(UF-127 재발) — 린트 [tts-homograph] 의 원천. line = 원고 작성 프롬프트에 그대로 실리는 한 줄."""
+
+    line: str = Field(min_length=1)
+    traps: list[HomographTrap] = Field(min_length=1)
+
+
 class TTSRules(_Strict):
     forbidden_chars_regex: str
     sino_numbers_no_inner_space: bool
@@ -222,6 +245,7 @@ class TTSRules(_Strict):
     letter_names: list[str] = Field(default_factory=list)       # v5.6.0 TTS-AP-075 — 알파벳 글자 이름(한글). 등재 약어·사전 값의 글자 연속만 합성 직전 띄운다
     acronyms: list["Acronym"] = Field(default_factory=list)      # v5.6.0 사용자 결정 2026-10-04 — 약어 읽기 등재(린트 tts-acronym)
     tensification_traps: Optional[TensificationTraps] = None    # v7.4.0 D-0246(UF-127) — 발음 사전 '…유가' 예외 항목 원천
+    homograph_traps: Optional[HomographTraps] = None    # v7.4.0 UF-176 — 명사 + 조사 '가' 가 다른 낱말과 글자가 같은 자리(린트 tts-homograph)
     short_key_boundary: Optional[ShortKeyBoundary] = None       # v7.4.0 D-0246 보충 — 짧은 사전 키 낱말 경계
 
 
