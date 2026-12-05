@@ -174,6 +174,14 @@
 - **교체본 2 전달(2026-11-02 11:55Z, D-0466~D-0471·D571~D578)**: 연출 v10(53d1b3c2) — 첫 화면 넓은 지도·1막 영상 3개만·시간축 패널 컷어웨이·차트 안 가림·끝부분 MODIS 오른쪽 반쪽, 사진·영상 13. 콘티 판 v6(7a63dc52) 감독 58컷 통과 → 게이트 ② 재승인(d70431a7) → final_v3(87eda849)는 엔딩 카드 크레딧 깨짐(트럼프 = Commons 안내문, 하메네이 = URL)으로 검토용만 전달 → 라이브러리 정정(1f5e0987)·재승인(0be33f70) → final_v3b(09246f3, md5 0ec9d9f3) 업로드용 전달. 남은 것: 구현 세션 장치 커밋(UF-173 세 검사·credit-garbled·라이브러리 URL 크레딧 9건·RIGHTS-AP) → 최종 감독에게 해시 통보. 교훈: 감독 지시서가 '끝을 다음 문장까지 늘린다'고 쓴 것이 UF-173 의 원인(D-0462 §4) — 늘림은 같은 날짜·같은 주제 문장 창 안에서만.
 - **승계 명세(이 감독이 끊기면)**: 새 감독은 이 블록 → D-0450~D-0462 → DECISIONS D550~D563 → 원장 UF-170~172 순으로 읽고, 구현 세션 `session_017Yuw8kfoLTzsBrmCXnBDdk` 에 새 id 통보, 점검 send_later(45~60분) 재설정, 최종 감독 `session_017Yuw8jLMWscY9bdVXTvddr` 에 승계 통보. 사용자에게는 샘플·완성본 전달 때만 말한다. 게이트 ② 재승인은 감독 컨테이너에서 실행(approve 는 구현 세션 권한 판정기가 self-approval 로 거부함). 유튜브 문안 docs/handoff/reports/iran_youtube_meta_2026-11-01.md 는 재전달본 챕터·크레딧으로 다시 대조.
 
+## 0-3-b. 2026-11-05 — (과거 트랙 기록 — 2026-12-05 main 병합, 사용자 지시 "머지 안된 애들 머지 하고") 새 트랙: 『2026 미국 중간선거 — 주별 결과·격전지·역사 맥락』(사용자 요청, DECISIONS D515)
+- **병합 메모(2026-12-05)**: 이 절은 브랜치 시점(11-06) 기록 그대로다. 번호 이동 — 원장 UF-170~173 → UF-179~182, RENDER-AP-032 → RENDER-AP-046, LLM-AP-021 → LLM-AP-024. 이 절과 back_and_forth 파일의 D-0290~D-0325·R-0295~R-0316 은 "중간선거 트랙 번호"(이란·경제 트랙의 같은 번호와 별개).
+- **감독 세션** `session_017Yuw8ixNRzov4VpELs53Xx`(Fable 5.1, 2026-11-05 09:12 KST 기동), env_01SnvGMv3UmrvejEraZxEACo, 브랜치 `claude/vigilant-fermat-w8c2ti`(main 16f6ae8 위). 기동 지시 D-0290, 조사표 D-0291. **구현 세션** `session_017Yuw8kR9mdTJZoQZAfUKod`(Opus 5.5, 같은 env, 2026-11-05 00:27Z 생성, source_revision·outcome_branch = 이 브랜치). 감독 점검 트리거 `trig_01EdmzsHrwiWS1GWFP7kBmjm`(60분 뒤, 이후 45~60분 간격 재예약).
+- 게이트 ①·② 는 **사용자 승인**(위임 없음). 감독이 gate-view·콘티 판·프리뷰 시트를 사용자에게 보내고 승인을 받아 `approve` 를 친다. 산출물은 나오는 즉시 사용자에게(UF-144).
+- 핵심 설계: mercator light + 새 이벤트 `area`(주 채움) — D-0290 §2·§3. pid `us_midterms_2026`.
+- **상태(2026-11-05 13:20Z)**: 전편 전달 완료 — artifacts e4e33bb6 `final/final_deliver.mp4`(md5 2e3b0c41, 592.8초, 29.8 MB), DECISIONS D515~D531, 원장 UF-163~173(open — 장치는 전달 뒤 첫 작업, D-0309 §2). 게이트 ① 사용자 승인 D520(v1.2) + 사용자 지시 D528~D530 으로 표시·문구 수정(script_sha1 760ef1f4), 게이트 ② 감독 승인 D527(위임 D521). 새 엔진 요소: area·bars·admin1_modes·정당 로고 권리 예외·단위 '석'. main 병합 보류(사용자 판정 뒤).
+- **교체본 2(2026-11-05 15:55Z)**: 사용자 의견 UF-171(NBC 표기)·172/173('유력')·174(접속사)·175(라벨 깜빡임) 반영 — artifacts ff980732 `final/final_deliver.mp4`(md5 1816baa5, 584.2초, 29.35 MB), DECISIONS D528~D535, 골든 기준선 교체(UF-175, `_pre_uf175` 보존). 원장 UF-163~175 장치는 60678c5(163~173)·D-0310/0311 린트·검사(174·175). 남은 것: 전체 pytest·README·CHANGELOG·docs·DEVLOG(D-0309 §2) → 사용자 판정 → main 병합.
+
 ## 0-2. 2026-10-30 — 병행 트랙: 『중국의 기술 수출통제 확대(2026.10)』(사용자 결정 D-0282)
 - **완성 확정(2026-10-31, 사용자 판정 95점 — UF-158·D-0324·D302)**. main 병합은 별도 지시 대기.
 - **종결(2026-10-30 15:52Z)**: 완성본 전달 — artifacts/china-export-controls-v7.4.0 95148beb `china_tech_export_controls_2026/final/final_deliver.mp4`(720p·397.08초·md5 02ccbde3·hard 0). 원고 56문장, 게이트 ①·② 위임 승인, 콘티 판 v2 사용자 "아주 만족" + UF-160~162 반영. 교정 사실: 드론 공고 10/19 제49호(감독 메모의 10/14 는 오류), 공고 5건(10/16~10/26). 후속 후보: mercator 주 무대 + 시간축 아일랜드(D504 C안). 브랜치 claude/china-export-controls-2026 — main 병합은 사용자 결정.
@@ -208,6 +216,13 @@
 
 새 감독 세션은 이 문서를 먼저 읽고, 그 다음 `back_and_forth/README.md`·`CLAUDE.md`·`docs/handoff/15`·`docs/handoff/DECISIONS.md`(D169~D181)를 읽는다.
 사용자 사정(세션 한도)으로 감독 역할이 이 세션으로 옮겨졌다. **역할 이름은 그대로 "fable"** 이다(`check.py --me fable`, 문서 `from: fable`).
+
+### 0-3-b. 전달 패키지 트랙(2026-11-06, UF-177·178, C13 신설) — 종결
+- 사용자 지시: 영상마다 제목·설명·태그·썸네일. 썸네일 = 타이틀 카드 확대판(제목 1.6배·금선 inset 22), 장르 테마 색조만(geo_econ/war_history). 헌법 CLAUDE.md C13, rules `thumbnail:`·`delivery_package:`, 도구 `tools/thumbnail.py`·`tools/deliver_package.py`, 커밋 df51d6e3→1912150b→67ba071d→59712982→3ef61740.
+- 산출: artifacts/us-midterms-v7.4.0 `delivery/`(중간선거, 썸네일 b8830301 사용자 "아주 만족") · `retro/iran_ceasefire_2026/delivery/`(썸네일 19da1509, after 바탕 D544) · `retro/china_tech_export_controls_2026/delivery/`(b629954a). 제목·설명·태그는 감독 작성(D541 확정 제목 등).
+- 전쟁사 트랙 감독(session_017Yuw8i7EwyZ4z45Xtcvjkg)에 정책·커밋 목록 전달 — 칸나이 영상 전달 뒤 cherry-pick, war_history 테마로 네 항목 제작 예정.
+- 보류·대기: D-0319(UF-176 '주가' 경음화 수정·교체본 3 — 사용자 "일단 수정은 하지 말고"), 정당 로고 공개 배포 승인(D519 scope private_only). 교체본 2(1816baa5)가 현재 전달본.
+- back_and_forth 다음 번호: D-0326 / R-0317. DECISIONS 다음: D546. 원장 다음: UF-179(미보호: UF-176 1건 — 다음 영상 게이트 ② 전 장치 필요).
 
 ## 1. 역할
 - 구현 세션(Opus, cloud session `session_0157T2pwd4LG8dkkcvZACoWJ`)이 코드를 만든다. 감독은 **코드를 직접 고치지 않는다.** D 문서(지시·판정)를 쓰고, R 보고를 **자기 컨테이너에서 실측**해 판정하고, DECISIONS 에 한 줄 붙이고, 커밋·푸시하고, Opus 에 `send_message`(claude-code-remote MCP, session_id 위 값)로 알리고, 사용자에게 한국어(~습니다 체, 짧은 문장, 핵심 요약 1~3줄)로 보고한다.

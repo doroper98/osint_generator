@@ -82,7 +82,8 @@ class VersionStampTest(unittest.TestCase):
         """hormuz 기준선 가림 상자(D-0148, PIPELINE-AP-021) — 오른쪽 끝 고정, 폭 ≥ 'v99.99.99', 현재 도장 상자를 포함."""
         from engine.typography import adv  # noqa: PLC0415
 
-        base = json.loads((REPO / "docs/handoff/reports/phaseUF921/hormuz_baseline.json").read_text(encoding="utf-8"))
+        # v7.4.0 중간선거 트랙 병합(2026-12-05, UF-175 숏 단위 지명 라벨 일정 D-0311) — dark·light 각 8컷의 지명 라벨 상자만 바뀐 phaseUF175 기준선. 옛 = phaseUF921
+        base = json.loads((REPO / "docs/handoff/reports/phaseUF175/hormuz_baseline.json").read_text(encoding="utf-8"))
         x0, y0, x1, y1 = base["stamp_box"]
         self.assertEqual(x1, W_OUT - STAMP.x_from_right)
         self.assertGreaterEqual(x1 - x0, adv("v99.99.99", STAMP.size, STAMP.font))

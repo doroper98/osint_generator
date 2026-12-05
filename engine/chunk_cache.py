@@ -182,9 +182,22 @@ def slice_key(P: "Project", s: int, e: int, fps: int) -> str:  # noqa: N803
     align = {x.sid: P.R.tb.alignment(x.sid) for x in sents}   # 자막 단어 시각(.align.json)
     cards = [c.model_dump() for c in P.plan.cards if c.t0 <= b and c.t1 >= a]
     cams = np.ascontiguousarray(np.asarray(P.cams[s:e]))
-    body = json.dumps({"events": evs, "sentences": [x.model_dump() for x in sents], "align": align, "cards": cards},
+    body = json.dumps({"events": evs, "sentences": [x.model_dump() for x in sents], "align": align, "cards": cards,
+                       "labels": label_plan_slice(P, a, b)},
                       sort_keys=True, default=_jsonable).encode()
     return _sha(body + cams.tobytes())
+
+
+def label_plan_slice(P: "Project", a: float, b: float) -> "dict | None":  # noqa: N803
+    """창 [a, b] 에 걸치는 숏 단위 지명 라벨 일정(v7.4.0 D-0311·UF-175 engine.labels_plan) — 조각 입력.
+    일정은 영상 전체의 카메라·이벤트로 한 번에 짜므로 창 밖 수정이 이 조각의 라벨 등장·퇴장 시각을 바꿀 수 있다.
+    탐침은 간격 표본이라 페이드 경계를 놓칠 수 있다 → 걸치는 구간을 키에 직접 넣는다(main 병합 2026-12-05). 일정 없음 = None."""
+    lp = getattr(getattr(P.R, "stage", None), "label_plan", None)
+    if lp is None:
+        return None
+    spans = {cid: [[sp.t_in, sp.t_out, sp.fade_in, sp.fade_out] for sp in ss if sp.t_in <= b and sp.t_out >= a]
+             for cid, ss in sorted(lp.spans.items())}
+    return {"fade_sec": lp.fade_sec, "spans": {k: v for k, v in spans.items() if v}}
 
 
 def probe_frames(P: "Project", s: int, e: int, fps: int) -> list[int]:  # noqa: N803

@@ -43,9 +43,19 @@ class Description(BaseModel):
 
     schema_version: int = 1
     headline: str
-    summary: str
+    summary: str | list[str]                     # v7.4.0 D-0320 — 문단 목록 허용(전달 패키지 설명 요약 2문단)
     chapters: list[Chapter] = Field(min_length=1)
     footer: list[str] = Field(default_factory=list)
+    # v7.4.0 back_and_forth D-0320 §5(UF-177) — 전달 패키지(tools/deliver_package.py) 네 항목 중 제목·태그의 원천. 새 publish.yaml 대신 이 파일을 확장
+    title: str | None = None                     # 유튜브 제목(≤ rules delivery_package.title_max_chars)
+    alt_titles: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+    hashtags: list[str] = Field(default_factory=list)
+    key_links: list[str] = Field(default_factory=list)   # 설명 '주요 링크'(비면 매체별 첫 원문 링크 key_links_max 개)
+    description_text: str | None = None          # v7.4.0 D-0322 — 사람이 쓴 유튜브 설명 전문(지난 영상 소급 — 렌더 준비물 없이). 있으면 도구 생성 대신, 한도 검사는 같다
+
+    def summary_paras(self) -> list[str]:
+        return [self.summary] if isinstance(self.summary, str) else list(self.summary)
 
 
 def srt_time(t: float) -> str:
@@ -84,7 +94,7 @@ def build_description(plan: Plan, d: Description, music: list[str] | None = None
     from audio.registry import description_line  # noqa: PLC0415
 
     ch = [f"{mmss(chapter_time(plan, c.at, i == 0))} {c.label}" for i, c in enumerate(d.chapters)]
-    parts = [d.headline, "", d.summary, "", "챕터", *ch]
+    parts = [d.headline, "", "\n\n".join(d.summary_paras()), "", "챕터", *ch]
     if d.footer:
         fmt = load_rules().credits.music_description
         mus = " · ".join(description_line(m, fmt) for m in music or [])
@@ -332,6 +342,9 @@ def project_provenance(P, stages: dict[str, bool]) -> dict:  # noqa: ANN001, N80
         f = prov["features_used"]["map_layers"]
         f.update({k: (f.get(k, 0) if k in ml else 0) for k in ("roads", "rivers")},   # 끈 레이어는 돌지 않았다(P5)
                  enabled=list(ml), reason=getattr(P.R.stage, "map_layers_reason", None))
+    lp = getattr(P.R.stage, "label_plan", None)
+    if lp is not None and isinstance(prov.get("features_used"), dict):   # v7.4.0 D-0311(UF-175) — 숏 단위 라벨 일정 사용(없으면 기록 없음, P5)
+        prov["features_used"]["label_plan"] = lp.stats()
     g = P.R.cache.get("genre") or {}
     prov["genre"] = {"name": g.get("name"), "declared": g.get("declared"), "status": g.get("status")}   # v4.2.0 D-0081 작업 3, v4.3.0 status(proposed 사용 기록)
     from genres.load import load_genre, load_order  # noqa: PLC0415
@@ -433,14 +446,15 @@ def main(argv: list[str] | None = None) -> int:
             (outd / "description.txt").unlink()   # 지난 실행의 설명문이 이번 영상 것처럼 남지 않게
         # v7.4.0 사용자 의견 UF-923(D938) — 썸네일(제목 카드 프레임 + 옅은 테두리)을 완성본과 함께 쓴다(전달물에서 빠지지 않게).
         # 배포 경로 없는 프로젝트(설명문을 쓰지 않는 스케치·렌더 전용)와 제목 카드 없는 영상은 만들지 않고 사유를 남긴다
+        # CLAUDE.md C13(중간선거 트랙 UF-177·178) — 같은 모듈이 png·jpg(≤ 2 MB)·json 을 쓴다(tools/deliver_package 가 jpg 를 싣는다)
         from engine.thumbnail import FILE as THUMB_FILE  # noqa: PLC0415, N811
         from engine.thumbnail import make as make_thumbnail  # noqa: PLC0415
 
         if desc_rec["written"]:
             thumb_rec = make_thumbnail(proj)
         else:
-            if (outd / THUMB_FILE).exists():
-                (outd / THUMB_FILE).unlink()
+            for stale in (THUMB_FILE, "thumbnail.jpg", "thumbnail.json"):
+                (outd / stale).unlink(missing_ok=True)
             thumb_rec = {"written": False, "reason": "description.yaml·project_manifest.json 없음(스케치·렌더 전용 프로젝트) — 썸네일을 만들지 않았다"}
         prov = project_provenance(P, {"plan": True, "geo": True, "preview": (proj / "prev" / "provenance.json").exists(),
                                       "render": True, "mix": True, "mux": True, "ai_direction": False, "visual_qa": False})

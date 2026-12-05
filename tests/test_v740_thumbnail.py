@@ -1,4 +1,4 @@
-"""썸네일 = 제목 카드 프레임 + 안쪽 액자선, 완성본과 함께 나온다 (v7.4.0 사용자 의견 UF-923·UF-924, D938).
+"""썸네일 = 제목 카드 프레임 + 안쪽 액자선, 완성본과 함께 나온다 (v7.4.0 사용자 의견 UF-923·UF-924, D938 · 규약 정본 CLAUDE.md C13).
 
 사용자 원문(2026-11-17): "썸네일 이미지도 같이 줘. 제목이 표시 되는 이미지있지? 그거면 될거 같아. 그리고 내가 옅은 테두리를 썸네일로 하기로 규약을 정한거 같은데."
 · "저 이미지 외곽 테두리가 아니라 이미지 외곽에서 몇 px 들어와서 그려지는 고급진 테두리를 말하느거잖아"
@@ -18,12 +18,13 @@ import cairo
 import numpy as np
 from pydantic import ValidationError
 
-from engine import thumbnail
+from engine import fullcards, thumbnail
 from rules import load_rules
 from schemas.rules_models import ThumbnailBorder
 
 T = load_rules().thumbnail
 W, H = 1280, 720
+K = H / 480   # 설계 px → 720p
 
 
 def _white() -> cairo.ImageSurface:
@@ -41,33 +42,42 @@ def _px(s: cairo.ImageSurface) -> np.ndarray:
 
 
 class FrameLineTest(unittest.TestCase):
+    """2026-12-05 중간선거 트랙 병합 — 선은 CLAUDE.md C13 규약(금빛 얇은 선, engine.fullcards.draw_gold_border)으로 하나가 됐다.
+    밝은 타이틀 카드(새 영상) 위에서 쓰는 skin_gold 로 흰 바탕에 그려 본다."""
+
     def setUp(self) -> None:
         self.s = _white()
-        self.inset, self.lw = thumbnail.draw_border(self.s)
+        ctx = cairo.Context(self.s)
+        ctx.translate(-0.5, 0)   # output_profile final 과 같은 장치 변환(pad_x −0.5, k 1.5)
+        ctx.scale(K, K)
+        fullcards.draw_gold_border(ctx, T.border, 1.0, tuple(T.themes[T.theme_fallback].skin_gold))
+        self.s.flush()
+        self.inset, self.lw = T.border.inset * K, T.border.width * K
         self.px = _px(self.s)
 
     def test_line_is_inset_from_the_image_edge(self) -> None:
-        """UF-924 — 이미지 맨 가장자리에는 아무것도 그리지 않는다. 선은 가장자리에서 inset 만큼 안쪽에 있다."""
-        m = int(self.inset) - 1
+        """UF-924 — 이미지 맨 가장자리에는 아무것도 그리지 않는다. 선(옅은 번짐 포함)은 가장자리에서 inset 만큼 안쪽에 있다."""
+        m = int(self.inset - T.border.glow_width * K / 2) - 1
         self.assertGreaterEqual(m, 8, "선이 가장자리에 너무 붙었다")
         for band in (self.px[:m, :], self.px[-m:, :], self.px[:, :m], self.px[:, -m:]):
             self.assertEqual(float(band.min()), 1.0, "가장자리 띠에 선이 그려졌다(가장자리 테두리 — UF-924)")
 
     def test_line_runs_on_all_four_sides(self) -> None:
-        c = int(round(self.inset + self.lw / 2 - 0.5))
+        c = int(round(self.inset))
         for name, v in {"위": self.px[c, W // 2], "아래": self.px[H - 1 - c, W // 2], "왼": self.px[H // 2, c], "오른": self.px[H // 2, W - 1 - c]}.items():
-            self.assertLess(float(v), 0.97, f"{name}쪽 선이 없다")
+            self.assertLess(float(v), 0.9, f"{name}쪽 선이 없다")
 
     def test_line_is_fine_and_faint(self) -> None:
+        """가는 선 한 줄(짙은 화소 4줄 이하) + 옅은 번짐, 안쪽 화면은 건드리지 않는다."""
         col = self.px[:, W // 2]
-        dark = np.flatnonzero(col[:H // 2] < 0.999)
-        self.assertLessEqual(len(dark), 4, "선이 굵다(가는 선 한 줄)")
-        self.assertGreater(float(col.min()), 0.55, "선이 진하다(옅은 선)")
+        core = np.flatnonzero(col[:H // 2] < 0.9)
+        self.assertLessEqual(len(core), 4, "선이 굵다(가는 선 한 줄)")
+        self.assertGreater(float(col.min()), 0.5, "선이 진하다(옅은 금빛 선)")
         self.assertEqual(float(self.px[H // 2, W // 2]), 1.0, "선 안쪽 화면을 건드렸다")
 
     def test_schema_refuses_an_edge_border(self) -> None:
         ok = T.border.model_dump()
-        for bad in ({"inset": 0}, {"inset": 4}, {"w": 4.0}, {"alpha": 0.8}):
+        for bad in ({"inset": 0}, {"inset": 4}, {"width": 4.0}, {"alpha": 1.5}):
             with self.assertRaises(ValidationError, msg=str(bad)):
                 ThumbnailBorder.model_validate({**ok, **bad})
 
@@ -85,14 +95,21 @@ class TitleFrameTest(unittest.TestCase):
 
         seen: dict = {}
 
-        def fake_frame(P, i):  # noqa: ANN001, ANN202, N803
-            seen["i"] = i
-            return _white(), bytearray()
+        def fake_frame(P, i, thumb):  # noqa: ANN001, ANN202, N803
+            seen["i"], seen["thumb"] = i, dict(thumb)
+            s = _white()
+            ctx = cairo.Context(s)
+            ctx.translate(-0.5, 0)
+            ctx.scale(K, K)
+            fullcards.draw_gold_border(ctx, thumb["border"], 1.0, tuple(thumb["theme"].skin_gold))   # 렌더러가 카드와 함께 그리는 선
+            s.flush()
+            thumb["drawn"] = {"lines": ["제목"], "size": 73.6, "shift_px": 0.0}
+            return s, bytearray(s.get_data())
 
         with tempfile.TemporaryDirectory() as d:
             proj = Path(d)
             plan = NS(cards=[NS(kind="title", t0=10.0, t1=15.0)])
-            P = NS(n_frames=24 * 60, R=NS(out=NS(name="720p")))  # noqa: N806
+            P = NS(n_frames=24 * 60, plan=NS(title="제목"), R=NS(out=NS(name="720p")))  # noqa: N806
             with mock.patch.object(ep, "load_plan", return_value=plan), mock.patch.object(ep, "load_project", return_value=P) as lp, \
                     mock.patch.object(er, "render_frame", side_effect=fake_frame):
                 rec = thumbnail.make(proj)
@@ -100,7 +117,9 @@ class TitleFrameTest(unittest.TestCase):
             self.assertEqual(seen["i"], int((10.0 + 5.0 * T.title_at) * 24))
             self.assertEqual(lp.call_args.kwargs["out"].name, "720p", "완성본 해상도로 그린다")
             self.assertEqual(rec["size"], [W, H])
-            self.assertGreaterEqual(rec["border"]["inset_px"], 8)
+            self.assertGreaterEqual(rec["border"]["inset"], 8)
+            self.assertEqual(seen["thumb"]["scale"], T.title_scale)   # C13 — 제목 title_scale 배
+            self.assertTrue((proj / "out" / "thumbnail.jpg").exists(), "jpg(≤ 2 MB) — 전달 패키지가 싣는다")
             got = cairo.ImageSurface.create_from_png(str(proj / "out" / thumbnail.FILE))
             self.assertLess(float(_px(got).min()), 0.97, "저장한 파일에 액자선이 없다")
 
@@ -136,3 +155,22 @@ class DeliveryWiringTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RenderFrameThumbWiringTest(unittest.TestCase):
+    """2026-12-05 main 병합 — render_frame(P, i, thumb) 가 무대 전환 분기(_render_frame)까지 thumb 를 넘긴다.
+    자동 병합이 thumb 를 떨어뜨려 NameError 가 났던 자리(시험의 fake_frame 은 render_frame 을 대신해 못 잡았다)."""
+
+    def test_every_render_path_passes_thumb(self) -> None:
+        import ast
+        import inspect
+
+        from engine import render
+
+        self.assertIn("thumb", inspect.signature(render._render_frame).parameters)
+        tree = ast.parse(inspect.getsource(render.render_frame))
+        calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_render_frame"]
+        self.assertGreaterEqual(len(calls), 3)
+        for c in calls:
+            self.assertTrue(any(isinstance(a, ast.Name) and a.id == "thumb" for a in c.args)
+                            or any(k.arg == "thumb" for k in c.keywords), ast.unparse(c))

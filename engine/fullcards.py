@@ -280,38 +280,50 @@ def title_kicker(R: RenderCtx) -> str | None:  # noqa: N803
     return lab.upper() if lab else None
 
 
-def draw_title_skin(ctx: cairo.Context, R: RenderCtx, lt: float, a: float) -> None:  # noqa: N803
+def draw_title_skin(ctx: cairo.Context, R: RenderCtx, lt: float, a: float, scale: float = 1.0, line_gap: float = 1.08,  # noqa: N803
+                    max_lines: int = 1, border: object = None, theme: object = None) -> dict:
     """v7.4.0 2c(D917) — 흰 장막(× 카드 알파^veil_gamma) 위 머리 줄·잉크 제목·강조색 짧은 선·명조 부제·mono 날짜, 덩이 뒤 흰 번짐.
-    등장 시각·곡선은 종전 타이틀과 같다(머리 줄 = 제목과 함께). 부제에는 템플릿 라벨을 붙이지 않는다(머리 줄로 갔다)."""
+    등장 시각·곡선은 종전 타이틀과 같다(머리 줄 = 제목과 함께). 부제에는 템플릿 라벨을 붙이지 않는다(머리 줄로 갔다).
+    썸네일(CLAUDE.md C13): scale > 1 이면 제목만 키우고(필요하면 2줄) 묶음 세로 중심을 지킨 채 위아래로 벌린다, border = 안쪽 금빛 선,
+    theme = rules thumbnail.themes 하나(색 값만 — skin_veil_rgb·skin_gold). scale 1·border None = 영상 그대로."""
     T = SKIN_TC  # noqa: N806
     plan = R.tb.plan
-    ctx.set_source_rgba(1, 1, 1, T.veil_alpha * a ** T.veil_gamma)   # 장막이 글자를 앞서 차고 늦게 빠진다
+    veil = (1.0, 1.0, 1.0) if theme is None else tuple(theme.skin_veil_rgb)
+    ctx.set_source_rgba(*veil, T.veil_alpha * a ** T.veil_gamma)   # 장막이 글자를 앞서 차고 늦게 빠진다
     ctx.paint()
     k = ease_out(lt / MOTION["title_settle_sec"])
     a_title = a * smooth((lt - 0.1) / MOTION["title_text_in_sec"])
     a_sub = a * smooth((lt - 0.8) / MOTION["title_text_in_sec"])
     a_date = a * smooth((lt - 1.1) / MOTION["title_text_in_sec"])
-    size = title_fit_size(ctx, plan.title)
+    lines, size, dh = _title_block(ctx, plan.title, scale, line_gap, max_lines)
+    sh = dh / 2
+    y0 = T.title.y - sh + (size * TITLE_CAP - TITLE_CARD.title_size * TITLE_CAP if scale != 1.0 else 0.0)   # 첫 줄 기준선
     lw = T.rule.w * ease_io((lt - 0.5) / MOTION["title_rule_in_sec"])
     kick = title_kicker(R)
     cx = W_OUT / 2
 
     def block(cc: cairo.Context) -> None:
         if kick:
-            text(cc, kick, cx, T.kicker.y, T.kicker.size, T.kicker.font, skin_ink(T.kicker.ink), a_title, 0, "c",
+            text(cc, kick, cx, T.kicker.y - sh, T.kicker.size, T.kicker.font, skin_ink(T.kicker.ink), a_title, 0, "c",
                  spacing=T.kicker.track * T.kicker.size)
-        text(cc, plan.title, cx, T.title.y - (1 - k) * 10, size, "disp", skin_ink(T.title.ink), a_title, 0, "c")
+        for i, ln in enumerate(lines):
+            text(cc, ln, cx, y0 + i * size * line_gap - (1 - k) * 10, size, "disp", skin_ink(T.title.ink), a_title, 0, "c")
         if lw > 0:
             cc.set_source_rgba(*skin.ACCENT_SHAPE, a)
-            cc.rectangle(cx - lw / 2, T.rule.top, lw, T.rule.h)
+            cc.rectangle(cx - lw / 2, T.rule.top + sh, lw, T.rule.h)
             cc.fill()
         if plan.subtitle:
-            text(cc, plan.subtitle, cx, T.subtitle.y, TITLE_CARD.subtitle_size, T.subtitle.font, skin_ink(T.subtitle.ink), a_sub, 0, "c")
-        text(cc, plan.date.replace(".", ". "), cx, T.date.y, T.date.size, T.date.font, skin_ink(T.date.ink), a_date, 0, "c",
+            text(cc, plan.subtitle, cx, T.subtitle.y + sh, TITLE_CARD.subtitle_size, T.subtitle.font, skin_ink(T.subtitle.ink), a_sub, 0, "c")
+        text(cc, plan.date.replace(".", ". "), cx, T.date.y + sh, T.date.size, T.date.font, skin_ink(T.date.ink), a_date, 0, "c",
              spacing=T.date.track * T.date.size)
 
-    top = min(T.kicker.y - T.kicker.size, T.title.y - size)
-    skin.glow(ctx, block, (0.0, top, float(W_OUT), T.date.y + T.date.size), blur=T.glow.blur, gain=T.glow.gain, alpha=T.glow.alpha)
+    top = min(T.kicker.y - sh - T.kicker.size, y0 - size)
+    skin.glow(ctx, block, (0.0, top, float(W_OUT), T.date.y + sh + T.date.size), blur=T.glow.blur, gain=T.glow.gain, alpha=T.glow.alpha)
+    if border is not None:
+        if theme is None:
+            raise ValueError("skin 타이틀 카드 썸네일 테두리는 rules thumbnail.themes 의 skin_gold 로 그린다 — theme 이 필요하다(C13)")
+        draw_gold_border(ctx, border, a, tuple(theme.skin_gold))
+    return {"lines": lines, "size": round(size, 2), "shift_px": round(sh, 2)}
 
 
 def draw_endcard(ctx: cairo.Context, R: RenderCtx, t: float, c: object, a: float) -> None:  # noqa: N803
@@ -401,7 +413,9 @@ def draw_endcard(ctx: cairo.Context, R: RenderCtx, t: float, c: object, a: float
     text(ctx, version_stamp(), x1, y1 - STAMP.size * 0.25, STAMP.size, STAMP.font, meta_rgb, a * stamp_al, 0, "r", role="end_card")
 
 
-def draw_fullcards(ctx: cairo.Context, R: RenderCtx, t: float) -> None:  # noqa: N803
+def draw_fullcards(ctx: cairo.Context, R: RenderCtx, t: float, thumb: "dict | None" = None) -> None:  # noqa: N803
+    """thumb(v7.4.0 D-0320·CLAUDE.md C13, engine.thumbnail) = 타이틀 카드 키워드(scale·line_gap·max_lines·border·theme) — 타이틀 카드를
+    완전히 보이는 상태로, 그린 결과(줄·크기)는 thumb["drawn"] 에 남긴다. skin 무대면 draw_title_skin, 옛 무대면 draw_title_card. None 이면 영상 그대로."""
     plan = R.tb.plan
     for c in plan.cards:
         hold = c.kind == "end" and END_CARD.hold_black_after
@@ -409,23 +423,111 @@ def draw_fullcards(ctx: cairo.Context, R: RenderCtx, t: float) -> None:  # noqa:
             continue
         a = window(t, c.t0, c.t1, *ELEM["fullcard"])   # v7.4.0 UF-159 ×1.5
         lt = t - c.t0
+        kw = {k: v for k, v in thumb.items() if k != "drawn"} if thumb is not None else None
         if c.kind == "title" and skin.active():
-            draw_title_skin(ctx, R, lt, a)
+            if kw is not None:   # 썸네일(C13) — 지금 영상의 타이틀 카드(skin) 그대로, 제목만 키우고 안쪽 금빛 선
+                thumb["drawn"] = draw_title_skin(ctx, R, 99.0, 1.0, **kw)
+            else:
+                draw_title_skin(ctx, R, lt, a)
+        elif c.kind == "title" and kw is not None:
+            thumb["drawn"] = draw_title_card(ctx, plan, 1.0, 99.0, subtitle=title_subtitle(R), **kw)
         elif c.kind == "title":
-            g = cairo.LinearGradient(0, 0, 0, H_OUT)
-            for st, al in ((0, 0.86), (0.5, 0.7), (1, 0.92)):
-                g.add_color_stop_rgba(st, 0.01, 0.015, 0.03, al * a)
-            ctx.set_source(g)
-            ctx.paint()
-            k = ease_out(lt / MOTION["title_settle_sec"])
-            text(ctx, plan.title, W_OUT / 2, 232 - (1 - k) * 10, title_fit_size(ctx, plan.title), "disp", (1, 1, 1),
-                 a * smooth((lt - 0.1) / MOTION["title_text_in_sec"]), 0, "c")
-            ctx.set_source_rgba(*C["gold"], 0.95 * a)
-            lw = TITLE_CARD.rule_w * ease_io((lt - 0.5) / MOTION["title_rule_in_sec"])
-            ctx.rectangle(W_OUT / 2 - lw / 2, 254, lw, 1.6)
-            ctx.fill()
-            text(ctx, title_subtitle(R), W_OUT / 2, 290, TITLE_CARD.subtitle_size, "serifb", (0.92, 0.9, 0.88),
-                 a * smooth((lt - 0.8) / MOTION["title_text_in_sec"]), 0, "c")
-            text(ctx, plan.date.replace(".", ". "), W_OUT / 2, 322, 12, "mono", C["gold"], a * smooth((lt - 1.1) / MOTION["title_text_in_sec"]), 0, "c")
+            draw_title_card(ctx, plan, a, lt, subtitle=title_subtitle(R))
         else:
             draw_endcard(ctx, R, t, c, a)
+
+
+TITLE_BASE_Y = 232     # 타이틀 카드 제목 기준선(설계 px)
+TITLE_RULE_Y = 254     # 금선 위 끝
+TITLE_SUB_Y = 290      # 부제 기준선
+TITLE_DATE_Y = 322     # 날짜 기준선
+TITLE_CAP = 0.75       # 제목 글자 윗선 ≈ 기준선 − 크기 × 이 값(묶음 높이 계산용)
+TITLE_BREAK_AFTER = (",", "—", "–", "·", ":", "|")   # 썸네일 2줄 — 이 문자로 끝나는 어절 뒤가 있으면 그 중에서 고른다
+
+
+def title_lines(ctx: cairo.Context, title: str, scale: float, line_gap: float, max_lines: int) -> tuple[list[str], float]:
+    """썸네일 제목 줄·크기(v7.4.0 D-0320, UF-177). 크기 = title_size × scale. 폭 > W × max_w_ratio 면 띄어쓰기 중 폭이 가장 고른 곳에서 2줄
+    (구두점 TITLE_BREAK_AFTER 뒤 띄어쓰기가 있으면 그 가운데서 — "휴전안의 한 달 — 미국과 / 이란," 같은 구 안 끊김 방지, D-0322)
+    (어절 안 자르기 금지), 그래도 넘으면 0.5px 씩 줄인다 — title_min_size 미만이면 TitleOverflowError(조용한 잘림 금지)."""
+    from engine.typography import tw  # noqa: PLC0415
+
+    size = TITLE_CARD.title_size * scale
+    room = W_OUT * TITLE_CARD.max_w_ratio
+    lines = [title]
+    if tw(ctx, title, size, "disp") > room and max_lines >= 2:
+        words = title.split(" ")
+        if len(words) > 1:
+            cands = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+            punct = [ab for ab in cands if ab[0].endswith(TITLE_BREAK_AFTER)]   # 어색하지 않은 줄바꿈(UF-177) — 구두점 뒤를 먼저
+            lines = list(min(punct or cands, key=lambda ab: max(tw(ctx, ab[0], size, "disp"), tw(ctx, ab[1], size, "disp"))))
+    while max(tw(ctx, ln, size, "disp") for ln in lines) > room:
+        size -= 0.5
+        if size < TITLE_CARD.title_min_size:
+            raise TitleOverflowError(f"썸네일 제목 {title!r} — {max_lines}줄·{TITLE_CARD.title_min_size:g}px 로도 {room:.0f}px 를 넘는다. 원고 title 을 줄인다")
+    return lines, size
+
+
+def draw_title_card(ctx: cairo.Context, plan: object, a: float, lt: float, scale: float = 1.0, line_gap: float = 1.08,
+                    max_lines: int = 1, border: object = None, theme: object = None, subtitle: "str | None" = None) -> dict:
+    """옛(어두운) 타이틀 카드 한 장(렌더·썸네일 공용, v7.4.0 D-0320 — 썸네일만 다른 모양 금지). scale = 1 이면 영상 그대로.
+    scale > 1(썸네일): 제목을 키우고 묶음(제목·금선·부제·날짜)을 세로 중심을 지킨 채 위아래로 벌린다. border = rules thumbnail.border.
+    theme = rules thumbnail.themes 하나(v7.4.0 D-0321, UF-178 — 색 값만: 그라데이션·금색·부제). None = 현행 색(영상 본편).
+    subtitle = 부제 줄(None = plan.subtitle — 영상은 title_subtitle(R), 템플릿 라벨 UF-147). 등장 시각 = MOTION(v7.4.0 UF-159).
+    skin 무대(C0.0)의 타이틀 카드는 draw_title_skin."""
+    grad = (0.01, 0.015, 0.03) if theme is None else tuple(theme.gradient_rgb)
+    gold = C["gold"] if theme is None or theme.gold is None else tuple(theme.gold)
+    sub_rgb = (0.92, 0.9, 0.88) if theme is None else tuple(theme.subtitle_rgb)
+    g = cairo.LinearGradient(0, 0, 0, H_OUT)
+    for st, al in ((0, 0.86), (0.5, 0.7), (1, 0.92)):
+        g.add_color_stop_rgba(st, *grad, al * a)
+    ctx.set_source(g)
+    ctx.paint()
+    k = ease_out(lt / MOTION["title_settle_sec"])
+    lines, size, dh = _title_block(ctx, plan.title, scale, line_gap, max_lines)
+    top = TITLE_BASE_Y - dh / 2   # 첫 줄 기준선 — 위로 dh/2, 아래 요소는 아래로 dh/2(묶음 세로 중심 유지)
+    for i, ln in enumerate(lines):
+        y = top + (size * TITLE_CAP - TITLE_CARD.title_size * TITLE_CAP if scale != 1.0 else 0.0) + i * size * line_gap
+        text(ctx, ln, W_OUT / 2, y - (1 - k) * 10, size, "disp", (1, 1, 1), a * smooth((lt - 0.1) / MOTION["title_text_in_sec"]), 0, "c")
+    sh = dh / 2
+    ctx.set_source_rgba(*gold, 0.95 * a)
+    lw = TITLE_CARD.rule_w * ease_io((lt - 0.5) / MOTION["title_rule_in_sec"])
+    ctx.rectangle(W_OUT / 2 - lw / 2, TITLE_RULE_Y + sh, lw, 1.6)
+    ctx.fill()
+    text(ctx, plan.subtitle if subtitle is None else subtitle, W_OUT / 2, TITLE_SUB_Y + sh, TITLE_CARD.subtitle_size, "serifb", sub_rgb,
+         a * smooth((lt - 0.8) / MOTION["title_text_in_sec"]), 0, "c")
+    text(ctx, plan.date.replace(".", ". "), W_OUT / 2, TITLE_DATE_Y + sh, 12, "mono", gold, a * smooth((lt - 1.1) / MOTION["title_text_in_sec"]), 0, "c")
+    if border is not None:
+        draw_gold_border(ctx, border, a, gold)
+    return {"lines": lines, "size": round(size, 2), "shift_px": round(sh, 2)}
+
+
+def _title_block(ctx: cairo.Context, title: str, scale: float, line_gap: float, max_lines: int) -> tuple[list[str], float, float]:
+    """(제목 줄, 크기, 커진 제목 높이 dh) — scale 1 = 영상(한 줄, title_fit_size, dh 0), 썸네일 = title_lines(C13)."""
+    if scale == 1.0:
+        return [title], title_fit_size(ctx, title), 0.0
+    lines, size = title_lines(ctx, title, scale, line_gap, max_lines)
+    return lines, size, (size * TITLE_CAP + (len(lines) - 1) * size * line_gap) - TITLE_CARD.title_size * TITLE_CAP
+
+
+def draw_gold_border(ctx: cairo.Context, b: object, a: float = 1.0, gold: "tuple[float, float, float] | None" = None) -> None:
+    """최외곽에서 inset 만큼 안쪽 금빛 얇은 한 줄 + 옅은 번짐(rules thumbnail.border)."""
+    x0, y0, w, h = b.inset, b.inset, W_OUT - 2 * b.inset, H_OUT - 2 * b.inset
+    r = b.radius
+
+    def path() -> None:
+        ctx.new_path()
+        ctx.arc(x0 + w - r, y0 + r, r, -1.5708, 0)
+        ctx.arc(x0 + w - r, y0 + h - r, r, 0, 1.5708)
+        ctx.arc(x0 + r, y0 + h - r, r, 1.5708, 3.1416)
+        ctx.arc(x0 + r, y0 + r, r, 3.1416, 4.7124)
+        ctx.close_path()
+
+    if b.glow_width > 0 and b.glow_alpha > 0:
+        path()
+        ctx.set_source_rgba(*(gold or C["gold"]), b.glow_alpha * a)
+        ctx.set_line_width(b.glow_width)
+        ctx.stroke()
+    path()
+    ctx.set_source_rgba(*(gold or C["gold"]), b.alpha * a)
+    ctx.set_line_width(b.width)
+    ctx.stroke()

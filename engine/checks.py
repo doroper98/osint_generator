@@ -146,7 +146,7 @@ from engine.media_plan import article_candidate_usage, density_report, placement
 from engine.projection import View
 from engine.stage_spans import frame_index, frame_mask, is_switching, layer_stage, layer_stage_name, stage_cams, stage_name_at, stage_spans
 from engine.style import ELEM, FONT, FPS, H_OUT, ISLAND, MOTION, TIMELINE, W_OUT
-from engine.typography import FontMissingError, family_found, fc_match, require_family
+from engine.typography import FontMissingError, family_found, fc_match, require_family, tw
 from rules import load_rules
 from script.schema import DATE_RE
 
@@ -161,10 +161,10 @@ HARD = ("basemap_upscale",     # v7.4.0 D-0630 §2(UF-261) — 지도 확대 때
         "map_contrast", "overlap", "offscreen", "glyphs", "glyph_size", "labels", "date", "subtitles", "rights", "forbidden", "stage_continuity",
         "genre_elements", "chart_honesty", "series_limit_3", "units_visible", "as_of_visible", "boundary_as_route",
         "geo_mismatch", "timeline_rescale", "backdrop_rights", "backdrop_repeat", "island_overlap",
-        "backdrop_main_missing", "island_label_clip", "cascade", "subtitle_overlap", "label_collision", "timeline_span", "route_frame", "panel_overflow", "flag_territory", "badge_over_panel", "opening_establish", "camera_continuity", "card_exposure", "route_label_cross", "route_label_overlap", "article_backdrop", "quote_in_script", "route_missing_other", "frame_missing_target", "route_missing", "frame_missing", "bgm_decision", "endcard_black", "camera_per_sentence", "label_jump", "camera_speed", "title_backdrop", "camera_bounds", "cutaway_churn", "unit_glyph_font", "transition_camera", "media_unused", "inset_clipped", "press_credit", "static_camera", "route_speed", "sea_only_frame", "unit_ton_glyph", "badge_clipped", "series_unused", "panel_dropped", "card_over_panel", "article_outlet", "catalog_label_overlap", "chart_only_run", "chart_world_split", "series_label_overlap", "chart_edge_bleed", "media_density", "flat_lane", "island_pin_collision", "plot_height", "clip_frame", "axis_empty_band", "element_gap", "label_banned_terms", "badge_hold", "clip_date_mismatch", "inset_jump", "text_restates_narration", "scene_visual_void", "flight_unsourced", "template_label", "invest_notice", "badge_covered", "band_line_outside", "photo_subject_background", "photo_subject_unmatched", "label_under_media", "caption_overflow", "chart_overload", "chart_layers_min", "secondary_axis_single", "bars_from_zero", "estimate_actual_pair", "grid_text_cross", "bar_border", "element_hold", "panel_part_hold", "map_still", "media_overlap", "media_sentence_span", "map_opening", "map_cover_share", "credit_garbled", "map_event_covered", "spoken_number_visible", "sa_obligation", "structure_text_offscreen", "data_stage_bare_on_backdrop", "island_inner_pad", "lane_empty", "backdrop_subject", "island_text_contrast", "map_theme_legacy", "versus_layout_repeat")   # media_sentence_span·map_opening·map_cover_share·credit_garbled v7.4.0 D-0470(UF-173·RIGHTS-AP-002), chart_overload…bar_border v7.4.0 D-0339(UF-151·152·154·155·202, T3), element_gap·label_banned_terms·badge_hold v7.4.0 UF-160~162, cutaway_churn v7.4.0 D-0229 §2.3, island_label_clip v5.2.0 D-0133 §2, backdrop_main_missing v5.2.0 D-0129 §B, island_overlap v5.1.0 D-0126 Q3, geo_mismatch v4.10.0 D-0116, timeline_rescale v5.1.0 D-0121 §A, backdrop_* v5.1.0 D-0123
+        "backdrop_main_missing", "island_label_clip", "cascade", "subtitle_overlap", "label_collision", "timeline_span", "route_frame", "panel_overflow", "flag_territory", "badge_over_panel", "opening_establish", "camera_continuity", "card_exposure", "route_label_cross", "route_label_overlap", "article_backdrop", "quote_in_script", "route_missing_other", "frame_missing_target", "route_missing", "frame_missing", "bgm_decision", "endcard_black", "camera_per_sentence", "label_jump", "camera_speed", "title_backdrop", "camera_bounds", "cutaway_churn", "unit_glyph_font", "transition_camera", "media_unused", "inset_clipped", "press_credit", "static_camera", "route_speed", "sea_only_frame", "unit_ton_glyph", "badge_clipped", "series_unused", "panel_dropped", "card_over_panel", "article_outlet", "catalog_label_overlap", "chart_only_run", "chart_world_split", "series_label_overlap", "chart_edge_bleed", "media_density", "flat_lane", "island_pin_collision", "plot_height", "clip_frame", "axis_empty_band", "element_gap", "label_banned_terms", "badge_hold", "clip_date_mismatch", "inset_jump", "text_restates_narration", "scene_visual_void", "flight_unsourced", "template_label", "invest_notice", "badge_covered", "band_line_outside", "photo_subject_background", "photo_subject_unmatched", "label_under_media", "caption_overflow", "chart_overload", "chart_layers_min", "secondary_axis_single", "bars_from_zero", "estimate_actual_pair", "grid_text_cross", "bar_border", "element_hold", "panel_part_hold", "map_still", "media_overlap", "media_sentence_span", "map_opening", "map_cover_share", "credit_garbled", "map_event_covered", "spoken_number_visible", "sa_obligation", "structure_text_offscreen", "data_stage_bare_on_backdrop", "island_inner_pad", "lane_empty", "backdrop_subject", "island_text_contrast", "map_theme_legacy", "versus_layout_repeat", "area", "bars", "screen_wording", "symbol_media", "label_flicker")   # area·bars·screen_wording·symbol_media·label_flicker v7.4.0 중간선거 트랙 D-0290·D-0303·D-0309·D-0311(UF-164·171~175). media_sentence_span·map_opening·map_cover_share·credit_garbled v7.4.0 D-0470(UF-173·RIGHTS-AP-002), chart_overload…bar_border v7.4.0 D-0339(UF-151·152·154·155·202, T3), element_gap·label_banned_terms·badge_hold v7.4.0 UF-160~162, cutaway_churn v7.4.0 D-0229 §2.3, island_label_clip v5.2.0 D-0133 §2, backdrop_main_missing v5.2.0 D-0129 §B, island_overlap v5.1.0 D-0126 Q3, geo_mismatch v4.10.0 D-0116, timeline_rescale v5.1.0 D-0121 §A, backdrop_* v5.1.0 D-0123
 WARN = ("shots", "media_beats", "media_upscaled", "endcard_roll", "geo_unsourced",   # endcard_roll v4.7.0 D-0106, geo_unsourced D-0107
         "static_window", "stage_choice", "card_island", "island_label_overlap", "cascade_label_hidden",
-        "map_contrast_shape", "battle_geo", "portrait_unused", "ratio_graphic", "inset_overlap", "tempo_density", "article_press_missing", "badge_orphan", "inset_side_change", "series_date_convention", "photo_age", "narration_clarity_note", "sentence_still")   # sentence_still v7.4.0 UF-400   # ratio_graphic v7.4.0 D-0229 §2.6   # v5.21.14 D-0195·D-0199. map_contrast_shape v5.18.0 D-0161 §4   # static_window v4.11.0 D-0118, stage_choice v5.1.0 D-0123, card_island v5.2.0 D-0129 §C, island_label_overlap D-0133 §3
+        "map_contrast_shape", "battle_geo", "portrait_unused", "ratio_graphic", "inset_overlap", "tempo_density", "article_press_missing", "badge_orphan", "inset_side_change", "series_date_convention", "photo_age", "narration_clarity_note", "sentence_still", "area_dense", "bars_no_camera", "admin1_label_missing", "label_churn")   # area_dense·bars_no_camera·admin1_label_missing·label_churn v7.4.0 중간선거 트랙 D-0290·D-0303·D-0309·D-0311. sentence_still v7.4.0 UF-400   # ratio_graphic v7.4.0 D-0229 §2.6   # v5.21.14 D-0195·D-0199. map_contrast_shape v5.18.0 D-0161 §4   # static_window v4.11.0 D-0118, stage_choice v5.1.0 D-0123, card_island v5.2.0 D-0129 §C, island_label_overlap D-0133 §3
 
 
 def missing_fonts() -> list[str]:
@@ -3301,6 +3301,15 @@ def run_checks(P, times: list[float], provenance: dict, drawn: list[tuple[str, f
         "element_gap": lambda: check_element_gap(P),   # v7.4.0 UF-160(hard)
         "label_banned_terms": lambda: check_label_banned_terms(P),   # v7.4.0 UF-161(hard)
         "badge_hold": lambda: check_badge_hold(P),   # v7.4.0 UF-162(hard)
+        "area": lambda: check_area(P),   # v7.4.0 D-0290 §3-5(hard) — 주 채움 정직성 5종
+        "area_dense": lambda: area_dense(P.events),   # v7.4.0 D-0290 §3-5(warning)
+        "bars": lambda: check_bars(P),   # v7.4.0 D-0303 §3(hard, UF-179) — 득표율 막대 정직성·자리
+        "bars_no_camera": lambda: bars_no_camera(P),   # v7.4.0 D-0303 §3(warning)
+        "label_flicker": lambda: _label_flicker(P)[0],   # v7.4.0 D-0311(hard, UF-175) — 숏 단위 라벨 일정의 재등장·짧은 노출
+        "label_churn": lambda: _label_flicker(P)[1],   # v7.4.0 D-0311(warning, UF-175)
+        "screen_wording": lambda: screen_wording(P.events, _is_election(P)),   # v7.4.0 D-0309(hard, UF-180·181·182). 회귀 기준 면제 = qa_checks.regression_ref_checks(중간선거 트랙 병합 — 옛 wording_exempt_projects 삭제)
+        "symbol_media": lambda: symbol_media(P.plan.sentences, P.events),   # v7.4.0 D-0309(hard, UF-164)
+        "admin1_label_missing": lambda: admin1_label_missing(P),   # v7.4.0 D-0309(warning, UF-167)
         "plot_height": lambda: check_plot_height(P),
         "axis_empty_band": lambda: check_axis_empty_band(P),   # v7.4.0 D-0277 §3(hard, UF-142)
         "clip_frame": lambda: check_clip_frame(P),   # v7.4.0 D-0274 §2①②(hard, UF-141)
@@ -4315,7 +4324,7 @@ def check_badge_hold(P) -> list[str]:  # noqa: ANN001, N803
     """[badge-hold] hard(v7.4.0 UF-162 "뱃지가 나오는데 너무 빨리 사라져") — 뱃지 노출 < min_hold_sec 면 실패.
     뱃지 끝 ±handoff_sec 안에 사진·영상(handoff_types)이 시작하면(같은 장면을 실사로 넘김) 예외."""
     C = QA.badge_hold  # noqa: N806
-    if C is None:
+    if C is None:   # 회귀 기준 면제 = qa_checks.regression_ref_checks(D516 의 옛 exempt_projects 는 중간선거 트랙 병합 때 한 곳으로 — D-0311·D901)
         return []
     starts = [e["t0"] for e in P.events if e["type"] in C.handoff_types]
     out = []
@@ -4326,6 +4335,268 @@ def check_badge_hold(P) -> list[str]:  # noqa: ANN001, N803
         out.append(f"[badge-hold] 뱃지 {b.get('label') or b.get('pid')!r} t={b['t0']:.1f} 노출 {dur:.1f}초 < {C.min_hold_sec:g}초 — "
                    "다음 문장 끝이나 장면 끝까지 띄운다(UF-162)")
     return out
+
+
+def area_codes(stage: object, country: str) -> "set[str] | None":
+    """무대 admin1 의 code 집합 — 나라가 없으면 None, 옛 geo.pkl(code 없음)이면 빈 집합."""
+    lst = getattr(stage, "adm", {}).get(country)
+    return None if lst is None else {x["code"] for x in lst if x.get("code")}
+
+
+def area_band(pct: "tuple[float, float] | None") -> str:
+    """득표 차(포인트) → band(rules area.band_margin_pts, D518). 득표율이 없으면 lean."""
+    if not pct:
+        return "lean"
+    m, B = pct[0] - pct[1], R_.area.band_margin_pts  # noqa: N806
+    return "lean" if m < B.lean_below else ("solid" if m < B.solid_below else "landslide")
+
+
+def area_report(events: list[dict], codes: "Callable[[str], set[str] | None]", results: object, data_err: "str | None") -> list[str]:
+    """area 정직성 5종(v7.4.0 back_and_forth D-0290 §3-5, hard). codes(나라) → 무대 code 집합, results = StateResultsFile|None.
+    [area-code-missing] 무대 admin1 에 없는 code · [area-src-missing] 출처 줄 없음 · [area-col] rules area.cols 밖 색 ·
+    [area-data-mismatch] data/state_results.yaml 의 그 주·그 레이스와 색·상태가 다름(콜 없는데 칠함 포함) · [area-overlap] 같은 시각 같은 code 두 번."""
+    A = R_.area  # noqa: N806
+    out: list[str] = []
+    ar = [e for e in events if e["type"] == "area"]
+    if ar and results is None:
+        out.append(f"[area-data-mismatch] area 이벤트 {len(ar)}개인데 대조할 {A.data_file} 이 없다/틀렸다: {data_err}")
+    for e in ar:
+        tag = f"area t={e['t0']:.1f} {e['country']} {e['race']}"
+        if not str(e.get("src") or "").strip():
+            out.append(f"[area-src-missing] {tag} — src(매체·집계 시각) 출처 줄이 없다")
+        have = codes(e["country"])
+        for it in e["items"]:
+            c = it["code"]
+            if have is None or c not in have:
+                out.append(f"[area-code-missing] {tag} {c} — 무대 admin1 에 없다(geo.yaml admin1·geo.prep 확인)")
+            if it["col"] not in A.cols:
+                out.append(f"[area-col] {tag} {c} col {it['col']!r} — area 색은 {A.cols} 만")
+            if results is None:
+                continue
+            r = results.race(c, e["race"])
+            if r is None:
+                out.append(f"[area-data-mismatch] {tag} {c} — {A.data_file} 에 이 주·레이스가 없다")
+                continue
+            want = "muted" if r.status == "counting" else r.winner_party
+            wb = area_band(r.pct) if r.status == "called" else "lean"   # D518 — band 는 데이터 득표 차로(연출이 고르지 않는다)
+            if it["status"] != r.status or it["col"] != want or it["band"] != wb:
+                out.append(f"[area-data-mismatch] {tag} {c} — 연출 {it['col']}/{it['status']}/{it['band']} ≠ 데이터 {want}/{r.status}/{wb}"
+                           f"({r.called_by or '콜 없음'}) — 콜 없는 주는 muted·counting, band = rules area.band_margin_pts")
+    seen: list[tuple[str, float, float, float]] = []
+    for e in ar:
+        mine: set[str] = set()
+        for it in e["items"]:
+            c, a0 = it["code"], e["t0"] + it["delay"]
+            if c in mine or any(c == c2 and a0 < b2 and a2 < e["t1"] for c2, a2, b2, _ in seen):
+                out.append(f"[area-overlap] {c} t={a0:.1f} — 같은 시각에 같은 주를 두 번 칠한다")
+            mine.add(c)
+        seen += [(it["code"], e["t0"] + it["delay"], e["t1"], 0.0) for it in e["items"]]
+    return out
+
+
+def area_dense(events: list[dict]) -> list[str]:
+    """[area-dense] warning — 한 area 이벤트 항목 수 > rules area.max_items_warn(한 문장 요소 2~3개 원칙, D-0290 §3-5)."""
+    n = R_.area.max_items_warn
+    return [f"[area-dense] area t={e['t0']:.1f} 항목 {len(e['items'])}개 > {n} — 문장을 나누거나 묶음을 줄인다"
+            for e in events if e["type"] == "area" and len(e["items"]) > n]
+
+
+def check_area(P) -> list[str]:  # noqa: ANN001, N803
+    if not any(e["type"] == "area" for e in P.events):
+        return []
+    from schemas.election_models import load_state_results  # noqa: PLC0415
+
+    results, err = None, None
+    try:
+        results = load_state_results(P.root / R_.area.data_file)
+    except (OSError, ValueError) as ex:
+        err = str(ex)[:200]
+    return area_report(P.events, lambda k: area_codes(P.R.stage, k), results, err)
+
+
+_MCTX = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))   # 글자 폭 측정용
+BARS_COVER_TYPES = ("panel", "photo", "clip", "article", "quote", "card", "cutout")   # bars 와 같은 시각에 뜨면 안 되는 화면 요소
+
+
+def bars_report(events: list[dict], results: object, data_err: "str | None") -> list[str]:
+    """bars 정직성(v7.4.0 back_and_forth D-0303 §3, UF-179, hard). results = StateResultsFile|None.
+    [bars-src-missing] 출처 줄 없음 · [bars-data-mismatch] rows 의 이름·정당색·득표율(소수 1자리)·status 가 data/state_results.yaml 의
+    그 주·레이스(names_ko·parties·pct)와 다름 · [bars-hold] 보이는 시간 < rules bars.hold_min_sec ·
+    [bars-overlap] 같은 시각 패널·사진·영상·기사·인용·카드(BARS_COVER_TYPES)와 겹침(그 요소 앞에 끝내거나 뒤에 시작)."""
+    Bz = R_.bars  # noqa: N806
+    out: list[str] = []
+    bs = [e for e in events if e["type"] == "bars"]
+    if bs and results is None:
+        out.append(f"[bars-data-mismatch] bars 이벤트 {len(bs)}개인데 대조할 {Bz.data_file} 이 없다/틀렸다: {data_err}")
+    for e in bs:
+        tag = f"bars t={e['t0']:.1f} {e['code']} {e['race']}"
+        if not str(e.get("src") or "").strip():
+            out.append(f"[bars-src-missing] {tag} — src(매체·집계 시각) 출처 줄이 없다")
+        if e["t1"] - e["t0"] < Bz.hold_min_sec:
+            out.append(f"[bars-hold] {tag} — {e['t1'] - e['t0']:.1f}초 < {Bz.hold_min_sec:g}초(읽을 시간)")
+        for r in e["rows"]:
+            if r["col"] not in Bz.cols:
+                out.append(f"[bars-data-mismatch] {tag} {r['name']} col {r['col']!r} — bars 색은 {Bz.cols} 만")
+            nw = tw(_MCTX, r["name"], Bz.name_size, "sansb")   # 이름 칸 고정(모든 주 같은 막대 축척) — 이름이 막대를 덮으면 실패
+            if nw > Bz.name_w - 4:
+                out.append(f"[bars-name-clip] {tag} {r['name']!r} 폭 {nw:.0f}px > 이름 칸 {Bz.name_w - 4:g}px(rules bars.name_w)")
+        for o in events:
+            if o["type"] in BARS_COVER_TYPES and o["t0"] < e["t1"] and e["t0"] < o["t1"]:
+                out.append(f"[bars-overlap] {tag} — {o['type']} t={o['t0']:.1f}~{o['t1']:.1f} 와 같은 시각(앞에 끝내거나 뒤에 시작)")
+        if results is None:
+            continue
+        rr = results.race(e["code"], e["race"])
+        if rr is None or rr.pct is None or rr.names_ko is None:
+            out.append(f"[bars-data-mismatch] {tag} — {Bz.data_file} 에 이 주·레이스의 pct·names_ko 가 없다")
+            continue
+        parties = rr.parties or ((rr.winner_party, "rep" if rr.winner_party == "dem" else "dem") if rr.status == "called" else None)
+        want = [(rr.names_ko[i], None if parties is None else parties[i], round(rr.pct[i], 1)) for i in range(2)]
+        got = [(r["name"], r["col"], round(r["pct"], 1)) for r in e["rows"][:2]]
+        if e["status"] != rr.status or any(g[0] != w[0] or g[2] != w[2] or (w[1] is not None and g[1] != w[1]) for g, w in zip(got, want)):
+            out.append(f"[bars-data-mismatch] {tag} — 연출 {got}/{e['status']} ≠ 데이터 {want}/{rr.status}")
+        if len(e["rows"]) > 2:
+            out.append(f"[bars-data-mismatch] {tag} — 3번째 줄은 데이터 파일에 값이 없다(두 후보만)")
+    return out
+
+
+def check_bars(P) -> list[str]:  # noqa: ANN001, N803
+    """bars hard(D-0303 §3) — bars_report + [bars-offscreen](rules bars.side_order 어느 자리도 화면 안이 아님) +
+    [bars-overlap] 마커 이름표(부제 포함)와 상자 겹침(다 자란 시각·가운데 시각에 잰다)."""
+    bs = [e for e in P.events if e["type"] == "bars"]
+    if not bs:
+        return []
+    from engine.layers.bars import bars_box  # noqa: PLC0415
+    from engine.layers.markers import marker_box  # noqa: PLC0415
+    from schemas.election_models import load_state_results  # noqa: PLC0415
+
+    results, err = None, None
+    try:
+        results = load_state_results(P.root / R_.bars.data_file)
+    except (OSError, ValueError) as ex:
+        err = str(ex)[:200]
+    out = bars_report(P.events, results, err)
+    ctx = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
+    for e in bs:
+        tag = f"bars t={e['t0']:.1f} {e['code']} {e['race']}"
+        for t in (min(e["t1"], e["t0"] + R_.bars.grow_sec + R_.bars.fade_sec), (e["t0"] + e["t1"]) / 2):
+            v = View(P.R.stage, P.cams[min(P.n_frames - 1, max(0, int(t * FPS)))])
+            b, ok = bars_box(v, e)
+            if not ok:
+                out.append(f"[bars-offscreen] {tag} t={t:.1f} — 어느 자리({R_.bars.side_order})도 화면 안이 아니다(카메라·앵커를 고친다)")
+                break
+            for m in P.events:
+                if m["type"] != "marker" or not (m["t0"] <= t <= m["t1"]) or m.get("world") is None:
+                    continue
+                mx, my = v.to_screen(*m["world"])
+                mb = marker_box(ctx, m, mx, my, with_sub=True)
+                if mb[0] < b[2] and b[0] < mb[2] and mb[1] < b[3] and b[1] < mb[3]:
+                    out.append(f"[bars-overlap] {tag} t={t:.1f} — 마커 {m['label']!r} 이름표와 겹친다(side 를 바꾼다)")
+                    break
+    return out
+
+
+def bars_no_camera(P) -> list[str]:  # noqa: ANN001, N803
+    """[bars-no-camera] warning — bars 가운데 시각에 그 주(앵커)가 화면 밖(카메라가 그 주에 들어오지 않았다)."""
+    out = []
+    for e in P.events:
+        if e["type"] != "bars":
+            continue
+        t = (e["t0"] + e["t1"]) / 2
+        v = View(P.R.stage, P.cams[min(P.n_frames - 1, max(0, int(t * FPS)))])
+        from engine.layers.bars import anchor_world  # noqa: PLC0415
+
+        x, y = v.to_screen(*anchor_world(v, e))
+        if not (0 <= x <= W_OUT and 0 <= y <= H_OUT):
+            out.append(f"[bars-no-camera] bars t={e['t0']:.1f} {e['code']} — 그 주가 화면 밖({x:.0f},{y:.0f})")
+    return out
+
+
+SCREEN_TEXT_SKIP = ("mid", "img", "pid", "type", "kind", "code", "flag", "at_place", "accent", "side", "race", "status", "col", "band", "id", "theme")
+
+
+def _event_strings(o: object, key: str = "") -> "list[str]":
+    """이벤트 dict 안 화면 글자 후보 문자열(식별자 키 제외)."""
+    if isinstance(o, str):
+        return [] if key in SCREEN_TEXT_SKIP else [o]
+    if isinstance(o, dict):
+        return [x for k, v in o.items() for x in _event_strings(v, k)]
+    if isinstance(o, (list, tuple)):
+        return [x for v in o for x in _event_strings(v, key)]
+    return []
+
+
+def screen_wording(events: list[dict], election: bool) -> list[str]:
+    """[screen-wording] hard(v7.4.0 D-0309, UF-180·181·182) — 화면 이벤트 글자에 매체 음차(script_vocab.outlet_display 키) 금지,
+    선거 영상이면 개표 진행 표현(script_vocab.counting_banned) 금지. 자막(원고 text)은 script.lint 가 같은 값으로 잡는다."""
+    V = R_.script_vocab  # noqa: N806
+    out = []
+    for e in events:
+        for txt in _event_strings(e):
+            for k, v in V.outlet_display.items():
+                if k in txt:
+                    out.append(f"[screen-wording] {e['type']} t={e['t0']:.1f} '{k}' → '{v}'(화면은 라틴 매체명, UF-180): {txt[:40]}")
+            if election:
+                for w in V.counting_banned:
+                    if w in txt:
+                        out.append(f"[screen-wording] {e['type']} t={e['t0']:.1f} '{w}' — 선거 영상 화면에 개표 진행 표현 금지, 선두 = '{V.counting_label}'(UF-181·182): {txt[:40]}")
+    return out
+
+
+def symbol_media(sentences: list, events: list[dict]) -> list[str]:
+    """[symbol-media-missing] hard(v7.4.0 D-0309, UF-164 "당나귀와 코끼리 이미지도 보이게") — script_vocab.symbol_terms 가 나오는 문장 구간에
+    사진·영상·컷아웃·휘장 뱃지가 하나도 없으면 실패."""
+    V = R_.script_vocab  # noqa: N806
+    out = []
+    for s in sentences:
+        hit = [w for w in V.symbol_terms if w in s.text]
+        if not hit:
+            continue
+        ok = any(e["t0"] < s.t1 and s.t0 < e["t1"] and (e["type"] in ("photo", "clip", "cutout") or (e["type"] == "badge" and e.get("kind") == "emblem"))
+                 for e in events)
+        if not ok:
+            out.append(f"[symbol-media-missing] {s.sid} '{'·'.join(hit)}' — 상징을 말하는 문장에 그 상징 사진·만평·휘장이 없다(UF-164)")
+    return out
+
+
+def admin1_label_missing(P) -> list[str]:  # noqa: ANN001, N803
+    """[admin1-label-missing] warning(v7.4.0 D-0309, UF-167) — 주 이름 모드 prominent 인데 카메라 폭 ≤ 20 인 문장 가운데 시각에
+    화면 안에 들어오는 주 이름 기준점이 하나도 없다(주 단위 투어인데 주 이름이 안 보인다)."""
+    st = P.R.stage
+    md = getattr(st, "admin1_mode_name", None)
+    if md != "prominent" or P.cams is None:
+        return []
+    lab = getattr(getattr(st, "assets", None), "labels", None)
+    countries = list(getattr(lab, "province_countries", []) or [])
+    out = []
+    for s in P.plan.sentences:
+        t = (s.t0 + s.t1) / 2
+        v = View(st, P.cams[min(P.n_frames - 1, max(0, int(t * FPS)))])
+        if v.w > 20:
+            continue
+        pts = [v.to_screen(*ad["xy"]) for k in countries for ad in st.adm.get(k, []) if ad["xy"] is not None]
+        if not any(20 < x < W_OUT - 20 and 60 < y < H_OUT - 70 for x, y in pts):
+            out.append(f"[admin1-label-missing] {s.sid} t={t:.1f} w={v.w:.1f} — 주 이름이 화면에 없다(UF-167)")
+    return out
+
+
+def _label_flicker(P) -> "tuple[list[str], list[str]]":  # noqa: ANN001, N803
+    """v7.4.0 D-0311(UF-175) — 렌더가 읽는 숏 단위 라벨 일정(stage.label_plan)을 잰다. 지도 무대인데 일정이 없으면 그 자체로 실패(프레임별 선택 = 깜빡임)."""
+    st = P.R.stage
+    plan = getattr(st, "label_plan", None)
+    if st.name != "mercator" or getattr(st, "assets", None) is None or P.cams is None:
+        return [], []
+    if plan is None:
+        return ["[label-flicker] 지도 무대인데 숏 단위 라벨 일정(label_plan)이 없다 — 프레임마다 라벨을 다시 고른다(UF-175)"], []
+    from engine.labels_plan import flicker_report  # noqa: PLC0415
+
+    return flicker_report(plan)
+
+
+def _is_election(P) -> bool:  # noqa: ANN001, N803
+    """원고(plan 문장)·제목에 rules script_vocab.election_markers 가 있으면 선거 영상."""
+    V = R_.script_vocab  # noqa: N806
+    hay = " ".join([getattr(P.plan, "title", "") or ""] + [s.text for s in P.plan.sentences])
+    return any(m in hay for m in V.election_markers)
 
 
 def check_chart_edge_bleed(P) -> list[str]:  # noqa: ANN001, N803

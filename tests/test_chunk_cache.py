@@ -86,3 +86,30 @@ class ChunkCacheCorrectnessTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LabelPlanKeyTest(unittest.TestCase):
+    """v7.4.0 main 병합(2026-12-05) — 숏 단위 라벨 일정(UF-175 engine.labels_plan)이 조각 키에 들어간다.
+    일정은 영상 전체로 짜므로 창 밖 수정이 이 조각 라벨 시각을 바꿀 수 있다 — 그때 키가 바뀌어야 재사용하지 않는다(P6)."""
+
+    @staticmethod
+    def fake(plan: object) -> object:
+        from types import SimpleNamespace
+
+        tb = SimpleNamespace(alignment=lambda sid: None)
+        return SimpleNamespace(events=[], plan=SimpleNamespace(sentences=[], cards=[]), cams=np.zeros((40, 3)),
+                               R=SimpleNamespace(tb=tb, stage=SimpleNamespace(label_plan=plan)))
+
+    def test_label_plan_changes_key(self) -> None:
+        from engine.chunk_cache import slice_key
+        from engine.labels_plan import LabelPlan, Span
+
+        def plan(t_out: float) -> LabelPlan:
+            return LabelPlan(spans={"서울": [Span(0.2, t_out, False, True, 0)], "도쿄": [Span(5.0, 6.0, True, True, 1)]})
+
+        k_a = slice_key(self.fake(plan(0.8)), 0, 30, 30)    # 창 0~0.97초
+        k_b = slice_key(self.fake(plan(0.9)), 0, 30, 30)    # 창 안 라벨 퇴장 시각만 다름
+        self.assertNotEqual(k_a, k_b)
+        far = LabelPlan(spans={"서울": [Span(0.2, 0.8, False, True, 0)], "도쿄": [Span(5.0, 7.0, True, True, 1)]})
+        self.assertEqual(k_a, slice_key(self.fake(far), 0, 30, 30))   # 창 밖 구간만 다르면 같은 키(불필요한 재렌더 없음)
+        self.assertNotEqual(k_a, slice_key(self.fake(None), 0, 30, 30))   # 일정 없음 ≠ 일정 있음

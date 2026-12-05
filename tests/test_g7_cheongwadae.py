@@ -23,12 +23,13 @@ class CheongwadaeEmblemTest(unittest.TestCase):
         self.assertIn("insignia", e.restrictions)                      # 제한은 그대로 기록
         self.assertTrue(e.exception_scope and "청와대" in e.exception_scope)
         self.assertTrue(e.source_url.startswith("https://commons.wikimedia.org/"))
-        others = [k for k, v in reg.emblems.items() if v.restrictions and k not in ("cheongwadae", "nato")]   # nato = U20261004
+        others = [k for k, v in reg.emblems.items() if v.restrictions and k not in ("cheongwadae", "nato", "dem_party", "rep_party")]   # nato = U20261004 · 정당 로고 = 사용자 권리 예외 D519(us_midterms_2026)
         self.assertTrue(others)
         self.assertTrue(all(reg.emblems[k].decision == "flag_fallback" and reg.emblems[k].user_exception is None for k in others))
         self.assertEqual(USER_EXCEPTIONS, {"D98": frozenset({"cheongwadae"}), "U20261004": frozenset({"nato"}),
                                            "U20261010": frozenset({"lee_jae_myung"}),   # v5.15.0 인물 예외(사용자 결정 D153, D-0160)
-                                           "U20261011": frozenset({"press_quote"})})    # v5.21.0 범주 예외 보도 인용(사용자 결정 D172, D-0177)
+                                           "U20261011": frozenset({"press_quote"}),    # v5.21.0 범주 예외 보도 인용(사용자 결정 D172, D-0177)
+                                           "D519": frozenset({"dem_party", "rep_party"})})   # v7.4.0 정당 로고(사용자 결정 D519, private_only)
         n = reg.emblems["nato"]   # v5.5.0 사용자 직접 지시 2026-10-04
         self.assertEqual((n.decision, n.user_exception, n.file), ("use", "U20261004", "nato.png"))
         self.assertIn("insignia", n.restrictions)

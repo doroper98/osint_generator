@@ -201,7 +201,7 @@ class StructureStage:
     def render_base(self, ctx: cairo.Context, view: "View") -> None:
         """바탕 없음 — 구성 무대는 아일랜드 상자 안 뷰포트(무대 표면이면 사진 배경 위 바로, D-0328 §3). 0 기준선은 막대 층이 그린다."""
 
-    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0) -> None:
+    def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0, t: "float | None" = None) -> None:
         """라벨은 rank 층(행 이름·금액은 막대와 함께 등장 — 문장마다 층)."""
 
     def lod_rules(self) -> dict[str, Any]:

@@ -298,6 +298,9 @@ t += 1.2; 엔딩 카드 (t ~ t+11); total = t + 11 + 0.5
   첫머리 접속어(`rules script_grammar.connectives`)는 관계가 실제로 바뀌는 자리에만. 첫머리 접속어 문장 비율 > `connective_initial_max_ratio` = 오류(`connective-initial`),
   같은 접속어의 재등장 간격 < `connective_repeat_gap`(최소 간격) = 오류(`connective-repeat`, D610). 인과 연결어는 실제 인과가 출처로 확인될 때만.
 - **영향은 가능성으로 말한다**(UF-302). 내레이터 목소리에 '추정' 표지(`script_grammar.estimate_markers`) = 오류(`estimate-marker`) — "~할 가능성이 있습니다"로 쓴다.
+- **첫머리 군더더기 접속사 금지**(v7.4.0, 사용자 의견 UF-174 "무지성으로 한편같은거 넣지 말라고 하지 않았어?", D-0310 — 중간선거 트랙). 문장 첫머리 '한편'은
+  금지 문구(`banned_phrases` `'^\s*한편[\s,]'`, slop 오류)이고 `connectives` 목록에서 뺐다. 논리 관계가 꼭 필요한 접속사(반면·다만·하지만·이에 대해)만 쓴다.
+  습관처럼 붙이는 '또한·이어서·그리고·그래서'는 위 `connective-initial`·`connective-repeat` 가 막는다(옛 `connective_max_ratio`·`flow-overuse` 는 UF-303 에서 삭제).
 - **검사 시점**: 이 오류들은 게이트 ① 진입 전에 막는다(`orchestrator/source_completeness_checker.BLOCKING`) — 승인 뒤 음성 단계에서 늦게 막히지 않는다.
 - **마무리는 확인된 사실의 정리.** "아직 정해지지 않은 것"으로 끝내던 v3 관행(골든 `now_3`)은 폐기. 골든 원고는 고치지 않는다(테스트가 오류 2를 고정).
 - 문안 SSOT = `rules script_grammar.lines` → 대본 프롬프트 `{{RULES.script_grammar}}`(P3).
