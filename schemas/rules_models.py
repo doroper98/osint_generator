@@ -3867,6 +3867,133 @@ class SketchGlobeKey(_Strict):
     target_km: tuple[float, float, float]
 
 
+_Unit = Annotated[float, Field(ge=0, le=1)]
+_HEX_RGB = r"^#[0-9A-Fa-f]{6}$"
+_Rgb01 = tuple[_Unit, _Unit, _Unit]
+_Pos = Annotated[float, Field(gt=0)]
+
+
+class GlobeShadow(_Strict):
+    """해안 그림자 — 육지 마스크를 (dx, dy) 옮겨 가우시안(σ = blur)으로 흐려 바다 쪽에만 rgb × alpha. px_ref_height 기준 장치 px."""
+
+    dx: float
+    dy: float
+    blur: _Pos
+    rgb: _Rgb01
+    alpha: _Unit
+
+
+class GlobeBevel(_Strict):
+    """육지 가장자리 양각 — 흐린 마스크를 해 방위로 offset 만큼 옮긴 차로 빛 쪽(light)·그늘 쪽(dark) 가장자리 배율."""
+
+    offset: _Pos
+    blur: _Pos
+    light: _Unit
+    dark: _Unit
+
+
+class GlobeSphere(_Strict):
+    ambient: _Unit
+    diffuse: _Unit
+    light: tuple[float, float, float]
+
+    @model_validator(mode="after")
+    def _nonzero(self) -> "GlobeSphere":
+        if not any(self.light):
+            raise ValueError("sphere.light 는 0 벡터가 아니어야 한다")
+        return self
+
+
+class GlobeTint(_Strict):
+    """구 가장자리 섞기 — 비율 = alpha · (1 − 시야 cos)^pow."""
+
+    rgb: _Rgb01
+    pow: _Pos
+    alpha: _Unit
+
+
+class GlobeAtmos(_Strict):
+    rgb: _Rgb01
+    alpha: _Unit
+    height: _Pos        # 지구 반지름 비
+    pow: _Pos
+
+
+class GlobeSpace(_Strict):
+    """배경 = 위 → 아래 세로 그라데이션만(반지름 방향 감쇠 = 비네팅 없음, C0)."""
+
+    top_rgb: _Rgb01
+    bottom_rgb: _Rgb01
+
+
+class GlobeStars(_Strict):
+    count: int = Field(ge=0)
+    seed: int
+    alpha: tuple[_Unit, _Unit]
+    radius_px: tuple[_Pos, _Pos]
+    rgb: _Rgb01
+
+    @model_validator(mode="after")
+    def _order(self) -> "GlobeStars":
+        if self.alpha[0] > self.alpha[1] or self.radius_px[0] > self.radius_px[1]:
+            raise ValueError("stars alpha·radius_px 는 [작은 값, 큰 값]")
+        return self
+
+
+class GlobeMarker(_Strict):
+    r_core: _Pos
+    r_glow: _Pos
+    rgb: _Rgb01
+    glow_alpha: _Unit
+
+    @model_validator(mode="after")
+    def _order(self) -> "GlobeMarker":
+        if self.r_core >= self.r_glow:
+            raise ValueError("marker r_core < r_glow")
+        return self
+
+
+class GlobeHalo(_Strict):
+    rgb: _Rgb01
+    alpha: _Unit
+
+
+def _stops_ok(v: list[tuple[float, str]]) -> list[tuple[float, str]]:
+    xs = [x for x, _ in v]
+    if xs[0] != 0 or any(b <= a for a, b in zip(xs, xs[1:])):
+        raise ValueError(f"색 표 값은 0 에서 시작해 증가해야 한다: {xs}")
+    return v
+
+
+class SketchGlobeLook(_Strict):
+    """석고 부조 지구본(UF-925·D939) — sketch.missile.globe_tex(원시 층 굽기)·globe.render_globe·globe_scene 이 읽는다."""
+
+    sun: tuple[Annotated[float, Field(ge=0, lt=360)], Annotated[float, Field(gt=0, le=90)]]
+    exaggeration: tuple[_Pos, _Pos]
+    relief_blur_px: Annotated[float, Field(ge=0)]
+    sea_stops: list[tuple[Annotated[float, Field(ge=0)], Annotated[str, Field(pattern=_HEX_RGB)]]] = Field(min_length=2)
+    land_stops: list[tuple[Annotated[float, Field(ge=0)], Annotated[str, Field(pattern=_HEX_RGB)]]] = Field(min_length=2)
+    land_shade: Shade
+    sea_shade: Shade
+    land_soften_px: _Pos
+    coast_shadow: GlobeShadow
+    bevel: GlobeBevel
+    sphere: GlobeSphere
+    limb: GlobeTint
+    rim: GlobeTint
+    atmos: GlobeAtmos
+    space: GlobeSpace
+    stars: GlobeStars
+    marker: GlobeMarker
+    label_halo: GlobeHalo
+    panel_rgba: tuple[_Unit, _Unit, _Unit, _Unit]
+
+    @field_validator("sea_stops", "land_stops")
+    @classmethod
+    def _stops(cls, v: list[tuple[float, str]]) -> list[tuple[float, str]]:
+        return _stops_ok(v)
+
+
 class SketchGlobe(_Strict):
     """3D 지구본 전환편(D-0143). 글자·배치 = 설계 px, 선 굵기·대시·head_r = px_ref_height 장치 px 기준, 거리 km."""
 
@@ -3883,16 +4010,7 @@ class SketchGlobe(_Strict):
     z_eps: float = Field(gt=0)
     z_near_km: float = Field(gt=0)
     occlusion_margin_km: tuple[float, float]
-    light: tuple[float, float, float]
-    shade: tuple[float, float, float, float, float]
-    rim_pow: float = Field(gt=0)
-    rim_rgb: RGB
-    rim_alpha: float = Field(ge=0, le=1)
-    space_rgb: RGB
-    atmos_rgb: RGB
-    atmos_alpha: float = Field(ge=0, le=1)
-    atmos_height: float = Field(gt=0)
-    atmos_pow: float = Field(gt=0)
+    look: SketchGlobeLook
     texture_tiers: list[str] = Field(min_length=1)
     tex_lat_clip: float = Field(gt=0, lt=90)
     tex_edge_deg: float = Field(ge=0)
@@ -3903,7 +4021,7 @@ class SketchGlobe(_Strict):
     border_cut_box: tuple[float, float, float, float]
     border_cut_eps: float = Field(gt=0)
     border_max_pts: int = Field(ge=2)
-    border_rgb: RGB
+    border_rgb: _Rgb01
     border_alpha: float = Field(ge=0, le=1)
     border_w: float = Field(gt=0)
     eez_min_pts: int = Field(ge=2)
@@ -3945,8 +4063,7 @@ class SketchGlobe(_Strict):
     label_apex: tuple[float, float]
     radar_label: tuple[float, float, float, float]
     panel_rect: tuple[float, float, float, float, float, float]
-    panel_radius: float = Field(ge=0)
-    panel_alpha: float = Field(ge=0, le=1)
+    panel_radius: float = Field(ge=0, le=0)   # 직각(C0.0 §3, UF-925)
     panel_in: tuple[float, float]
     panel_title: SketchText
     panel_rows: tuple[float, float]

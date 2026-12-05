@@ -54,9 +54,15 @@ description: 북한 미사일 발사 사건 하나를 사용자 검토용 화면
    python -m geo.prep projects/<pid> --res 720p
    ```
    `projects/<pid>/assets/tiers.pkl` 과 `assets/res_720p/` 가 생기면 됩니다.
-3. **3D 지구본 텍스처(3D 편을 만들 때만)**: 전 지구 텍스처는 사건과 무관합니다.
-   - `projects/d1_missile_sketch/globe_tex/assets/tiers.pkl` 이 있으면 spec `globe.texture_project: ../d1_missile_sketch/globe_tex` 로 재사용합니다.
-   - 없으면 `projects/<pid>/globe_tex/` 에 d1 의 `globe_tex/geo.yaml`·`labels.yaml` 을 복사하고 `python -m geo.prep projects/<pid>/globe_tex` 를 돌린 뒤 `texture_project: globe_tex` 로 씁니다.
+3. **3D 지구본(3D 편을 만들 때만)**: 전 지구 텍스처는 사건과 무관합니다.
+   - `projects/d1_missile_sketch/globe_tex/geo.yaml` 이 있으면 spec `globe.texture_project: ../d1_missile_sketch/globe_tex` 로 재사용합니다.
+   - 없으면 `projects/<pid>/globe_tex/` 에 d1 의 `globe_tex/geo.yaml`·`labels.yaml` 을 복사하고 `texture_project: globe_tex` 로 씁니다.
+   - 그다음 석고 부조 지구본의 **원시 층**을 굽습니다(UF-925 — 전 지구 층과 이 프로젝트의 상세 층을 함께 굽는다. 렌더할 해상도마다 한 번):
+     ```bash
+     python -m sketch.missile.globe_tex projects/<pid> --res 720p   # --res final 렌더용
+     python -m sketch.missile.globe_tex projects/<pid>              # 480p(검사·정지 화면)용
+     ```
+     `<texture_project>/assets/globe_look/W.npz` 와 `projects/<pid>/assets/res_720p/globe_look/{W,K}.npz` 가 생기면 됩니다. 없으면 3D 편이 오류로 멈춥니다(옛 텍스처로 대신 그리지 않습니다).
 4. **EEZ**:
    - 화면 권역·나라가 d1 과 같으면 spec `eez.prep` 블록을 d1 그대로 두고 `projects/d1_missile_sketch/eez.json` 을 `projects/<pid>/eez.json` 으로 복사합니다. 같은 입력이면 결과가 같은 파생 파일입니다.
    - 권역이 다르면 `eez.prep`(`wfs_url` bbox·`keep` mrgid·`clip`)을 고치고 다시 만듭니다.

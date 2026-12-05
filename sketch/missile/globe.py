@@ -2,61 +2,76 @@
 
 원리
 - 곡률 전환: 접점 c 에서 접하는 반지름 kR 구를 그린다(geodesy.to_local — 거리·방위 보존). k 를 k_max → 1 로 줄이면 지도가 휘어 지구본이 된다.
-- 배경 지형: 엔진 geo.prep 티어 — 전 지구 텍스처(spec globe.texture_project) 위에 프로젝트 상세 티어(출력 해상도)를 얹는다.
+- 배경 지형(석고 부조, UF-925·D939): sketch.missile.globe_tex 가 구운 원시 층(육지 마스크·고도·수심·hillshade) — 전 지구 층
+  (spec globe.texture_project) 위에 프로젝트 상세 층(출력 해상도)을 얹고, 색(look 색 표)·해안 그림자·모서리 빛은 프레임마다
+  화면 공간에서 만든다(그림자 굵기가 카메라 거리와 무관하게 화면에서 같다). 배경 = 깊은 청록 세로 그라데이션 + 월드 방향 별 + 대기 빛.
 - 레이더 볼륨: 방위 폭·고각 범위·거리로 만든 부채 볼륨(개념값). 가시 판정은 기하만 본다(굴절·RCS·운용 모드 무시).
-수치 = rules sketch.globe(설계 px 는 출력 프로파일 k 배 — 이 모듈은 장치 px 로 그린다).
+수치 = rules sketch.globe·sketch.globe.look(설계 px 는 출력 프로파일 k 배 — 이 모듈은 장치 px 로 그린다).
 """
 
 from __future__ import annotations
 
 import math
-import pickle
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import cairo
 import numpy as np
-from PIL import Image
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import shift as nd_shift
 
 from engine.stage import ym
 from engine.timebase import clamp01, ease_io, smooth
+from geo.prep_tiers import hexc, lerp_col, shade
 from rules import load_rules
+from schemas.rules_models import GlobeStars
 from sketch.common.geodesy import EARTH_KM, bearing, dest_arr, merc_y_deg, to_local
+from sketch.missile.globe_tex import LAYERS, look_path
 from sketch.missile.spec import Sensor
 
 G = load_rules().sketch.globe
+LOOK = G.look
 BYTE_MAX = float(np.iinfo(np.uint8).max)
 X_AXIS, Y_AXIS, Z_AXIS = np.eye(3)
 
 
-# ---------------------------------------------------------------- 지형 텍스처
-class Tex:
-    """geo.prep 티어 한 장(가장 세밀한 레벨) — 경위도 → 색 표본."""
+# ---------------------------------------------------------------- 원시 지형 층(UF-925)
+LAYER_N = len(LAYERS)
+I_LAND, I_ELEV, I_DEPTH, I_HSL, I_HSS = range(LAYER_N)
 
-    def __init__(self, tiers_pkl: Path, base_dir: Path, name: str) -> None:
-        with open(tiers_pkl, "rb") as fh:
-            T = pickle.load(fh)[name]
-        self.lv = max(T["levels"])
-        self.lon0, self.lon1, self.lat0, self.lat1 = T["lon0"], T["lon1"], T["lat0"], T["lat1"]
+
+class GlobeLayer:
+    """sketch.missile.globe_tex 가 구운 티어 한 장의 원시 층(land·elev·depth·hs_land·hs_sea) — 경위도 → 다섯 값 표본."""
+
+    def __init__(self, path: Path) -> None:
+        if not path.is_file():
+            raise FileNotFoundError(f"지구본 원시 층 없음: {path} — `python -m sketch.missile.globe_tex projects/<pid> --res <프로파일>` "
+                                    "로 굽는다(옛 티어 PNG 로 대신 그리지 않는다, P6)")
+        with np.load(path) as z:
+            self.lon0, self.lon1, self.lat0, self.lat1 = (float(z[n]) for n in ("lon0", "lon1", "lat0", "lat1"))
+            self.ppd = float(z["ppd"])
+            scale = {"land": BYTE_MAX, "hs_land": BYTE_MAX, "hs_sea": BYTE_MAX}
+            self.layers = [z[n].astype(np.float32) / scale.get(n, 1) for n in LAYERS]
         self.y_top = ym(self.lat1)
-        self.img = np.asarray(Image.open(base_dir / f"base_{name}_{self.lv}.png").convert("RGB"), dtype=np.float32)
 
     def sample(self, lon: np.ndarray, lat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        lat_c = np.clip(lat, -G.tex_lat_clip, G.tex_lat_clip)
-        yy = (self.y_top - merc_y_deg(lat_c)) * self.lv
-        xx = (lon - self.lon0) * self.lv
+        """(n × 5 값, 티어 안인가). 티어 밖 점은 표본을 뽑지 않는다(값 0)."""
         e = G.tex_edge_deg
         ok = (lon >= self.lon0 + e) & (lon <= self.lon1 - e) & (lat >= self.lat0 + e) & (lat <= self.lat1 - e)
-        out = np.stack([map_coordinates(self.img[:, :, c], [yy, xx], order=1, mode="nearest") for c in range(3)], axis=1)
+        out = np.zeros((len(lon), LAYER_N), np.float32)
+        if ok.any():
+            lat_c = np.clip(lat[ok], -G.tex_lat_clip, G.tex_lat_clip)
+            yy = (self.y_top - merc_y_deg(lat_c)) * self.ppd
+            xx = (lon[ok] - self.lon0) * self.ppd
+            out[ok] = np.stack([map_coordinates(m, [yy, xx], order=1, mode="nearest") for m in self.layers], axis=1)
         return out, ok
 
 
-def load_textures(globe_assets: Path, detail_assets: Path) -> list[Tex]:
-    """거친 것 → 세밀한 것 순(전 지구 W → 상세 W → 상세 K)."""
+def load_textures(globe_assets: Path, detail_assets: Path) -> list[GlobeLayer]:
+    """거친 것 → 세밀한 것 순(전 지구 W → 상세 W → 상세 K, rules texture_tiers). npz 가 없으면 FileNotFoundError."""
     names = G.texture_tiers
-    return [Tex(globe_assets / "tiers.pkl", globe_assets, names[0])] + \
-        [Tex(detail_assets / "tiers.pkl", detail_assets, n) for n in names[1:]]
+    return [GlobeLayer(look_path(globe_assets, names[0]))] + [GlobeLayer(look_path(detail_assets, n)) for n in names[1:]]
 
 
 # ---------------------------------------------------------------- 카메라
@@ -161,9 +176,97 @@ class CameraPath3D:
         return Cam(p, tg, f, up, self.w, self.h)
 
 
-# ---------------------------------------------------------------- 지구 래스터
-def render_globe(cam: Cam, k: float, tex: list[Tex], rays: np.ndarray, cen: tuple[float, float]) -> np.ndarray:
-    """광선 × 구 교차 → 텍스처 표본 + 램버트·시야 그늘 + 테두리 빛, 구 밖은 우주 배경 + 대기 글로. RGB uint8(h, w, 3)."""
+# ---------------------------------------------------------------- 지구 래스터(석고 부조, UF-925)
+@lru_cache(maxsize=None)
+def _lut(stops: tuple) -> np.ndarray:
+    """색 표(look.sea_stops·land_stops)를 m 단위 표로 한 번만 푼다 — 인덱스 = round(값), 끝은 마지막 색."""
+    st = [(v, hexc(c)) for v, c in stops]
+    return lerp_col(st, np.arange(int(stops[-1][0]) + 1, dtype=np.float32))
+
+
+def _col(which: str, v: np.ndarray) -> np.ndarray:
+    lut = _lut(tuple(tuple(x) for x in getattr(LOOK, which)))
+    return lut[np.clip(np.rint(v), 0, len(lut) - 1).astype(np.intp)]
+
+
+def _sun_screen() -> tuple[float, float]:
+    """해 방위 → 화면 방향(x 오른쪽, y 아래). 방위 315° = 왼쪽 위."""
+    az = math.radians(LOOK.sun[0])
+    return math.sin(az), -math.cos(az)
+
+
+@lru_cache(maxsize=None)
+def _stars(S: GlobeStars) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """씨앗 고정 월드 방향 단위 벡터(카메라로 투영 — 화면에 붙은 점이 아니다) + 알파·반지름(px_ref_height 기준 px)."""
+    rng = np.random.default_rng(S.seed)
+    d = rng.normal(size=(S.count, len(X_AXIS)))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    return d, rng.uniform(*S.alpha, S.count), rng.uniform(*S.radius_px, S.count)
+
+
+def _draw_stars(img: np.ndarray, cam: Cam, hit: np.ndarray, sc: float) -> None:
+    """img(h, w, 3) 위에 보이는 별을 작은 부드러운 점으로 더한다. 구에 가린 화소·화면 밖은 그리지 않는다."""
+    d, al, rad = _stars(LOOK.stars)
+    z = d @ cam.fwd
+    m = z > 0
+    if not m.any():
+        return
+    d, al, rad, z = d[m], al[m], rad[m] * sc, z[m]
+    x = cam.w / 2 + cam.f * (d @ cam.right) / z
+    y = cam.h / 2 - cam.f * (d @ cam.up) / z
+    col = np.array(LOOK.stars.rgb, np.float32) * BYTE_MAX
+    for xi, yi, ai, ri in zip(x, y, al, rad):
+        ix, iy = int(round(xi)), int(round(yi))
+        if not (0 <= ix < cam.w and 0 <= iy < cam.h) or hit[iy, ix]:
+            continue
+        n = int(math.ceil(ri)) + 1
+        x0, x1, y0, y1 = max(0, ix - n), min(cam.w, ix + n + 1), max(0, iy - n), min(cam.h, iy + n + 1)
+        gy, gx = np.mgrid[y0:y1, x0:x1]
+        a = ai * np.exp(-((gx + 0.5 - xi) ** 2 + (gy + 0.5 - yi) ** 2) / (ri * ri))
+        a = (a * ~hit[y0:y1, x0:x1])[..., None]
+        img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - a) + col * a
+
+
+def _background(cam: Cam, closest: np.ndarray, b: np.ndarray, rk: float) -> np.ndarray:
+    """구 밖: 위 → 아래 세로 그라데이션 + 대기 빛. 반지름 방향 감쇠(비네팅)는 넣지 않는다(C0)."""
+    sp, at = LOOK.space, LOOK.atmos
+    v = ((np.arange(cam.h, dtype=np.float32) + 0.5) / cam.h)[:, None]
+    rows = np.array(sp.top_rgb, np.float32) * (1 - v) + np.array(sp.bottom_rgb, np.float32) * v
+    bg = np.repeat(rows[:, None, :], cam.w, axis=1).reshape(-1, 3) * BYTE_MAX
+    glow = np.clip(1 - (closest - rk) / (EARTH_KM * at.height), 0, 1) * (b < 0)
+    g = (glow ** at.pow * at.alpha)[:, None]
+    return bg * (1 - g) + np.array(at.rgb, np.float32) * BYTE_MAX * g
+
+
+def _shift(a: np.ndarray, dx: float, dy: float) -> np.ndarray:
+    """배열 내용을 화면에서 (dx, dy) px 옮긴다(오른쪽·아래 +). 밖은 0."""
+    return nd_shift(a, (dy, dx), order=1, mode="constant", cval=0)
+
+
+def _relief(land: np.ndarray, sea: np.ndarray, ground: np.ndarray, sc: float) -> np.ndarray:
+    """화면 공간 양각(h×w): 해안 그림자를 바다 색에, 모서리 빛·그늘을 육지 색에 넣고 합성. px = 규칙 값 × sc(장치 배율)."""
+    cs, bv = LOOK.coast_shadow, LOOK.bevel
+    land = gaussian_filter(land, LOOK.land_soften_px * sc)   # 해안선 계단 줄이기(티어 표본은 거의 0/1 마스크)
+    s = gaussian_filter(_shift(land, cs.dx * sc, cs.dy * sc), cs.blur * sc)
+    a = (s * cs.alpha * (1 - land))[..., None]
+    sea = sea * (1 - a) + np.array(cs.rgb, np.float32) * BYTE_MAX * a
+    lx, ly = _sun_screen()
+    lb = gaussian_filter(land, bv.blur * sc)
+    o = bv.offset * sc
+    hl = np.clip(land - _shift(lb, -lx * o, -ly * o), 0, 1)     # 빛 쪽 가장자리(바깥이 해 쪽)
+    dk = np.clip(land - _shift(lb, lx * o, ly * o), 0, 1)       # 그늘 쪽 가장자리
+    ground = ground * (1 + bv.light * hl - bv.dark * dk)[..., None]
+    lm = land[..., None]
+    return sea * (1 - lm) + ground * lm
+
+
+def render_globe(cam: Cam, k: float, layers: list[GlobeLayer], rays: np.ndarray, cen: tuple[float, float]) -> np.ndarray:
+    """석고 부조 지구본 한 장. RGB uint8(h, w, 3).
+
+    광선 × 구 → 원시 층 표본(거친 티어 → 세밀한 티어 덮기) → 색 표·hillshade → 화면 공간 양각(해안 그림자·모서리 빛) →
+    구면 확산 조명·가장자리 가라앉음·테두리 빛 → 가장자리 1px 섞기. 구 밖 = 세로 그라데이션 + 별 + 대기 빛."""
+    h, w = cam.h, cam.w
+    sc = h / G.px_ref_height
     rk = k * EARTH_KM
     c = -rk * Z_AXIS
     oc = cam.pos - c
@@ -171,10 +274,10 @@ def render_globe(cam: Cam, k: float, tex: list[Tex], rays: np.ndarray, cen: tupl
     cc = oc @ oc - rk * rk
     disc = b * b - cc
     hit = disc > 0
-    img = np.zeros((cam.w * cam.h, 3), np.float32)
-    closest = np.sqrt(np.maximum(oc @ oc - b * b, 0))   # 광선이 구에 가장 가까이 가는 거리
-    glow = np.clip(1 - (closest - rk) / (EARTH_KM * G.atmos_height), 0, 1) * (b < 0)
-    img[:] = np.array(G.space_rgb, np.float32) + glow[:, None] ** G.atmos_pow * np.array(G.atmos_rgb, np.float32) * G.atmos_alpha
+    closest = np.sqrt(np.maximum(oc @ oc - b * b, 0))   # 광선이 구 중심에 가장 가까이 가는 거리
+    bg = _background(cam, closest, b, rk).reshape(h, w, 3)
+    _draw_stars(bg, cam, hit.reshape(h, w), sc)
+    img = bg.reshape(-1, 3).copy()
     if hit.any():
         t = -b[hit] - np.sqrt(disc[hit])
         Pt = cam.pos + rays[hit] * t[:, None]
@@ -182,21 +285,33 @@ def render_globe(cam: Cam, k: float, tex: list[Tex], rays: np.ndarray, cen: tupl
         th = np.arctan2(np.hypot(v[:, 0], v[:, 1]), v[:, 2])
         az = np.degrees(np.arctan2(v[:, 0], v[:, 1]))
         lon, lat = dest_arr(cen[0], cen[1], az, rk * th)
-        col = np.zeros((len(lon), 3), np.float32)
-        for tx in tex:                      # 거친 것 → 세밀한 것 순으로 덮는다
-            s, ok = tx.sample(lon, lat)
-            col[ok] = s[ok]
+        val = np.zeros((len(lon), LAYER_N), np.float32)
+        for ly in layers:                    # 거친 것 → 세밀한 것 순으로 덮는다
+            s, ok = ly.sample(lon, lat)
+            val[ok] = s[ok]
+        alt = math.radians(LOOK.sun[1])
+        sea = _col("sea_stops", val[:, I_DEPTH]) * shade(val[:, I_HSS], alt, LOOK.sea_shade)
+        ground = _col("land_stops", val[:, I_ELEV]) * shade(val[:, I_HSL], alt, LOOK.land_shade)
+        land = np.zeros(h * w, np.float32)
+        land[hit] = val[:, I_LAND]
+        grid_sea = np.zeros((h * w, 3), np.float32)
+        grid_land = np.zeros((h * w, 3), np.float32)
+        grid_sea[hit], grid_land[hit] = sea, ground
+        col = _relief(land.reshape(h, w), grid_sea.reshape(h, w, 3), grid_land.reshape(h, w, 3), sc).reshape(-1, 3)[hit]
         n = v / rk
-        light = np.array(G.light)
+        sph, lm, rm = LOOK.sphere, LOOK.limb, LOOK.rim
+        light = np.array(sph.light, np.float32)
         light /= np.linalg.norm(light)
-        lam = np.clip(n @ light, 0, 1)
-        view_cos = np.clip(-(rays[hit] * n).sum(1), 0, 1)
-        lb, lw, vb, vw, vp = G.shade
-        shade = (lb + lw * lam) * (vb + vw * view_cos ** vp)
-        rim = (1 - view_cos) ** G.rim_pow
-        col = col * shade[:, None] + rim[:, None] * np.array(G.rim_rgb, np.float32) * G.rim_alpha
-        img[hit] = col
-    return np.clip(img, 0, BYTE_MAX).astype(np.uint8).reshape(cam.h, cam.w, 3)
+        col = col * (sph.ambient + sph.diffuse * np.clip(n @ light, 0, 1))[:, None]
+        edge = 1 - np.clip(-(rays[hit] * n).sum(1), 0, 1)        # 1 − 시야 cos(가장자리 = 1)
+        f = (lm.alpha * edge ** lm.pow)[:, None]
+        col = col * (1 - f) + np.array(lm.rgb, np.float32) * BYTE_MAX * f
+        f = (rm.alpha * edge ** rm.pow)[:, None]
+        col = col * (1 - f) + np.array(rm.rgb, np.float32) * BYTE_MAX * f
+        px_km = np.maximum(-b[hit], G.z_eps) / cam.f                  # 구 가장자리 근처 한 화소의 km
+        cov = np.clip((rk - closest[hit]) / px_km, 0, 1)[:, None]     # 가장자리 1px 안쪽 = 배경과 섞기(계단 줄이기)
+        img[hit] = col * cov + img[hit] * (1 - cov)
+    return np.clip(img, 0, BYTE_MAX).astype(np.uint8).reshape(h, w, 3)
 
 
 # ---------------------------------------------------------------- 선 그리기(가림 처리)

@@ -1,7 +1,7 @@
 """미사일 3D 전환편(sketch/missile/globe·globe_scene, render.CrossfadeScene) — D-0140 §5 S2, D-0143.
 
 기하(to_local 거리 보존·평면 수렴·가림·볼륨 경계), 카메라(업 벡터 연속·SK-C1(3D) 양성/음성), SK-H6(D136) 양성/음성,
-교차 전환 합성, 화면 숫자 포맷, 프레임 렌더 provenance(자산 없으면 사유 있는 skip).
+교차 전환 합성, 화면 숫자 포맷, 프레임 렌더 provenance(자산 없으면 사유 있는 skip). 석고 부조 모양은 test_sketch_globe_look.
 """
 
 from __future__ import annotations
@@ -178,8 +178,10 @@ class CrossfadeTest(unittest.TestCase):
         self.assertEqual(sc.frame(0.0)[0], 0)                # 열림 검정
 
 
-@unittest.skipUnless((PROJ / "globe_tex" / "assets" / "tiers.pkl").is_file() and (PROJ / "assets" / "tiers.pkl").is_file(),
-                     "d1 지형·지구본 텍스처 자산 없음 — `python -m geo.prep projects/d1_missile_sketch` + `…/globe_tex`(phaseS0 run_log §0)")
+@unittest.skipUnless((PROJ / "globe_tex" / "assets" / "globe_look" / "W.npz").is_file() and (PROJ / "assets" / "tiers.pkl").is_file()
+                     and (PROJ / "assets" / "globe_look" / "K.npz").is_file(),
+                     "d1 지형·지구본 원시 층 자산 없음 — `python -m geo.prep projects/d1_missile_sketch` + "
+                     "`python -m sketch.missile.globe_tex projects/d1_missile_sketch`(UF-925)")
 @pytest.mark.slow   # C8.3(D187) — 느린 묶음(빠른 묶음 -m "not slow" 밖)
 class GlobeFramesTest(unittest.TestCase):
     def test_globe_frames_provenance(self) -> None:
@@ -208,7 +210,7 @@ class GlobeFramesTest(unittest.TestCase):
         sp = spec()
         th = load_rules().sketch.checks.seam_px
         for res in ("trial", "final"):
-            if res == "final" and not (PROJ / "assets" / "res_720p" / "tiers.pkl").is_file():
+            if res == "final" and not (PROJ / "assets" / "res_720p" / "globe_look" / "K.npz").is_file():
                 continue
             d = GlobeScene(sp, PROJ, MissileScene(sp, PROJ, res)).seam_offsets()
             self.assertLessEqual(float(d.max()), th, f"{res}: {d.round(2).tolist()}")

@@ -1,6 +1,7 @@
-"""3D 전환 장면 — 지구본 래스터 위에 국경·EEZ·지상/고각 궤적·레이더 볼륨·라벨·수평선 최소 고도 패널(D-0143).
+"""3D 전환 장면 — 석고 부조 지구본 래스터(UF-925) 위에 국경·EEZ·지상/고각 궤적·레이더 볼륨·라벨·수평선 최소 고도 패널(D-0143).
 원본: 4d9dc65 `globe3d.Scene.frame_3d`·`labels`. 2D 장면과의 교차 전환은 `sketch.common.render.CrossfadeScene`.
 
+발사점·착탄점 빛나는 점(look.marker), 국경 = 짙은 청록 가는 선, 글자 테두리 = look.label_halo(짙은 청록), 수평선 패널 = 직각 청록 유리(look.panel_rgba).
 장치 px 로 그린다: 글자·배치 = 설계 px × k(출력 프로파일), 선 굵기·대시·점 반지름 = 값 × 출력 높이 / px_ref_height.
 화면 숫자: 발표값은 포맷터(`Numbers.fill`), 수평선 패널의 거리·고도는 기하 계산값(`Numbers.computed`, D136 — numbers_computed).
 """
@@ -14,7 +15,7 @@ import cairo
 import numpy as np
 
 from engine.layers.routes import grown
-from engine.style import C, CARD_BG, DATE_BADGE, output_profile
+from engine.style import C, DATE_BADGE, output_profile
 from engine.timebase import clamp01, ease_io, smooth, window
 from engine.typography import rrect, text, tw
 from rules import load_rules
@@ -29,6 +30,8 @@ from sketch.missile.spec import MissileSpec, Sensor
 
 SK = load_rules().sketch
 G, F, T, L = SK.globe, SK.fade, SK.text, SK.launch_track_impact
+LOOK = G.look
+HALO = dict(halo_rgb=tuple(LOOK.label_halo.rgb), halo_a=LOOK.label_halo.alpha)   # 짙은 청록 테두리(검정 금지, C0.0 §4)
 ASSETS = "assets"
 HORIZON_FORMULA = "R·(1/cos(d/R) − 1), d = gc_dist(자산, 발사 지점), R = 6371 km"
 
@@ -45,7 +48,7 @@ class GlobeScene:
         self.lw = self.out.height / G.px_ref_height
         default = output_profile(None).name
         detail = project / ASSETS if self.out.name == default else project / ASSETS / f"res_{self.out.name}"
-        self.tex = load_textures(project / g.texture_project / ASSETS, detail)
+        self.layers = load_textures(project / g.texture_project / ASSETS, detail)
         self.cen = tuple(g.center)
         last = spec.shots[-1]
         keys = Keys(g.t_2d, g.t_x, g.t_k0, g.t_k1, g.t_side0, g.t_side1, g.t_fly0, g.t_fly1, g.duration_sec)
@@ -72,7 +75,7 @@ class GlobeScene:
         g = self.g
         k = self.path.k_at(max(t, g.t_k0))
         cam = self.path.cam(t)
-        base = render_globe(cam, k, self.tex, cam.rays(), self.cen)   # type: ignore[arg-type]
+        base = render_globe(cam, k, self.layers, cam.rays(), self.cen)   # type: ignore[arg-type]
         W, H = self.out.width, self.out.height
         surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
         arr = np.ndarray((H, W, BGRA), np.uint8, surf.get_data())
@@ -93,6 +96,7 @@ class GlobeScene:
         w0, w1 = G.track_w
         polyline(ctx, cam, Gt, k, col, G.track_alpha_side if t > g.t_side0 else 1, (w0 if t < g.t_side0 else w1) * lw)
         self._record_anchors(t, cam, Gt, k)
+        self._markers(ctx, cam, Gt[[0, -1]], k)
         vols = [radar_volume(s, self.launch, self.cen, k) for s in self.radars]   # type: ignore[arg-type]
         lead, vin = G.volume_in
         va = smooth((t - (g.t_k1 - lead)) / vin)
@@ -135,6 +139,24 @@ class GlobeScene:
         ctx.arc(hx, hy, r, 0, 2 * math.pi)
         ctx.fill()
 
+    def _markers(self, ctx: cairo.Context, cam: Cam, P: np.ndarray, k: float) -> None:
+        """발사점·착탄점(지상 궤적 양 끝)의 빛나는 점 — 따뜻한 흰 중심 + 옅은 번짐(look.marker). 보일 때만."""
+        M = LOOK.marker
+        S, front = cam.project(P)
+        vis = front & visible(cam, P, k)
+        rc, rg = M.r_core * self.lw, M.r_glow * self.lw
+        for (x, y), ok in zip(S, vis):
+            if not ok:
+                continue
+            grad = cairo.RadialGradient(x, y, 0, x, y, rg)
+            grad.add_color_stop_rgba(0, *M.rgb, 1)
+            grad.add_color_stop_rgba(rc / rg, *M.rgb, M.glow_alpha)
+            grad.add_color_stop_rgba(1, *M.rgb, 0)
+            ctx.set_source(grad)
+            ctx.arc(x, y, rg, 0, 2 * math.pi)
+            ctx.fill()
+            self._note("globe_marker")
+
     def _record_anchors(self, t: float, cam: Cam, Gt: np.ndarray, k: float) -> None:
         """SK-C1(3D, D135) 입력 — 발사점·착탄점(지상 궤적 양 끝) 화면 좌표와 초점 거리."""
         P = Gt[[0, -1]]
@@ -157,9 +179,9 @@ class GlobeScene:
             if x0 < ax1 and x0 + w > ax0 and y - Lb.size * kp < ay1 and bottom > ay0:
                 y = ay1 + (T.label_edge_margin + Lb.size) * kp
                 self._note("label_moved_below_panel")
-        text(ctx, s, x, y, Lb.size * kp, Lb.font, WHITE, a, Lb.halo * kp, anchor)
+        text(ctx, s, x, y, Lb.size * kp, Lb.font, WHITE, a, Lb.halo * kp, anchor, **HALO)
         if sub:
-            text(ctx, sub, x, y + Sb.dy * kp, Sb.size * kp, Sb.font, sub_col, a, Sb.halo * kp, anchor)
+            text(ctx, sub, x, y + Sb.dy * kp, Sb.size * kp, Sb.font, sub_col, a, Sb.halo * kp, anchor, **HALO)
 
     def panel_box(self) -> tuple[float, float, float, float]:
         """수평선 패널 상자(장치 px)."""
@@ -201,15 +223,15 @@ class GlobeScene:
         hx = G.hud_x * kp
         y0, y1 = G.hud_y
         Hd, Hv = T.hud, T.hud_value
-        text(ctx, sp.track.hud.label, hx, y0 * kp, Hd.size * kp, Hd.font, C["muted"], fa, Hd.halo * kp)
-        text(ctx, self.nums.clock(sp.track.flight_sec * prog), hx, y1 * kp, Hv.size * kp, Hv.font, WHITE, fa, Hv.halo * kp)
+        text(ctx, sp.track.hud.label, hx, y0 * kp, Hd.size * kp, Hd.font, C["muted"], fa, Hd.halo * kp, **HALO)
+        text(ctx, self.nums.clock(sp.track.flight_sec * prog), hx, y1 * kp, Hv.size * kp, Hv.font, WHITE, fa, Hv.halo * kp, **HALO)
         na = smooth((t - g.t_side1) / G.notes_in)
         Sx = T.source
         for note, ny in zip(g.hud_notes, G.notes_y):
             text(ctx, self.nums.fill(note), G.notes_x * kp, ny * kp, Sx.size * kp, Sx.font, C["muted"], G.notes_alpha * na,
-                 G.notes_halo * kp)
+                 G.notes_halo * kp, **HALO)
         B = DATE_BADGE   # 날짜(모서리 유일 요소)
-        text(ctx, sp.date, self.out.width - B.x_right * kp, B.y * kp, B.size * kp, B.font, WHITE, F.date_alpha, F.date_halo * kp, "r")
+        text(ctx, sp.date, self.out.width - B.x_right * kp, B.y * kp, B.size * kp, B.font, WHITE, F.date_alpha, F.date_halo * kp, "r", **HALO)
 
     def seam_offsets(self) -> np.ndarray:
         """2D → 3D 이음새(D-0144): 2D 마지막 프레임(handoff_2d_t + t_2d × handoff_rate)과 첫 3D 프레임(t_2d)에서
@@ -239,8 +261,9 @@ class GlobeScene:
         kp, P = self.kpx, self.g.panel
         right, top, padl, padt, pw, ph = G.panel_rect
         px, py = self.out.width - right * kp, top * kp
-        rrect(ctx, px - padl * kp, py - padt * kp, pw * kp, ph * kp, G.panel_radius * kp)
-        ctx.set_source_rgba(*CARD_BG[:3], G.panel_alpha * pa)
+        rrect(ctx, px - padl * kp, py - padt * kp, pw * kp, ph * kp, G.panel_radius * kp)   # 직각(panel_radius 0, C0.0 §3)
+        r, g_, b, a = LOOK.panel_rgba
+        ctx.set_source_rgba(r, g_, b, a * pa)   # 청록 유리
         ctx.fill()
         Tt = G.panel_title
         text(ctx, P.title, px, py + Tt.dy * kp, Tt.size * kp, Tt.font, WHITE, pa, Tt.halo * kp)

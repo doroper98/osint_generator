@@ -112,6 +112,23 @@ spec 파일은 `projects/<pid>/sketch.yaml` 하나입니다. Pydantic v2, extra=
 - 큰 줌(4배 안팎) 이동은 `camera.move_min_sec` 이상 둡니다(SK-C1 이 너무 빠른 이동을 잡음).
 - 2D → 3D: 접점 기준 반지름 kR 구로 k 를 줄여 평면을 지구본으로 휩니다. 궤적은 실제 축척입니다.
 
+### 2.6.1 지구본 모양 — 석고 부조(UF-925·D939)
+
+사용자 레퍼런스(`docs/handoff/reports/user_ref_globe_2026-12-05_a·b.jpg`) 기준입니다. 수치는 전부 `rules sketch.globe.look` 에 있습니다.
+
+- **모양**: 따뜻한 회분홍 육지가 청록 바다 위에 살짝 떠 있는 판처럼 보입니다 — 오른쪽 아래 바다에 짙은 해안 그림자, 해 쪽(왼쪽 위) 가장자리에 밝은 모서리 빛.
+  지형 음영은 은은하게, 바다는 얕을수록 밝은 청록. 구는 부드러운 확산 조명, 가장자리는 짙은 청록으로 가라앉고 바깥에 옅은 대기 빛.
+  배경은 깊은 청록 세로 그라데이션 + 작은 별(월드 방향 — 카메라가 돌면 따라 움직임). **비네팅 없음**(반지름 방향 감쇠를 넣지 않는다, C0).
+- **원시 층 굽기**: `python -m sketch.missile.globe_tex projects/<pid> [--res <프로파일>]` — spec `globe.texture_project` 의 전 지구 티어(k = 1)와
+  프로젝트 티어(출력 프로파일 k)를 `<폴더>/assets[/res_<프로파일>]/globe_look/<티어>.npz` 로 굽습니다. 층 = 육지 마스크·육지 고도·바다 수심·육지/해저 hillshade
+  (계산식은 `geo.prep_tiers.build_tier` 앞부분과 같음). 색·그림자·양각은 렌더 때 화면 공간에서 만들므로 그림자 굵기가 카메라 거리와 무관하게 같고 티어 경계에 이음이 없습니다.
+  층이 없으면 3D 편은 `FileNotFoundError` 로 멈춥니다(옛 티어 PNG 로 대신 그리지 않는다, P6).
+- **`look` 키**: `sun`(해 방위·고도) · `exaggeration`(지형 과장 [먼, 가까운 티어]) · `relief_blur_px`(hillshade 앞 고도 흐림, 티어 화소) · `sea_stops`·`land_stops`(수심·고도 → 색)
+  · `land_shade`·`sea_shade`(hillshade 배율) · `land_soften_px`(화면 육지 마스크 흐림 — 해안선 계단 줄이기) · `coast_shadow`(해안 그림자 옮김·흐림·색·알파)
+  · `bevel`(모서리 빛·그늘) · `sphere`(확산 조명) · `limb`(가장자리 가라앉음) · `rim`(안쪽 테두리 빛) · `atmos`(대기 빛) · `space`(배경 그라데이션)
+  · `stars` · `marker`(발사점·착탄점 빛나는 점, provenance `globe_marker`) · `label_halo`(글자 테두리 — 짙은 청록) · `panel_rgba`(수평선 패널 청록 유리, `panel_radius: 0` 직각).
+  화면 공간 px 는 `px_ref_height` 기준 장치 px 입니다.
+
 ### 2.7 전황(`sketch/campaign/spec.py CampaignSpec`)
 
 | 필드 | 필수 | 내용 | 검사 |
@@ -185,6 +202,7 @@ spec 파일은 `projects/<pid>/sketch.yaml` 하나입니다. Pydantic v2, extra=
 # 미사일 2022.11.18 화성-17형
 python -m geo.prep projects/d1_missile_sketch && python -m geo.prep projects/d1_missile_sketch --res 720p
 python -m geo.prep projects/d1_missile_sketch/globe_tex
+python -m sketch.missile.globe_tex projects/d1_missile_sketch --res 720p   # 지구본 원시 층(UF-925) — 480p 정지 화면이면 --res 없이도
 curl -o /tmp/eez.json "<spec eez.prep.wfs_url>"            # eez.json 을 다시 만들 때만
 python -m sketch.missile.prep_eez /tmp/eez.json projects/d1_missile_sketch
 python -m sketch.missile projects/d1_missile_sketch --check
