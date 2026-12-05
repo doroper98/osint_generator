@@ -31,12 +31,12 @@ _KIND = {"photo": "photo", "clip": "clip", "cutout": "cutout", "article": "artic
 def media_box(e: dict, assets: dict) -> tuple[float, float, float, float]:
     """사진·영상 상자(캡션 바 포함). 높이 비율은 레지스트리 가공 파라미터(크롭·스케일)에서."""
     from engine.layers.media import caption_bar_h, mat_pad  # noqa: PLC0415
-    from engine.media_registry import credit_line  # noqa: PLC0415
+    from engine.media_registry import media_caption_text, media_credit  # noqa: PLC0415
 
     m = assets[e["mid"]]
     prm = m.tool.params
     w_, h_ = prm.get("crop") or prm.get("scale")
-    h = e["w"] * h_ / w_ + (0 if e.get("frame") else caption_bar_h(m.caption, credit_line(m), e["w"]))   # 액자(clip_frame)는 캡션 줄이 상자 안 · v7.4.0 D-0333 접힌 출처 줄만큼
+    h = e["w"] * h_ / w_ + (0 if e.get("frame") else caption_bar_h(media_caption_text(m), media_credit(m, e), e["w"]))   # 액자(clip_frame)는 캡션 줄이 상자 안 · v7.4.0 D-0333 접힌 출처 줄만큼
     p = mat_pad()   # v7.4.0 3b — skin 무대의 흰 여백(왼·오른·위, 아래는 캡션 칸 안)
     if p:
         return e["x"] - p, e["y"] - p, e["x"] + e["w"] + p, e["y"] + h + (p if e.get("frame") else 0)
@@ -96,7 +96,7 @@ def media_items(events: list[dict], tb: Timebase) -> list[dict]:
 
 
 def density_report(events: list[dict], tb: Timebase, total: float) -> dict:
-    """14 §10.1 밀도 경고 4종(D-0037): media-density-total · media-density-scene · media-kind-repeat · media-burst-window."""
+    """14 §10.1 밀도 경고 3종(D-0037): media-density-total · media-density-scene · media-kind-repeat(media-burst-window 는 v7.4.0 D-1000 S3 hard media_burst)."""
     D = _R.media.density  # noqa: N806
     items = media_items(events, tb)
     beats = [i for i in items if i["kind"] not in D.total_exempt_kinds]   # v5.19.0 D-0163 §2 — 기사는 미디어 비트 상한 밖(분당 상한 따로)

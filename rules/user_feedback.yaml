@@ -2881,6 +2881,306 @@ entries:
   status: guarded
   decision: "최종 감독 2026-11-03 04:3xZ — 다섯 컷 승인 기록(D350), 남은 결정 전체 목록을 사용자에게 안내"
   source: 구현 세션 3 통보(사용자 원문 인용) 2026-11-03 04:28Z
+- id: UF-250
+  date: '2026-11-01'
+  project: war_history_track
+  at: "전쟁사 트랙 W4 스케치 v1(칸나이·인천) 판정 ① 대화 — 참고 그림 3장(@artofwarinvest 쇼츠 '1917.4 가자·베르셰바' — 모래색 고도 음영 지형 위 전선·기병 우회 경로·16시30분 돌격 화살표, 지휘관 초상 메달리온, 축척 막대)"
+  quote: "혹시 전장에 대한 설명을 할때 이런 상세한 지형 사진이 그려진 지도를 쓸 수 있나? 그리고 전형을 설명할땐 3차원 공간 상에서 드론으로 천천히 회전하며 찍는 듯한 그런 형태로 구성하면 좋을거 같은데 가능해?"
+  quote_kind: verbatim
+  category: "전쟁사 — ① 전장 설명은 상세 고도 음영 지형(밝은 모래색 릴리프·와디 수계) 위에 ② 전투 대형(전형) 설명은 3D 공간 드론 저속 궤도 카메라. 참고 그림은 느낌만(LLM-AP-022 — 모서리 섹션 제목·브랜드 바는 C0 금지 그대로)"
+  guards:
+  - kind: test
+    ref: tests/test_relief_theme.py::ReliefThemeTest::test_war_history_relief_legacy_only
+  - kind: rule
+    ref: stage_terrain3d.tilt_sec
+  - kind: test
+    ref: tests/test_terrain3d_composite.py::Terrain3DCompositeTest::test_composite_md5
+  - kind: check
+    ref: terrain3d_seam
+  status: guarded
+  decision: "감독 답변(가능 여부·단계) 뒤 D-06xx 로 설계 — 장치는 구현 뒤 guards 에"
+  source: "위임 감독 세션(Fable, 전쟁사 트랙) 사용자 대화 2026-11-01"
+- id: UF-251
+  date: '2026-11-01'
+  project: war_history_track
+  at: "UF-250 에 대한 감독 답(릴리프 1프레임 + 3D 궤도 정지 컷 1프레임을 실제 렌더로 먼저 → 사용자 판정 → 등록)에 대한 사용자 답"
+  quote: "응 니가 정한 순서대로 가"
+  quote_kind: verbatim
+  category: "전쟁사 — 구상 컷 둘(릴리프 지형·terrain3d 궤도) 먼저, 판정 뒤 등록. 순서 승인"
+  guards:
+  - kind: rule
+    ref: registries.stages
+  - kind: test
+    ref: tests/test_relief_theme.py::ReliefThemeTest::test_relief_is_formal_name
+  status: guarded
+  decision: "D-0604(back_and_forth) — 장치는 등록 뒤 guards 에"
+  source: "위임 감독 세션(Fable, 전쟁사 트랙) 사용자 대화 2026-11-01"
+- id: UF-252
+  date: '2026-11-01'
+  project: war_history_track
+  at: "구상 컷 A(릴리프 칸나이 t=36.5)·B(terrain3d 정지 컷·8초 궤도) 검토 — 부대 블록이 납작한 단색 면"
+  quote: "전형은 약간의 입체감이 있으면 좋겠는데? 그리고 긱 군의 휘장 같은게 있지 않아? 휘장이나 혹은 기병이면 기병 창병이면 창병 중무장보병 경무장보병 같은 이미지가 있으면 더 좋구"
+  quote_kind: verbatim
+  category: "전쟁사 부호 세트 — ① 대형(전형) 블록에 입체감(두께·그림자, 3D 는 높이 있는 박스) ② 각 군 휘장(사료·유물 근거만, 재현 표기) ③ 병종 픽토그램(중무장보병·경무장보병·중기병·경기병·투석병·코끼리)"
+  guards:
+  - kind: check
+    ref: symbol_set
+  - kind: rule
+    ref: war_history.symbol_sets.depth
+  - kind: test
+    ref: tests/test_war_arms.py::ArmsRegistryTest::test_rule_glyphs_registered_and_ancient_complete
+  - kind: rule
+    ref: war_history.faction_badge.emblem
+  - kind: test
+    ref: tests/test_war_rights.py::EmblemReconstructionTest::test_basis_license_must_be_allowed
+  status: guarded
+  decision: "D-0605(back_and_forth) — 구상 컷 v2 로 반영 → 사용자 판정 → 등록 때 장치(글리프 레지스트리·휘장 레코드 검사) guards 에"
+  source: "위임 감독 세션(Fable, 전쟁사 트랙) 사용자 대화 2026-11-01"
+- id: UF-253
+  date: '2026-11-01'
+  project: war_history_track
+  at: "구상 컷 v2(병종 픽토그램·입체 블록·3D 박스·갤러리) + 결정 다섯(판정 ①·CC BY-SA·기본 테마·terrain3d 등록·v2 의견)을 묻는 보고에 대한 답"
+  quote: "좋네."
+  quote_kind: verbatim
+  category: "전쟁사 — 구상 컷 v2 승인. 감독 해석(D-0607 §1): 판정 ① 통과·CC BY-SA 불허 유지·기본 테마 relief(전쟁사만)·terrain3d 등록·v2 값 승격 — 사용자가 다르게 말하면 되돌림"
+  guards:
+  - kind: check
+    ref: license_mismatch
+  - kind: rule
+    ref: war_history.rights.disallowed_tags
+  - kind: test
+    ref: tests/test_war_history.py::RecordTest::test_license_cc_by_sa_rejected
+  - kind: test
+    ref: tests/test_relief_theme.py::ReliefThemeTest::test_war_history_relief_legacy_only
+  - kind: rule
+    ref: registries.stages
+  status: guarded
+  decision: "D-0607(back_and_forth) — 등록 때 장치(레지스트리·골든) guards 에"
+  source: "위임 감독 세션(Fable, 전쟁사 트랙) 사용자 대화 2026-11-01"
+- id: UF-254
+  date: '2026-11-02'
+  project: cannae_216bc
+  at: "칸나이 원고 v3.1 게이트 ① 자료(정정본 — 문장 접미 라벨 제거판, script.yaml sha256 1ded8d48)에 대한 답"
+  quote: "승인"
+  quote_kind: verbatim
+  category: "게이트 ① 원고 승인 — 칸나이 원고 v3.1(64문장·약 476초)"
+  guards:
+  - {kind: code, ref: orchestrator.project_manager.require_preview}   # 2026-12-05 전쟁사 트랙 병합 — require_animatic 은 UF-914(콘티 단계 폐지, D932)로 삭제됨. 게이트 ② 의 원고 지문 대조는 require_preview(CLAUDE.md C8-6)
+  status: guarded
+  decision: "D-0616(back_and_forth) — approve --gate script_approval, 표준 음성 → 연출 → 콘티 판"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-02"
+
+- id: UF-255
+  date: '2026-11-03'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v1(artifacts 78158fa8, 371.6초) 판정 ③ — terrain3d 전술 화면. 나올 무렵(encirclement_9, 약 4:10~4:16) 카메라가 칸나이 마을 자리까지 넣으려 비켜 진형이 화면 왼쪽 위에 놓임"
+  quote: "그리고 군대의 진형(칸나이 전투 같은)은 중앙에 위치하게 해야 되는데 칸나이 전투 마지막 쯤에는 왼쪽 상단에 위치하더라고"
+  quote_kind: verbatim
+  category: "전쟁사 전술 화면 — 군대 진형(전형)은 화면 가운데에 둔다. 카메라가 다른 대상(마을·카드 자리)을 위해 진형을 가장자리로 비키지 않는다"
+  guards:
+  - {kind: check, ref: formation_centered}
+  - {kind: rule, ref: qa_checks.formation_centered}
+  - {kind: test, ref: tests/test_formation_centered.py::FormationFaultTest::test_v1_end_fails_and_222_passes}
+  - {kind: test, ref: tests/test_formation_centered.py::FormationFaultTest::test_left_shift_fails}
+  status: guarded
+  decision: "D-0625(back_and_forth) — 진형 가운데 고정 + 장치(진형 중심 화면 위치 검사). D-0619 ② 의 '진형을 왼쪽 빈자리로' 방식은 대체"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-03"
+- id: UF-256
+  date: '2026-11-03'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v1 판정 ③ 배경음악 선택 — 같은 30초 구간(201.6~231.6초) 견본 둘(Zabriskie / 베토벤 코리올란 서곡 Musopen PD)과 수치 설명(코리올란 박자 선명도 3.69·분당 시작 75.3·목소리 음역 0.630 — bgm_floor 세 항목 미달, 감독 권고 Zabriskie) 뒤 사용자 답"
+  quote: "coriolan"
+  quote_kind: verbatim
+  category: "칸나이 배경음악 = 베토벤 「코리올란 서곡」 Op. 62(Musopen Symphony, PD). 전쟁사 장르 bgm_floor 개정 승인(D-0613 — 코리올란 선택 = 장르별 하한 개정). 내레이션 가림 위험은 실제 믹스 측정 장치로 지킨다"
+  guards:
+  - {kind: rule, ref: audio.bgm_floor_by_genre.war_history}
+  - {kind: test, ref: tests/test_bgm_genre_floor.py::BgmGenreFloorTest::test_common_floor_unchanged}
+  - {kind: test, ref: tests/test_bgm_genre_floor.py::BgmGenreFloorTest::test_registry_genre_restriction}
+  status: guarded
+  decision: "D-0626(back_and_forth) — 음악 등록·장르 하한 개정·믹스 내레이션 명료도 장치, 판정 ③ 반영 묶음(D-0622 날짜·D-0625 진형) → rollback → 게이트 ① 재승인 → 콘티 판 v2"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-03"
+- id: UF-257
+  date: '2026-11-03'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v1 판정 ③ — terrain3d 전술 화면(1:53~4:16). 부대 이름 라벨(히스파니아·켈트 보병·아프리카 중무장보병·누미디아 기병 등)이 서로, 그리고 부대 블록과 겹쳐 붙어 읽힘(예 150·157·165초)"
+  quote: "그리고 진형 씬에서 너무 글씨들이 겹치는 현상이 있어."
+  quote_kind: verbatim
+  category: "전쟁사 전술 화면 글자 — 부대 이름 라벨끼리·라벨과 블록이 겹치지 않는다. 카메라를 물리면(UF-255) 라벨이 더 빽빽해지므로 접기·묶기 규칙과 함께"
+  guards:
+  - {kind: check, ref: label_collision}
+  - {kind: rule, ref: stage_terrain3d.label_gap_px}
+  - {kind: test, ref: tests/test_terrain3d_labels.py::LabelLayoutTest::test_old_layout_overlaps_detected}
+  - {kind: test, ref: tests/test_terrain3d_labels.py::LabelLayoutTest::test_new_layout_no_overlap}
+  status: guarded
+  decision: "D-0627(back_and_forth) — label_collision 을 terrain3d 구간 라벨에도 같은 규칙 키로, 라벨 LOD·같은 병종 묶기"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-03"
+- id: UF-258
+  date: '2026-11-03'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v1 판정 ③ — 전투 장면 소리(현재 음악·내레이션·합성 휙 소리만)"
+  quote: "싸울때는 보병간 싸움에는 남자들의 함성과 칼소리, 궁평 씬에는 활쏘는 소리, 기병간 싸움에는 말 소리가 좀 있으면 좋겠는데 가능? 유치하지 않게"
+  quote_kind: verbatim
+  category: "전쟁사 전투 효과음 — 보병 접전 = 함성·칼 부딪는 소리, 궁병 = 활 쏘는 소리, 기병 접전 = 말 소리. 유치하지 않게(장식이 아니라 배경 질감, 내레이션 아래). 녹음 원천만(권리 PD·CC0·CC BY), 사료에 없는 병종 소리는 넣지 않음"
+  guards:
+  - {kind: check, ref: battle_sfx}
+  - {kind: rule, ref: audio.battle_sfx.unit_sounds}
+  - {kind: rule, ref: audio.battle_sfx.licenses}
+  - {kind: test, ref: tests/test_battle_sfx.py::LayerRulesTest::test_pitch_limit_and_whinny}
+  - {kind: test, ref: tests/test_battle_sfx.py::RegistryTest::test_registry_entries_rights}
+  status: guarded
+  decision: "D-0627(back_and_forth) — 녹음 효과음 레지스트리·큐 종류 추가, 칸나이 견본 먼저 사용자 판정"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-03"
+- id: UF-259
+  date: '2026-11-03'
+  project: cannae_216bc
+  at: "칸나이 원고 v3.2 게이트 ① 재승인 자료(gate1_view 944dab17 — deployment_9 날짜 칸만 2026.11.01 → -300~-201, 문장 글자 불변, script.yaml sha256 7a07b494)에 대한 답"
+  quote: "승인"
+  quote_kind: verbatim
+  category: "게이트 ① 원고 재승인 — 칸나이 원고 v3.2(D-0622 (가) 재현 고지 문장 날짜 = 비석 연대)"
+  guards:
+  - {kind: code, ref: orchestrator.project_manager.require_preview}   # 2026-12-05 전쟁사 트랙 병합 — require_animatic 은 UF-914(콘티 단계 폐지, D932)로 삭제됨. 게이트 ② 의 원고 지문 대조는 require_preview(CLAUDE.md C8-6)
+  status: guarded
+  decision: "D-0630 — approve --gate script_approval(원고 지문 7a07b494) → plan → mix → 효과음 견본 → 콘티 판 v2"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-03"
+- id: UF-260
+  date: '2026-11-05'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v2(artifacts ed01e6d4, 480p 콘티 판) 판정 — terrain3d 전술 화면의 진형 블록(단색 면·병종 그림·두께)"
+  quote: "흐름 좋은데 진형에 대한 렌더링은 본 편에서는 더 고급지게 바꿀껀가?"
+  quote_kind: verbatim
+  category: "전쟁사 전술 화면 — 흐름 합격. 진형(부대 블록) 렌더링을 본편에서 더 고급스럽게(재질·빛·그림자·가장자리 선명도). 콘티 판 화질 탓만으로 넘기지 않는다"
+  guards:
+  - {kind: test, ref: tests/test_d0630_devices.py::FinishTest::test_supersample_floor}
+  - {kind: test, ref: tests/test_d0630_devices.py::FinishTest::test_tools_read_supersample}
+  status: guarded
+  decision: "D-0630(back_and_forth) — 진형 렌더 고급화(본편·프리뷰), 전후 비교 프레임을 프리뷰와 함께"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-05"
+- id: UF-261
+  date: '2026-11-05'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v2 — 2D 지도(relief)가 가까이 확대된 화면(약 1:00·1:37·4:21·4:58·5:34 등)에서 지형 바탕이 뭉개짐"
+  quote: "그리고 지도가 확대될때 해상도가 크게 낮아지네."
+  quote_kind: verbatim
+  category: "지도 해상도 — 카메라가 확대될 때 바탕 지도(지형 음영·색)가 늘려져 흐려지지 않는다. 확대 배율에 맞는 고해상도 원천을 쓴다(모든 테마·모든 렌더 경로)"
+  guards:
+  - {kind: check, ref: basemap_upscale}
+  - {kind: check, ref: sea_tile_step}
+  - {kind: rule, ref: qa_checks.basemap_upscale}
+  - {kind: rule, ref: qa_checks.sea_tile_step}
+  - {kind: test, ref: tests/test_basemap_upscale.py::StageRatioTest::test_v2_cannae_views_fail_with_w_only}
+  - {kind: test, ref: tests/test_sea_tile_step.py::SeaTileStepPure::test_step_on_grid_line_fails}
+  status: guarded
+  decision: "D-0630(back_and_forth) — 바탕 지도 늘림 배율 검사(hard) + 확대 구간 고해상도 원천"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-05"
+- id: UF-262
+  date: '2026-11-05'
+  project: cannae_216bc
+  at: "칸나이 전투 효과음 견본 둘(178~218초, 효과음 있음/없음, 효과음 층 믹스 대비 약 −22 dB) 판정"
+  quote: "그리고 효과음까지 들리는 버전이 좋네."
+  quote_kind: verbatim
+  category: "전쟁사 전투 효과음 채택 — 효과음 있는 판. 3D 접전 구간에 녹음 효과음 층을 넣는다(D-0627·D-0629 원칙 그대로)"
+  guards:
+  - {kind: check, ref: battle_sfx_missing}
+  - {kind: test, ref: tests/test_battle_sfx.py::BattleSfxCheckTest::test_unit_missing_or_wrong_sound}
+  - {kind: test, ref: tests/test_battle_sfx.py::BattleSfxCheckTest::test_registered_as_hard_and_warning}
+  status: guarded
+  decision: "D-0630(back_and_forth) — 본 연출에 battle 큐, battle_sfx_missing 전쟁사 hard, docs/handoff/10 §4 battle 줄"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-05"
+- id: UF-263
+  date: '2026-11-05'
+  project: cannae_216bc
+  at: "칸나이 콘티 판 v2 — 코리올란 배치(전투 장면 encirclement 180~200초가 곡에서 가장 조용한 대목, 강주는 50·130·170초 부근)"
+  quote: "코리올란의 하이라이트 부분이 전쟁 신에서 들리면 좋겠어."
+  quote_kind: verbatim
+  category: "음악 배치 — 곡의 하이라이트(가장 극적인 대목)가 전투 장면(3D 접전·포위)에 오게 한다. 내레이션 명료도 15 dB 는 그대로 지킨다"
+  guards:
+  - {kind: check, ref: bgm_highlight}
+  - {kind: check, ref: bgm_edit_credit}
+  - {kind: test, ref: tests/test_d0630_devices.py::BgmHighlightTest::test_battle_window}
+  - {kind: test, ref: tests/test_d0630_devices.py::BgmHighlightTest::test_edit_credit}
+  status: guarded
+  decision: "D-0630(back_and_forth) — 곡 시작점·악구 경계 편집으로 하이라이트를 전투 구간에, 측정 장치"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-05"
+- id: UF-264
+  date: '2026-11-05'
+  project: cannae_216bc
+  at: "칸나이 D-0630(진형 고급화·지도 해상도·효과음·코리올란 하이라이트) 진행 중, 프리뷰 예상 3~4시간 안내 뒤"
+  quote: "빨리 내놔 완성본"
+  quote_kind: verbatim
+  category: "전달 — 완성본 우선. 게이트 순서(프리뷰 승인 → 전편)는 지키되, 승인 전에 할 수 있는 준비(720p 3D 미리 그리기 등)는 미리 하고 기다리는 시간을 줄인다"
+  guards:
+  - {kind: test, ref: tests/test_gate_packet.py::GatePacketTest::test_a_gate2_from_packet_without_out}
+  status: guarded
+  decision: "D-0631(back_and_forth) — 완성본 단축 순서"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-05"
+- id: UF-265
+  date: '2026-11-05'
+  project: cannae_216bc
+  at: "칸나이 D-0630·D-0631 진행 중(프리뷰 자료 11:30Z 예상, 감쇠 버그 수정 보고 뒤) — 사용자가 프리뷰를 보기 전에 게이트 ② 를 승인"
+  quote: "프리뷰 승인"
+  quote_kind: verbatim
+  category: "게이트 ② 사전 승인 — 사용자가 프리뷰 판정을 이번 영상에 한해 감독 확인에 맡김. 프리뷰 자료(렌더 전 검사 hard 0)가 나오면 승인 기록 → 곧바로 720p 전편. 감독이 프리뷰를 실물로 보고 결함이면 멈추고 사용자에게 알린다"
+  guards:
+  - {kind: code, ref: orchestrator.project_manager.require_preview}   # 2026-12-05 전쟁사 트랙 병합 — require_animatic 은 UF-914(콘티 단계 폐지, D932)로 삭제됨. 게이트 ② 의 원고 지문 대조는 require_preview(CLAUDE.md C8-6)
+  - {kind: code, ref: orchestrator.project_manager.require_feedback_guards}
+  status: guarded
+  decision: "D-0632(back_and_forth) — 프리뷰 자료 → approve --gate preview_approval(by user UF-265) → 720p 전편 즉시, 감독 병행 확인"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-05"
+- id: UF-266
+  date: '2026-11-06'
+  project: cannae_216bc
+  at: "칸나이 프리뷰 v1 감독 합격 뒤, 구현 세션의 approve --gate preview_approval 이 그 세션 권한 장치(Self-Approval)에 막혀 사용자에게 구현 세션 직접 입력을 요청(16:55Z)하고 약 6시간 미입력 — 전편 미착수 상태"
+  quote: "영상 내놔"
+  quote_kind: verbatim
+  category: "전달 — 완성본 재촉(재발). 사전 승인을 받은 게이트를 다른 세션 권한 장치가 막아 사용자에게 세션을 옮겨 다시 입력하게 한 절차 마찰이 원인. 사전 승인은 처음부터 기록할 세션에서 받도록 절차를 고친다"
+  recurs_of: UF-264
+  guards:
+  - {kind: test, ref: tests/test_gate_packet.py::GatePacketTest::test_a_gate2_from_packet_without_out}
+  - {kind: test, ref: tests/test_gate_packet.py::GatePacketTest::test_b_digest_mismatch_or_missing_rejected}
+  status: guarded
+  decision: "감독 판단(DECISIONS D747) — 이번 영상은 사용자가 구현 세션에 한 줄 입력하는 길만 남음(권한 장치 우회 금지). 전달 뒤 PIPELINE-AP 기록과 절차 장치(게이트 사전 승인은 기록 세션에서 직접 받기)"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-06"
+- id: UF-267
+  date: '2026-11-06'
+  project: cannae_216bc
+  at: "UF-266 뒤 감독이 구현 세션 링크와 입력 한 줄을 안내 → 사용자가 구현 세션에 직접 승인 입력(23:51Z 기록 시작)한 직후, 감독 세션에서"
+  quote: "칸나이 게이트 ② 프리뷰 승인. 기록하고 720p 전편 진행해. 라고 보냈어. 내가 너한테만 교신하면 되는데 왜 이렇게 됐지? 재발 방지해"
+  quote_kind: verbatim
+  category: "작업 순서 — 사용자 교신 창구는 감독 세션 하나. 사용자에게 다른 세션으로 옮겨 입력하게 하지 않는다. 사용자 게이트 승인은 사용자가 말한 세션(감독)에서 기록하고, 구현 세션은 그 기록을 읽어 진행한다"
+  recurs_of: UF-266
+  guards:
+  - {kind: test, ref: tests/test_gate_packet.py::GatePacketTest::test_a_gate2_from_packet_without_out}
+  - {kind: test, ref: tests/test_gate_packet.py::GatePacketTest::test_c_script_changed_rejected}
+  - {kind: test, ref: tests/test_gate_packet.py::GatePacketTest::test_e_gate1_from_packet}
+  status: guarded
+  decision: "감독 판단(DECISIONS D748, back_and_forth D-0633) — 원인: 구현 세션 권한 장치는 그 세션에 사람이 직접 친 승인만 받는다(다른 세션 전달 = 사람 입력 아님). 감독 D-0632 가 승인을 감독 세션에서 받고 기록은 구현에 맡겼다. 장치: 게이트 자료와 함께 승인 검사 입력(gate packet)을 git 에 올리고, 감독 세션이 approve 를 직접 실행(code·test, 다음 영상 게이트 전 — C12-2). 절차 규칙은 back_and_forth/README.md §9 게이트 승인 기록 자리(실패를 내는 장치 아님 → status open 유지)"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-06"
+- id: UF-268
+  date: '2026-11-06'
+  project: cannae_216bc
+  at: "칸나이 720p 전편 렌더 중(00:03Z 시작), 감독이 전달 예상 01:30~02:00Z 와 final_deliver(30MB 이하 2-pass) 계획을 알린 뒤"
+  quote: "30메가 넘으면 분할해서 보내줘"
+  quote_kind: verbatim
+  category: "전달 — 30MB 를 넘는 영상은 화질을 깎아 맞추지 말고 30MB 이하 조각으로 나눠 보낸다. 조각은 키프레임 경계에서 재인코딩 없이 자르고, 순서·길이·md5 를 함께 적는다"
+  guards:
+  - {kind: test, ref: tests/test_final_deliver.py::DeliverTest::test_over_limit_splits_keyframe_pieces}
+  status: guarded
+  decision: "감독 판단(DECISIONS D749) — 칸나이: 30MB 이하 한 파일(final_deliver)과 고화질 원본(렌더 출력)의 30MB 이하 조각을 함께 보낸다. 전달 뒤 장치: 전달 도구가 30MB 초과 원본을 조각으로 나누고 조각마다 크기·이어 붙인 길이를 검사"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-06"
+- id: UF-269
+  date: '2026-11-06'
+  project: cannae_216bc
+  at: "UF-268 뒤 감독이 '30MB 이하 한 파일 + 원본 화질 조각 둘 다 보냄'을 알린 직후"
+  quote: "꼭 분할이 필요한 상황이라면 말이지"
+  quote_kind: verbatim
+  category: "전달 — UF-268 의 범위 한정. 분할은 보낼 파일이 30MB 를 넘을 때만 한다. 30MB 이하 한 파일로 보낼 수 있으면 조각을 따로 만들어 보내지 않는다"
+  guards:
+  - {kind: test, ref: tests/test_final_deliver.py::NeedsSplitTest::test_only_over_limit}
+  - {kind: test, ref: tests/test_final_deliver.py::DeliverTest::test_under_limit_makes_no_parts_and_clears_old}
+  status: guarded
+  decision: "감독 판단(DECISIONS D750) — D749 의 '조각도 함께'를 취소. 칸나이는 final_deliver 30MB 이하 한 파일만. 전달 뒤 장치: 전달 도구가 30MB 초과일 때만 조각을 만들고, 이하이면 조각을 만들지 않음을 시험으로 고정"
+  source: "위임 감독 세션(전쟁사 트랙) 사용자 대화 2026-11-06"
+
 - id: UF-300
   date: '2026-11-02'
   project: pipeline_speed

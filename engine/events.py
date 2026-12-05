@@ -68,7 +68,7 @@ class MarkerEvent(_Event):
     """지점 마커. 지도 앵커 lon·lat, 또는 시간축 핀 앵커 date(YYYY-MM-DD)·lane(레인 id) — 둘 중 하나(v4.3.0 D-0084 작업 4·D-0085).
     어느 무대 앵커인지는 attach_world 가 무대에 물어 검사한다(다른 무대의 키 = 오류)."""
 
-    DROP_NONE: ClassVar[tuple[str, ...]] = ("lon", "lat", "date", "lane", "route_cross_exempt", "num")   # 쓰지 않은 무대의 앵커 쌍은 dict 에 남기지 않는다(지도 이벤트 dict = v4.2.0 과 같음)
+    DROP_NONE: ClassVar[tuple[str, ...]] = ("lon", "lat", "date", "lane", "route_cross_exempt", "num", "toponymy", "glyph")   # 쓰지 않은 무대의 앵커 쌍은 dict 에 남기지 않는다(지도 이벤트 dict = v4.2.0 과 같음)
 
     type: Literal["marker"]
     lon: Optional[float] = None
@@ -85,6 +85,8 @@ class MarkerEvent(_Event):
     # v7.4.0 UF-900·UF-906(D925) — 번호 마커(지도, 디자인 시스템 무대): 강조색 원 안 흰 숫자 + 아래 알약 이름. 숫자는 원고·출처에 있는 수(대수·건수)만.
     # 쓰지 않으면 dict 에 남기지 않는다(옛 지도 이벤트 dict 그대로)
     num: Optional[int] = Field(default=None, ge=1, le=99)
+    toponymy: Optional[str] = Field(default=None, min_length=1, description="지명 유래 레코드 id(projects/<pid>/toponymy.yaml) — 핀 라벨 아래 한 줄을 코드가 조판(v7.4.0 전쟁사 W2, 증거 층 toponymy). sub 와 함께 쓰지 않는다")
+    glyph: Optional[str] = Field(default=None, min_length=1, description="병종 픽토그램 이름(rules war_history.symbol_sets.*.glyphs 값 — 예: heavy_inf·light_cav·elephant). 점 대신 픽토그램을 그린다(v7.4.0 D-0608 §1-3, 전쟁사). icon boom 과 함께 쓰지 않는다")
 
     @model_validator(mode="after")
     def _anchor(self) -> "MarkerEvent":
@@ -92,6 +94,14 @@ class MarkerEvent(_Event):
         tl = (self.date is not None, self.lane is not None)
         if not ((all(geo) and not any(tl)) or (all(tl) and not any(geo))):
             raise ValueError("marker 앵커는 lon·lat(지도) 또는 date·lane(시간축) 중 한 쌍")
+        if self.glyph is not None:   # v7.4.0 D-0608 §1-3 — 픽토그램 이름은 규칙 부호 세트에 있는 것만(P10)
+            from rules import load_rules  # noqa: PLC0415
+
+            known = load_rules().war_history.symbol_sets.glyph_names()
+            if self.glyph not in known:
+                raise ValueError(f"marker glyph {self.glyph!r} 는 rules war_history.symbol_sets 픽토그램 {sorted(known)} 밖이다")
+            if self.icon != "dot":
+                raise ValueError("marker glyph 는 icon dot(기본) 자리에 그린다 — icon boom 과 함께 쓰지 않는다")
         if self.date is not None and not DATE_ISO_RE.match(self.date):
             raise ValueError(f"marker date 는 YYYY-MM-DD: {self.date!r}")
         if self.num is not None and self.date is not None:
@@ -400,7 +410,7 @@ class BarsEvent(_Event):
 class BadgeEvent(_Event):
     """뱃지. 지도 앵커 lon·lat, 또는 시간축 앵커 date·lane(v4.4.0 D-0090 작업 4 — 배치 슬롯이 시간축에서 date·lane 을 돌려준다). 한 쌍만."""
 
-    DROP_NONE: ClassVar[tuple[str, ...]] = ("lon", "lat", "date", "lane", "over_panel", "screen", "pulse", "mark", "mark_t")   # 쓰지 않은 앵커 쌍·패널 위 자리·신호는 dict 에 남기지 않는다(지도 뱃지 dict = v4.3.0 과 같음)
+    DROP_NONE: ClassVar[tuple[str, ...]] = ("lon", "lat", "date", "lane", "over_panel", "screen", "pulse", "mark", "mark_t", "emblem")   # 쓰지 않은 앵커 쌍·패널 위 자리·신호는 dict 에 남기지 않는다(지도 뱃지 dict = v4.3.0 과 같음)
 
     type: Literal["badge"]
     lon: Optional[float] = None
@@ -410,7 +420,8 @@ class BadgeEvent(_Event):
     kind: Literal["person", "flag", "emblem"]
     pid: Optional[str] = Field(default=None, description="kind person 이면 필수")
     flag: Optional[str] = Field(default=None, description="kind person·flag 이면 필수 — person 은 초상 바탕 국기 ISO 2자")   # v5.21.1 LLM-AP-018
-    img: Optional[str] = Field(default=None, description="kind emblem 이면 필수")
+    img: Optional[str] = Field(default=None, description="kind emblem 이면 img 또는 emblem 중 하나")
+    emblem: Optional[str] = Field(default=None, min_length=1, description="kind emblem — 유물 근거 진영 휘장 재작도 키(assets/emblems/registry.json reconstructions, 코드 벡터). img 와 함께 쓰지 않는다(v7.4.0 D-0608 §1-3)")
     R: Optional[float] = None        # v4.8.0 D-0101 §1 — 없으면 인물은 적응 크기, 국기·휘장은 rules badge.R_other(옛 기본 30 리터럴)
     label: str = ""
     role: Optional[str] = None
@@ -446,7 +457,13 @@ class BadgeEvent(_Event):
 
     @model_validator(mode="after")
     def _kind_fields(self) -> "BadgeEvent":
-        need = {"person": ("pid", "flag"), "flag": ("flag",), "emblem": ("img",)}[self.kind]
+        if self.kind == "emblem":   # v7.4.0 D-0608 §1-3 — 래스터 휘장(img) 또는 재작도 휘장(emblem) 정확히 하나
+            if (self.img is None) == (self.emblem is None):
+                raise ValueError("badge kind=emblem 은 img(휘장 레지스트리) 또는 emblem(재작도 reconstructions) 중 정확히 하나")
+            return self
+        if self.emblem is not None:
+            raise ValueError(f"badge emblem(재작도)은 kind emblem 에서만 — 받은 kind {self.kind}")
+        need = {"person": ("pid", "flag"), "flag": ("flag",)}[self.kind]
         missing = [f for f in need if getattr(self, f) is None]
         if missing:
             raise ValueError(f"badge kind={self.kind} 에 필요한 필드 없음: {missing}")
@@ -500,13 +517,29 @@ class CascadeEvent(_Event):
         return self
 
 
+class QuoteSource(BaseModel):
+    """v7.4.0 back_and_forth D-0617 ① — 고대 사료 인용의 출처(초상·국기 대신). 화면 문구는 코드가 만든다:
+    작은 줄 = original, 맨 아래 = "{author} 『{work}』 {locator} · {translator} 영역({translation}, {translation_license})에서 옮김"."""
+
+    model_config = ConfigDict(extra="forbid")
+    author: str = Field(min_length=1)               # 예: 폴리비오스
+    work: str = Field(min_length=1)                 # 예: 역사
+    locator: str = Field(min_length=1)              # 예: III.117.1
+    original: str = Field(min_length=1)             # 원문(라틴·그리스) 또는 PD 영역본 문장 그대로
+    translator: str = Field(min_length=1)           # 예: W. R. Paton
+    translation: str = Field(min_length=1)          # 영역본 연도·판(예: 1922)
+    translation_url: str = Field(min_length=1)
+    translation_license: str = Field(min_length=1)  # 예: 퍼블릭 도메인
+
+
 class QuoteEvent(_Event):
     """v5.4.0 인물 발언 인용(정규 — 사용자 결정 2026-10-02, engine/quote.py). 오른쪽 위 카드 대신
     지도 위 덮개 + 가운데 초상(pid, 없으면 국기) + 세리프 인용문(따옴표는 코드가 그린다 — text 에 넣지 않는다) + 작은 이름·매체·날짜."""
 
     type: Literal["quote"]
     pid: Optional[str] = None          # 인물 엔티티(초상). 없으면 flag 원
-    flag: str                          # 인물 뱃지 바탕 국기 / pid 없을 때 국기 원
+    flag: Optional[str] = None         # 인물 뱃지 바탕 국기 / pid 없을 때 국기 원. source 가 없으면 필수
+    source: Optional[QuoteSource] = None   # v7.4.0 D-0617 ① — 고대 사료 인용(초상·국기 없이). flag·pid 와 함께 쓰지 않는다
     speaker: str = Field(min_length=1)
     role: Optional[str] = None
     text: str = Field(min_length=1, description="따옴표(“”\"「」)를 넣지 않는다 — 코드가 그린다. 이 인용이 걸린 문장의 화면 원고에 있는 문구를 그대로(원고에 없는 말·다른 번역 금지, 검사 quote_in_script)")   # v5.21.1 LLM-AP-018
@@ -519,6 +552,10 @@ class QuoteEvent(_Event):
     def _no_marks(self) -> "QuoteEvent":
         if any(c in self.text for c in "“”\"「」"):
             raise ValueError("quote text 에 따옴표를 넣지 않는다 — 코드가 그린다")
+        if self.source is not None and (self.flag is not None or self.pid is not None):
+            raise ValueError("quote source(고대 사료) 와 flag·pid(현대 발언 초상·국기)를 함께 쓰지 않는다 — 고대 저자에 국기는 지어낸 표지(D-0617 ①)")
+        if self.source is None and self.flag is None:
+            raise ValueError("quote 는 flag(국기·초상 바탕) 또는 source(고대 사료 출처) 중 하나가 필요하다")
         return self
 
 
@@ -890,7 +927,7 @@ class VersusSide(_Strict):
 
 
 class PanelVersus(_Panel):
-    DROP_NONE: ClassVar[tuple[str, ...]] = (*_Panel.DROP_NONE, "layout")   # v7.4.0 UF-913 — 안 쓰면 dict 옛 모양(부모 chart 유지)
+    DROP_NONE: ClassVar[tuple[str, ...]] = (*_Panel.DROP_NONE, "layout", "half_left_from")   # v7.4.0 UF-913 — 안 쓰면 dict 옛 모양(부모 chart 유지)
 
     kind: Literal["versus"]
     sides: list[VersusSide] = Field(min_length=2, max_length=2)  # 양측 같은 무게(G4)
@@ -898,6 +935,8 @@ class PanelVersus(_Panel):
     # 옛 테마 영상에서 적으면 load_project 오류(조용히 무시하지 않는다, 15 P6)
     layout: Optional[Literal["axis", "sheets", "piles"]] = Field(
         default=None, description="axis(기본) = 두 쪽 말·주장 맞세움, sheets = 두 문서·성명의 입장, piles = 논거의 수·쌓임이 요점")
+    # v7.4.0 back_and_forth D-0629 §3 — 이 시각부터 두 기둥을 왼쪽 짝 자리에 위아래로 모은다(오른쪽 짝 자리 사진 카드와 함께, C0 같은 무게)
+    half_left_from: Optional[float] = None
 
 
 # ------------------------------------------------------------------ v2 번들 차트 (v2.5.0, D-0032 작업 5, 08 §8·§9)

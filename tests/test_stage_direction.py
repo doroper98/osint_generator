@@ -66,6 +66,10 @@ class StageRegistryPreviewTest(unittest.TestCase):
             doc = Direction.model_validate(ex["direction"])
             if name in doc.genre_profile().stage.island_stages and name not in doc.genre_profile().stage.names():
                 self.assertIn(name, {doc.shot_stage(s) for s in doc.shots})   # v7.4.0 D-1003 — 아일랜드 전용 무대(structure)는 아일랜드 숏으로
+            elif getattr(S.STAGE_CLASSES[name], "segment_only", False):   # v7.4.0 D-0615 — 주 무대 위 구간 무대: 숏에만, 주 무대는 다른 무대
+                self.assertTrue(ex.get("segment_only"))
+                self.assertNotEqual(doc.main_stage(), name)
+                self.assertIn(name, {doc.shot_stage(s) for s in doc.shots})
             else:
                 self.assertEqual(doc.main_stage(), name)
             self.assertEqual(tuple(ex["anchor_keys"]), S.STAGE_CLASSES[name].anchor_keys)

@@ -1,4 +1,4 @@
-"""v7.4.0 D-0634 §2(RENDER-AP-040) — [sea-tile-step] 바다 타일 계단 장치와 바다 수심 원천 줌(geo.sea_bathymetry_max_z).
+"""v7.4.0 D-0634 §2(RENDER-AP-048) — [sea-tile-step] 바다 타일 계단 장치와 바다 수심 원천 줌(geo.sea_bathymetry_max_z).
 
 칸나이 v1 아드리아해(9~36·306~318초): AWS terrarium z9 이상은 해안을 낀 타일의 바다가 0 m(수심 없음), 옆 먼바다 타일은 수심 있음 →
 바다 색이 타일 단위로 계단. 실제 프레임 판정(프리뷰 14·31초, final 12·309·312초 실패 / 콘티 판 v2 23.3초 통과)은 R 에 기록.

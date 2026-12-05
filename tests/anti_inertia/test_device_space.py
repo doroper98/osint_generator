@@ -28,6 +28,9 @@ ALLOWED: dict[str, str] = {
     "engine/mux.py": "provenance render.resolution",
     "engine/chunk_cache.py": "조각 캐시 전역 키(출력 프로파일 record — v7.4.0 D-1000 S2)",
     "engine/thumbnail.py": "썸네일 진입 — 완성본 프로파일(rules thumbnail.profile)로 제목 프레임을 뜨고 그 표면에 액자선을 그린다(v7.4.0 UF-923·UF-924, D938)",
+    "engine/stage_terrain3d.py": "terrain3d 미리 렌더 크기·텍스처(base_image) 장치 해상도(v7.4.0 D-0615)",
+    "engine/terrain3d_prep.py": "terrain3d 프레임 크기·프로파일별 prev 폴더·입력 지문(v7.4.0 D-0615)",
+    "engine/layers/terrain3d.py": "3D 프레임 장치 px 붙이기·라벨 장치 좌표 → 설계 좌표(v7.4.0 D-0615)",
 }
 NAMES = frozenset({"Output", "output_profile"})
 

@@ -28,7 +28,7 @@ from engine.primitives import geo, ink, skin_card, skin_on, skin_rule, skin_text
 from engine.style import C, CARD, CARD_BG, PRIMITIVES, SKIN, hexc
 from engine.timebase import ease_out, ease_quintic, window
 from engine.typography import rrect, text, tw, wrap
-from script.schema import DATE_RE
+from schemas.era_date import is_era_date   # 문장 날짜 파서 하나(v7.4.0 전쟁사 D-0600 §3 — script.schema.DATE_RE 삭제, 2026-12-05 병합)
 
 L = PRIMITIVES["process_lane"]
 SK = SKIN.primitives.process_lane   # v7.4.0 3c(UF-906) — skin 무대 판(rules skin.primitives.process_lane)
@@ -120,7 +120,7 @@ class ProcessLane(BaseModel):
     @field_validator("date")
     @classmethod
     def _date(cls, v: str) -> str:
-        if not DATE_RE.match(v):
+        if not is_era_date(v):
             raise ValueError(f"date 형식 {v!r} — YYYY | YYYY.MM | YYYY.MM.DD")
         return v
 

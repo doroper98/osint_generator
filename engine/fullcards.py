@@ -22,6 +22,7 @@ from engine import skin
 from engine.context import RenderCtx
 from engine.credits import credit_sections
 from engine.style import C, ELEM, END_CARD, FONT, H_OUT, MOTION, SKIN, TITLE_CARD, W_OUT, Color, hexc
+from schemas.era_date import badge_text
 from engine.timebase import ease_io, ease_out, smooth, window
 from engine.typography import _M, adv, text, wrap
 
@@ -314,7 +315,7 @@ def draw_title_skin(ctx: cairo.Context, R: RenderCtx, lt: float, a: float, scale
             cc.fill()
         if plan.subtitle:
             text(cc, plan.subtitle, cx, T.subtitle.y + sh, TITLE_CARD.subtitle_size, T.subtitle.font, skin_ink(T.subtitle.ink), a_sub, 0, "c")
-        text(cc, plan.date.replace(".", ". "), cx, T.date.y + sh, T.date.size, T.date.font, skin_ink(T.date.ink), a_date, 0, "c",
+        text(cc, badge_text(plan.date), cx, T.date.y + sh, T.date.size, T.date.font, skin_ink(T.date.ink), a_date, 0, "c",
              spacing=T.date.track * T.date.size)
 
     top = min(T.kicker.y - sh - T.kicker.size, y0 - size)
@@ -400,7 +401,7 @@ def draw_endcard(ctx: cairo.Context, R: RenderCtx, t: float, c: object, a: float
     ctx.set_source_rgba(*rule_rgb, rule_al * fa)
     ctx.rectangle(64, RULE_Y, W_OUT - 128, 0.8)
     ctx.fill()
-    text(ctx, plan.date.replace(".", ". ") + " 기준", 64, H_OUT - 26, 7.8, "monom", meta_rgb, fa, 0, "l", spacing=0.6, role="end_card")
+    text(ctx, badge_text(plan.date) + " 기준", 64, H_OUT - 26, 7.8, "monom", meta_rgb, fa, 0, "l", spacing=0.6, role="end_card")
     text(ctx, ENDCARD_NOTE, W_OUT - 64, H_OUT - 26, 7.8, "sans", meta_rgb, fa, 0, "r", role="end_card")
     nl = notice_line(R)
     if nl:   # v7.4.0 D-0229 §2.10 — 표기 전용 줄(구분선 바로 위, 전체 폭, 가장 작은 글씨)
@@ -495,7 +496,7 @@ def draw_title_card(ctx: cairo.Context, plan: object, a: float, lt: float, scale
     ctx.fill()
     text(ctx, plan.subtitle if subtitle is None else subtitle, W_OUT / 2, TITLE_SUB_Y + sh, TITLE_CARD.subtitle_size, "serifb", sub_rgb,
          a * smooth((lt - 0.8) / MOTION["title_text_in_sec"]), 0, "c")
-    text(ctx, plan.date.replace(".", ". "), W_OUT / 2, TITLE_DATE_Y + sh, 12, "mono", gold, a * smooth((lt - 1.1) / MOTION["title_text_in_sec"]), 0, "c")
+    text(ctx, badge_text(plan.date), W_OUT / 2, TITLE_DATE_Y + sh, 12, "mono", gold, a * smooth((lt - 1.1) / MOTION["title_text_in_sec"]), 0, "c")
     if border is not None:
         draw_gold_border(ctx, border, a, gold)
     return {"lines": lines, "size": round(size, 2), "shift_px": round(sh, 2)}

@@ -149,6 +149,11 @@ class SoundCue(_Strict):
     kind: str
     t: Union[float, dict[str, Any]]
     v: float
+    # v7.4.0 back_and_forth D-0627 §2 — battle(녹음 효과음 층): end 앵커(길이 = end − t), 소리 종류·거리감·이 소리를 내는 부대 이름(forces)
+    end: Union[float, dict[str, Any], None] = None
+    sound: Optional[str] = None
+    dist: Optional[str] = None
+    units: list[str] = Field(default_factory=list)
 
 
 class BgmSegment(_Strict):
@@ -158,6 +163,9 @@ class BgmSegment(_Strict):
 
     id: str
     from_: Union[float, dict[str, Any]] = Field(default=0, alias="from")
+    # v7.4.0 back_and_forth D-0630 §4(UF-263 "코리올란의 하이라이트 부분이 전쟁 신에서") — 이 구간이 곡의 몇 초부터 재생하는지(악구 경계 이어 붙이기).
+    # 녹음 자체(음높이·속도)는 바꾸지 않는다. 경계 = rules audio.crossfade_sec 교차 페이드. 0 = 곡 처음(옛 곡 교체와 같음)
+    src: float = Field(default=0.0, ge=0)
 
     @field_validator("id")
     @classmethod
@@ -399,6 +407,19 @@ def resolve_anchor(a: object, tb: Timebase) -> float:
     return t
 
 
+def _cue(c: SoundCue, tb: Timebase) -> dict:
+    """sound.cues 한 줄 → 믹서 Cue dict. battle 은 end 앵커로 길이를 정한다(v7.4.0 D-0627 §2)."""
+    t = resolve_anchor(c.t, tb)
+    d: dict = dict(kind=c.kind, t=t, v=c.v)
+    if c.end is not None:
+        d["dur"] = resolve_anchor(c.end, tb) - t
+        if d["dur"] <= 0:
+            raise DirectionError(f"sound.cues {c.kind} 의 end 가 t 보다 앞이다: {c.t!r} ~ {c.end!r}")
+    if c.sound is not None or c.dist is not None or c.units:
+        d.update(sound=c.sound, dist=c.dist, units=list(c.units))
+    return d
+
+
 def _resolve(v: object, tb: Timebase, doc: Direction) -> object:
     if is_anchor(v):
         return resolve_anchor(v, tb)
@@ -455,6 +476,8 @@ def shot_roles(doc: Direction, main: Optional[str] = None) -> list[Optional[str]
         st = doc.shot_stage(s)
         if st in ISLAND_STAGES and screen_stage(cur):
             out.append(None)
+        elif st != cur and _segment_only(st):
+            out.append(cur)   # v7.4.0 D-0615 — 구간 무대(terrain3d) 숏 = 지금 렌더 무대의 카메라 키(같은 월드, 화면은 구간 레이어가 바꾼다)
         else:
             cur = st
             out.append(st)
@@ -558,6 +581,13 @@ def stage_keys(doc: Direction, tb: Timebase, stage: "Stage") -> list[CamKey]:
     return keys
 
 
+def _segment_only(name: str) -> bool:
+    """주 무대 위 구간 무대(v7.4.0 D-0615 — terrain3d). 그 숏 카메라는 주 무대 카메라 키로 들어가고(같은 월드), 화면은 구간 레이어가 바꾼다."""
+    from engine.stage import stage_class  # noqa: PLC0415
+
+    return bool(getattr(stage_class(name), "segment_only", False))
+
+
 def build(doc: Direction, tb: Timebase, stage: "Stage") -> tuple[list[CamKey], list[dict], Optional[dict]]:
     """Direction → (카메라 키, 이벤트 dict, sound dict). 옛 Director 와 같은 모양.
     카메라 앵커(lon·lat)는 stage.to_world 로만 월드 좌표가 된다(v4.1.0 D-0076 작업 3). 이벤트의 앵커는 그대로 두고
@@ -588,9 +618,9 @@ def build(doc: Direction, tb: Timebase, stage: "Stage") -> tuple[list[CamKey], l
     sound = None
     if doc.sound is not None:
         sd = doc.sound
-        bgm = sd.bgm if not isinstance(sd.bgm, list) else [dict(id=g.id, t=resolve_anchor(g.from_, tb)) for g in sd.bgm]
+        bgm = sd.bgm if not isinstance(sd.bgm, list) else [dict(id=g.id, t=resolve_anchor(g.from_, tb), **({"src": g.src} if g.src else {})) for g in sd.bgm]
         sound = dict(bgm=bgm, intensity=[(resolve_anchor(t, tb), v) for t, v in sd.intensity],
-                     cues=[dict(kind=c.kind, t=resolve_anchor(c.t, tb), v=c.v) for c in sd.cues])
+                     cues=[_cue(c, tb) for c in sd.cues])
         sound.update(sound_decisions(sd))   # v5.22.2 UF-16 — 있을 때만(없으면 sound dict 무변경) · v7.4.0 D935 noncommercial_ok 도 같이
     return keys, events + dips, sound
 

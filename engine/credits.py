@@ -22,7 +22,7 @@ from typing import Callable, Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from engine.refs import emblem_ids
+from engine.refs import emblem_ids, recon_emblem_ids
 from rules import load_rules
 from schemas.rules_models import CreditRules
 
@@ -42,6 +42,8 @@ class _Strict(BaseModel):
 class CreditItem(_Strict):
     main: Optional[str] = None
     music: Optional[str] = None        # v3.4.0 — BGM 레지스트리 id. 제목·라이선스 줄은 레지스트리에서(D-0060 작업 1, SSOT)
+    edit: Optional[str] = None         # v7.4.0 D-0630 §4(UF-263) — music 행: 곡 편집 사실(악구 이어 붙이기). 연출 sound.bgm 에 src 가 있으면 필수([bgm-edit-credit])
+    sfx: Optional[str] = None          # v7.4.0 D-0627 §2-4 — 효과음 레지스트리 id(sfx.*). 문구는 레지스트리에서(audio.sfx.card_line). 사용·표기 대조 = [battle-sfx]
     license: Optional[str] = None
     license_ref: Optional[str] = None  # rights_registry.people 의 pid — 라이선스 문구를 레지스트리에서 읽는다
     license_suffix: str = ""
@@ -52,10 +54,13 @@ class CreditItem(_Strict):
     def _one_source(self) -> "CreditItem":
         if self.license is not None and self.license_ref is not None:
             raise ValueError(f"license 와 license_ref 는 함께 쓸 수 없다: {self.main!r}")
-        if (self.music is None) == (self.main is None):
-            raise ValueError(f"크레딧 행은 main 과 music 중 정확히 하나: {self.main or self.music!r}")
-        if self.music is not None and (self.license is not None or self.license_ref is not None or self.rights):
-            raise ValueError(f"music 행은 문구·권리를 레지스트리에서 읽는다 — license·license_ref·rights 금지: {self.music}")
+        if sum(x is not None for x in (self.main, self.music, self.sfx)) != 1:
+            raise ValueError(f"크레딧 행은 main·music·sfx 중 정확히 하나: {self.main or self.music or self.sfx!r}")
+        for reg in (self.music, self.sfx):
+            if reg is not None and (self.license is not None or self.license_ref is not None or self.rights):
+                raise ValueError(f"music·sfx 행은 문구·권리를 레지스트리에서 읽는다 — license·license_ref·rights 금지: {reg}")
+        if self.edit is not None and self.music is None:
+            raise ValueError(f"edit 는 music 행에만 쓴다: {self.main or self.sfx!r}")
         return self
 
     def refs(self) -> list[str]:
@@ -63,7 +68,7 @@ class CreditItem(_Strict):
 
     @property
     def label(self) -> str:
-        return self.main or self.music or ""
+        return self.main or self.music or self.sfx or ""
 
 
 class CreditSection(_Strict):
@@ -234,7 +239,13 @@ def _credit_sections(cr: Credits, rights: dict, media: Optional[dict] = None,
             if it.music is not None:
                 from audio.registry import card_line  # noqa: PLC0415
 
-                items.append(card_line(it.music, load_rules().credits.music_card_license))
+                name, lic = card_line(it.music, load_rules().credits.music_card_license)
+                items.append((name, lic + (f" · 편집: {it.edit}" if it.edit else "")))   # v7.4.0 D-0630 §4 — 곡 편집 사실
+                continue
+            if it.sfx is not None:
+                from audio.sfx import card_line as sfx_line  # noqa: PLC0415
+
+                items.append(sfx_line(it.sfx))
                 continue
             if it.license_ref is not None:
                 people = rights.get("people", {})
@@ -280,6 +291,7 @@ def required_refs(events: list[dict], rights: dict, emblem_flag: Callable[[str],
         for img in emblem_ids(e):   # 뱃지·패널 노드 모두(engine/refs.py)
             if emblem_flag(img) is None:
                 need.add(f"emblems.{img}")
+        need |= {f"emblems.{k}" for k in recon_emblem_ids(e)}   # v7.4.0 D-0608 §1-3 — 재작도 휘장(국기 대체 없음)
         if e["type"] in ("photo", "clip", "cutout", "article") and e.get("mid"):   # v2.5.5 — 기사도 레지스트리 항목
             need.add(f"media.{e['mid']}")
         if e["type"] == "backdrop":   # v5.1.0 D-0123 — 배경 사진도 미디어 레지스트리 항목(크레딧 media 참조)

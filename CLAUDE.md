@@ -56,7 +56,7 @@ HyperFrames/Remotion 문법, `docs/07/08/09` 구판)은 **v2.0.0에서 폐기**�
 표기, 사실 장면의 AI 생성 금지, 권리 기록과 크레딧(엔딩 카드 유지).
 
 **지도 테마는 하나다(사용자 결정 2026-11-17, UF-903·D920)**: 새 영상의 지도는 `porcelain`(흰 부조 육지·밝은 회색 바다 — 스튜디오 무대와 한 세계) 하나로 그린다.
-모든 장르 프로필의 기본값이고, 연출은 테마를 고르지 않는다(`[map-theme-legacy]` hard). dark·light·slate 는 테마를 이미 고정한 옛 프로젝트의 재현과 회귀 기준(v3 골든)으로만 남는다(`rules qa_checks.map_theme_legacy_projects`). 옛 결정 D154·D155(light·dark 두 개, 장르별 기본값)는 이 결정으로 대체됐다.
+모든 장르 프로필의 기본값이고, 연출은 테마를 고르지 않는다(`[map-theme-legacy]` hard). dark·light·slate·relief 는 테마를 이미 고정한 옛 프로젝트의 재현과 회귀 기준(v3 골든)으로만 남는다(`rules qa_checks.map_theme_legacy_projects`). 옛 결정 D154·D155(light·dark 두 개, 장르별 기본값)는 이 결정으로 대체됐다.
 
 ### C0.1 byte-equal 비적용
 

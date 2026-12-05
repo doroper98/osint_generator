@@ -23,6 +23,8 @@ import numpy as np
 from engine.assets import Assets, load_labels
 from engine.camera import CamKey, ambient, ambient_spec, build_camera, cam
 from engine.context import RenderCtx
+from engine.hud import configure_badge_texts
+from engine.media_registry import configure_sentence_dates
 from engine.credits import check_credits, load_credits, required_refs
 from engine.direction import Direction, DirectionError, boundary_routes, geo_unsourced, load_direction_doc, shot_stages
 from engine.direction import DIP_HALF_SEC, ISLAND_STAGE, STRUCTURE_STAGE, is_island_shot, island_keys, rendered_stages, stage_keys, stage_track
@@ -42,7 +44,7 @@ from engine.placement import PlacementError, resolve_places
 from engine.projection import View
 from engine.shots import ShotStage
 from engine.stage import StageSet, attach_world, make_stage, photo_stage, screen_stage
-from engine.refs import emblem_ids
+from engine.refs import emblem_ids, recon_emblem_ids
 from engine import skin
 from engine.registry import FULL_LAYERS, MAP_LAYER_ORDER, LayerSet, RegistryError, validate_events
 from engine.style import FPS, ISLAND, SKIN, TIMELINE, Output, apply_palette, output_profile
@@ -136,6 +138,8 @@ def preflight(R: RenderCtx, events: list[dict], files: bool = True) -> list[str]
                     A.emblem_flag(img)
                 except Exception as ex:  # noqa: BLE001 — 모아서 한 번에 보고
                     errs.append(str(ex))
+            errs += [f"휘장 재작도 없음: {rk} (assets/emblems/registry.json reconstructions)" for rk in recon_emblem_ids(e)
+                     if rk not in A.emblems.reconstructions]   # v7.4.0 D-0608 §1-3 — 콘티 판도 레지스트리는 본다
             if e["type"] == "backdrop":   # v5.1.0 D-0123 — 배경 사진 권리(콘티 판도 레지스트리는 본다)
                 try:
                     validate_backdrop(e, A.media_assets)
@@ -167,10 +171,13 @@ def preflight(R: RenderCtx, events: list[dict], files: bool = True) -> list[str]
             if (gs := gap_subtitle(e)) != e.get("subtitle"):
                 e["subtitle_render"] = gs
         if e["type"] == "quote":   # v5.3.1 인용(시안) — 글자 넘침은 렌더 전 오류(P6)
-            from engine.quote import QuoteError, quote_lines  # noqa: PLC0415
+            from engine.quote import QuoteError, quote_lines, source_orig_lines  # noqa: PLC0415
 
             try:
-                quote_lines(cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1)), e)
+                cx_ = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
+                quote_lines(cx_, e)
+                if e.get("source"):   # v7.4.0 D-0617 ① — 고대 사료 원문 줄도 렌더 전 넘침 검사
+                    source_orig_lines(cx_, e)
             except QuoteError as ex:
                 errs.append(str(ex))
         if e["type"] == "country" and e.get("fill") == "flag":   # v7.4.0 UF-900 R2 — 국기 채움은 4:3 국기(뱃지의 1:1 이 아니다)
@@ -183,6 +190,11 @@ def preflight(R: RenderCtx, events: list[dict], files: bool = True) -> list[str]
                 errs += portrait_fit_errors(R, d["pid"])
             elif "flag" in d and d["flag"] is not None:
                 keys.add(f"flag11:{d['flag']}")
+        for rk in recon_emblem_ids(e):   # v7.4.0 D-0608 §1-3 — 재작도 휘장: 레지스트리 reconstructions + 프로젝트 권리 기록(근거 사진) 둘 다 필수
+            if rk not in A.emblems.reconstructions:
+                errs.append(f"휘장 재작도 없음: {rk} (assets/emblems/registry.json reconstructions {sorted(A.emblems.reconstructions)})")
+            elif rk not in A.rights.get("emblems", {}):
+                errs.append(f"권리 레지스트리에 휘장 없음: {rk}(재작도 — 근거 사진 저자·라이선스)")
         for img in emblem_ids(e):   # 뱃지·패널 노드 모두(engine/refs.py)
             try:
                 fb = A.emblem_flag(img)   # D5 — 제한 휘장은 국기로(코드 결정)
@@ -394,6 +406,23 @@ def check_versus_layout(events: list[dict], where: str) -> None:
                            f"이 영상({where})은 옛 두 기둥 상자로 그리므로 layout 을 지운다")
 
 
+def _attach_toponymy(proj: Path, events: list[dict]) -> None:
+    """marker `toponymy: <id>` → `sub` = 레코드 한 줄(schemas.war_history.ToponymyEntry.line). 레코드가 없거나 sub 와 겹치면 오류(P6)."""
+    want = [e for e in events if e["type"] == "marker" and e.get("toponymy")]
+    if not want:
+        return
+    from schemas.war_history import load_toponymy  # noqa: PLC0415
+
+    tf = load_toponymy(proj)
+    ids = tf.by_id() if tf is not None else {}
+    for e in want:
+        if e["toponymy"] not in ids:
+            raise ProjectError(f"marker {e['label']!r} toponymy {e['toponymy']!r} — {proj / 'toponymy.yaml'} 에 없다(출처 없는 유래는 쓰지 않는다)")
+        if e.get("sub"):
+            raise ProjectError(f"marker {e['label']!r}: toponymy 와 sub 를 함께 쓰지 않는다(아래 줄은 지명 유래 레코드가 정한다)")
+        e["sub"] = ids[e["toponymy"]].line()
+
+
 def load_project(proj: Path, direction: Optional[Direction] = None, out: Optional[Output] = None,
                  animatic: bool = False, catalog: bool = False) -> Project:
     """렌더 입력 한 벌. direction 을 주면 direction.yaml 대신 그것으로(연출 워커의 저장 전 점검 — 렌더와 같은 경로, 15 P8).
@@ -404,6 +433,8 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
     proj = proj.resolve()
     plan = load_plan(proj)
     tb = Timebase(plan)
+    configure_badge_texts([s.date for s in plan.sentences])   # v7.4.0 전쟁사 W1 — 기원전 뱃지 예약 상자 폭
+    configure_sentence_dates(lambda t: tb.sent[sid].date if (sid := tb.cur_sentence(t)) is not None else None)   # v7.4.0 전쟁사 W2 — 작품 당대/후대 라벨
     AN = load_rules().animatic  # noqa: N806
     if catalog:
         if animatic:
@@ -470,6 +501,22 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
                         "configs": {k: json.loads(json.dumps(v, default=str)) for k, v in doc.stage_configs().items()}}   # v4.3.0
     if track:   # v7.4.0 R9 — 렌더 무대 전환 기록(provenance stage.switches, 전환 영상만 — P5)
         R.cache["stage"]["switches"] = [{"t": round(t_, 3), "from": a_, "to": b_} for t_, a_, b_ in track]
+    if any(doc.shot_stage(s_) == "terrain3d" for s_ in doc.shots):   # v7.4.0 D-0614·D-0615 — 주 무대 위 terrain3d 구간·부대 기록(forces)
+        from engine.stage_terrain3d import Terrain3DError  # noqa: PLC0415
+        from engine.entities import load_emblem_registry  # noqa: PLC0415
+        from engine.terrain3d_prep import load_forces, segments  # noqa: PLC0415
+
+        try:
+            R.cache["terrain3d_segments"] = segments(doc, tb, plan.total)
+            R.cache["terrain3d_forces"] = load_forces(proj, str(doc.stage_settings("terrain3d")["forces"]))
+        except (Terrain3DError, ValueError, KeyError, TypeError) as ex:
+            raise ProjectError(f"terrain3d 구간 오류: {ex}") from ex
+        reg = load_emblem_registry().reconstructions
+        fac = R.cache["terrain3d_forces"].factions
+        miss = sorted(f.emblem for f in fac.values() if f.emblem and f.emblem not in reg)
+        if miss:
+            raise ProjectError(f"terrain3d 진영 휘장 재작도 없음 {miss} (assets/emblems/registry.json reconstructions)")
+        R.cache["terrain3d_emblems"] = {k: reg[f.emblem].glyph for k, f in fac.items() if f.emblem}
     R.cache["direction_drops"] = [d.model_dump() for d in doc.drops]   # v7.4.0 D-0245 — [series-unused]·[panel-dropped] 예외
     R.cache["invest_notice"] = doc.genre_profile().invest_notice     # v7.4.0 D-0278 §4.3 — 엔딩 카드 맨 마지막 줄 투자 고지
     skin_on = skin.apply(R.stage.name, mt["effective"] if mt else None)   # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 무대(rules skin.stages)면 켠다, 아니면 끈다(한 프로세스 여러 영상). 4b — mercator + skin.map_themes 도
@@ -553,6 +600,7 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
     if bad:
         raise ProjectError(f"series 이벤트의 {sorted(set(bad))} 는 코드가 채운다 — 연출에 쓰지 않는다(P8)")
     events = validate_events(raw_events)
+    _attach_toponymy(proj, events)   # v7.4.0 전쟁사 W2 — marker toponymy → 핀 아래 한 줄(지명 유래, 증거 층)
     R.cache["badge"] = {"R_ignored": drop_person_R(events),   # v4.8.0 D-0111 A — 인물 뱃지 연출 R 은 버리고 기록(provenance badge.R_ignored)
                         "head_top": [] if animatic else head_tops(R, events)}   # v4.8.0 D-0112 A — 초상 실측 머리 높이(콘티 판은 초상을 열지 않는다 → 상한)
     assign_person_sizes(events)   # v4.8.0 D-0101 §1 — 인물 뱃지 적응 크기(보이는 인물 수 n(t), 코드가 센다 P8)
@@ -572,6 +620,12 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
         tmp = proj / "out" / f".labels_plan.{id(R)}.json"
         tmp.write_text(json.dumps(R.stage.label_plan.to_json(), ensure_ascii=False), encoding="utf-8")
         tmp.replace(proj / "out" / "labels_plan.json")
+    if R.cache.get("terrain3d_segments"):   # v7.4.0 D-0614 ④ — 구간 위 지도 층 이벤트(route·포위망·마커 등) = 렌더 전 오류(P10)
+        from engine.layers.terrain3d import map_events_in_segments  # noqa: PLC0415
+
+        t3_errs = map_events_in_segments(events, R.cache["terrain3d_segments"], MAP_LAYER_ORDER)
+        if t3_errs:
+            raise ProjectError("\n".join(t3_errs))
     R.cache["backdrop"] = backdrop_report(events, R.assets.media_assets)   # v5.1.0 D-0123 §3 — checks backdrop_rights·backdrop_repeat·provenance
     R.cache["stage_choice"] = doc.stage_choice()                          # v5.1.0 D-0123 §2 — checks stage_choice(warning)
     _check_quotes(proj, events)      # v4.4.0 — statement_diff 문구 = intake 원문(D-0090 작업 4)
@@ -609,6 +663,12 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
     b = (sound or {}).get("bgm")
     R.cache["bgm_segments"] = 0 if not b else (1 if isinstance(b, str) else len(b))   # provenance audio.crossfades
     R.cache["music"] = {"bgm": sorted(music_ids(sound)), "no_music_decision": (sound or {}).get("no_music_decision")}   # v5.22.2 UF-16·30·93
+    R.cache["bgm_list"] = [dict(g) for g in b] if isinstance(b, list) else ([{"id": b, "t": 0.0, "src": 0.0}] if b else [])   # v7.4.0 D-0630 §4
+    R.cache["sound_cues"] = list((sound or {}).get("cues") or [])   # v7.4.0 D-0627 §2-5 — [battle-sfx] 가 읽는다(믹서와 같은 dict)
+    from audio.registry import genre_errors  # noqa: PLC0415
+
+    if gerr := genre_errors(music_ids(sound), doc.genre_name()):   # v7.4.0 D-0626(UF-256) — 장르 몫 곡은 그 장르에서만(P10)
+        raise ProjectError("\n".join(gerr))
     R.cache["media_placement"] = placement
     if not keys or cams is None:
         raise ProjectError("카메라 키가 없다")

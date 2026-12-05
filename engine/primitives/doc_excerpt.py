@@ -29,7 +29,7 @@ from engine.primitives import geo, ink, skin_band, skin_card, skin_on, skin_rule
 from engine.style import CARD, PRIMITIVES, QUOTE_MAX_CHARS, SKIN, hexc
 from engine.timebase import ease_out, window
 from engine.typography import rrect, text, tw, wrap
-from script.schema import DATE_RE
+from schemas.era_date import is_era_date   # 문장 날짜 파서 하나(v7.4.0 전쟁사 D-0600 §3 — script.schema.DATE_RE 삭제, 2026-12-05 병합)
 
 L = PRIMITIVES["doc_excerpt"]
 SK = SKIN.primitives.doc_excerpt   # v7.4.0 3c(UF-906) — skin 무대 판(rules skin.primitives.doc_excerpt)
@@ -65,7 +65,7 @@ class DocExcerpt(BaseModel):
     @field_validator("doc_date")
     @classmethod
     def _date(cls, v: str) -> str:
-        if not DATE_RE.match(v):
+        if not is_era_date(v):
             raise ValueError(f"doc_date 형식 {v!r} — YYYY | YYYY.MM | YYYY.MM.DD")
         return v
 

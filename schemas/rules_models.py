@@ -58,6 +58,7 @@ class SourceNote(_Strict):
     alpha: float = Field(gt=0, le=1)
     prefix: str
     spoken_names: list[str] = Field(min_length=1)   # 내레이션에 나오면 린트 reference-in-narration 오류
+    approx_font: str = "sansm"   # v7.4.0 D-0632 — terrain3d '개략' 출처 줄 글꼴(사료 서명 『』·한글, mono 에 글리프 없음)
 
 
 class ScriptGrammar(_Strict):
@@ -68,6 +69,7 @@ class ScriptGrammar(_Strict):
     connective_initial_max_ratio: float = Field(ge=0, le=1)   # v7.4.0 D-1007(UF-303) — 첫머리 접속어 문장 비율 상한
     connective_repeat_gap: int = Field(ge=1)                   # 같은 첫머리 접속어 재등장 최소 간격(문장)
     estimate_markers: list[str] = Field(default_factory=list)   # v7.4.0 D-1007(UF-302) — 내레이터 목소리 '추정' 표지 금지
+    attribution_repeat_max_per_min: int = Field(ge=1)      # v7.4.0 D-0608 — 1분 창 귀속 문장 수 상한(넘으면 [attribution-repeat] 경고)
     uncertain_patterns: list[str] = Field(min_length=1)
     lint_waivable: list[str] = Field(min_length=1)   # v5.17.0 D-0168 — 프로젝트 면제 목록에 올릴 수 있는 린트 kind(문체·흐름만)
 
@@ -435,6 +437,8 @@ class MediaBeats(_Strict):
     registry: str                            # v2.5.5 — 미디어 레지스트리 경로(저장소 기준)
     sources_order: list["PhotoSourcePool"] = Field(min_length=1)   # v5.19.0 D-0163 §2 — 사진 소싱 풀 순서(media_fetch search)
     min_density_per_min: float = Field(gt=0)   # v7.4.0 D-0261(UF-139) — [media-density] hard: (photo+clip+cutout 이벤트) ÷ 영상 분 하한, 사유 통과 없음
+    density_count_kinds_by_genre: dict[str, dict[str, list[Literal["photo", "clip", "cutout", "backdrop", "quote_source"]]]] = Field(default_factory=dict)   # v7.4.0 D-0618 — 장르 → 시대 → 세는 종류
+    quote_source_max_share: float = Field(default=0.34, gt=0, le=1)   # v7.4.0 D-0618 — 셈에서 사료 인용 카드 몫 상한
     sources_excluded_licenses: list[str] = Field(default_factory=list)   # 라이선스 이름 조각(NC·ND) — 있으면 탈락
     sources_excluded_mimes: list[str] = Field(default_factory=list)      # v5.21.0 — 문서·도식 mime(pdf·svg) — 통과 수 밖
     inset_preferred_license: str = ""   # v7.4.0 D-0240 후속 — 위성 인셋 기본 라이선스 접두(그 밖은 fallback_reason 필수)
@@ -499,6 +503,20 @@ class MediaRules(_Strict):
     sa_credit_line: str = ""                     # 엔딩 크레딧·설명란 — {author}{title}{license}{url}{modifications}
 
 
+class EraFormat(_Strict):
+    """v7.4.0 전쟁사 W1(D-0600 §3) — 기원전·대략·기간 날짜의 뱃지 표기(서기 네 자리 꼴은 옛 표기 그대로). 자리표시 {y}·{m}·{d}·{c}·{y0}·{y1}."""
+    bce_prefix: str
+    ce_prefix: str
+    circa_ce_prefix: str
+    day: str
+    month: str
+    year: str
+    circa: str
+    period_years: str
+    period_sep: str
+    roman_suffix: str = Field(min_length=1)   # v7.4.0 D-0610 ④ — 로마력 날짜(EraDate 'R') 뒤에 붙는 표시(율리우스력 환산 아님)
+
+
 class DateBadge(_Strict):
     font: str
     size: float
@@ -508,6 +526,7 @@ class DateBadge(_Strict):
     underline_w: float
     slide_px: float
     slide_sec: float
+    era_format: EraFormat
 
 
 class HudRules(_Strict):
@@ -577,14 +596,6 @@ class EndCardVersionStamp(_Strict):
     alpha: float = Field(gt=0, le=1)
     dy: float = Field(gt=0)
 
-
-class EndCardTemplateLine(_Strict):
-    """v7.4.0 UF-147(D-0302 ⑤) — 템플릿 표시 줄(엔딩 카드 머리 줄 오른쪽 · 타이틀 부제 앞)."""
-
-    size: float = Field(gt=0)
-    y: float = Field(gt=0)
-    font: str
-    sep: str = Field(min_length=1)
 
 
 class EndCardLayout(_Strict):
@@ -1412,6 +1423,19 @@ class PrecedentPanelRules(_Strict):
     footnote_gap: float = Field(default=13.0, gt=0)    # 줄 간격
 
 
+class VersusHalfLeft(_Strict):
+    """v7.4.0 D-0629 §3 — versus 두 기둥을 왼쪽 짝 자리에 위아래로(사진 카드가 오른쪽에 있는 동안)."""
+
+    slot: str                                # layout_480p.slots 이름(x·y·w 를 가져온다)
+    bottom: float = Field(gt=0)              # 아래 기둥 상자 아래 끝(설계 px, 자막 구역 위)
+    gap: float = Field(ge=0)                 # 두 기둥 사이
+    title_dy: float = Field(gt=0)            # 기둥 상자 위 → 기둥 제목 기준선
+    item_dy0: float = Field(gt=0)            # 기둥 상자 위 → 첫 항목 기준선
+    item_step: float = Field(gt=0)           # 항목 간격
+    src_pad: float = Field(gt=0)             # 기둥 상자 아래 → 출처 줄 기준선
+    move_sec: float = Field(gt=0)            # 옮겨 가는 시간
+
+
 class VersusPanelRules(_Strict):
     title_size: float
     item_size: float
@@ -1419,6 +1443,7 @@ class VersusPanelRules(_Strict):
     item_pad_r: float = Field(gt=0)          # v5.3.1 — 항목 글자 오른쪽 여백(상자 테두리에 닿지 않게)
     item_max_lines: int = Field(ge=1, le=3)  # v5.3.1 — 한 항목 최대 줄 수(넘치면 오류, P6)
     item_line_gap: float = Field(gt=0)       # v5.3.1 — 접힌 항목 둘째 줄 간격(항목 간격 50 안)
+    half_left: Optional[VersusHalfLeft] = None   # v7.4.0 D-0629 §3
 
 
 class PanelRules(_Strict):
@@ -1694,14 +1719,24 @@ class GeoTheme(_Strict):
     map: MapTheme
 
 
+class DrainageRules(_Strict):
+    z: Optional[int] = None          # None = 티어 z
+    downsample: int = Field(ge=1)
+    sea_level_m: float
+    min_cells: int = Field(ge=2)
+    step: int = Field(ge=1)
+
+
 class GeoThemes(_Strict):
-    """v5.13.0 D-0153 Q0-2 — 지도 테마 시안. 기본 테마 자산 = assets/, 그 밖 = assets/theme_<이름>/."""
+    """v5.13.0 D-0153 Q0-2 — 지도 테마. 기본 테마 자산 = assets/, 그 밖 = assets/theme_<이름>/.
+    v7.4.0 D-0608 §1-3 — relief(전쟁사 릴리프, 사용자 UF-250) 정식. 구상 칸 proposed 는 삭제(P2)."""
 
     default: str
     dark: GeoTheme
     light: GeoTheme
     slate: GeoTheme   # v7.4.0 UF-900·D903 — 무채색 슬레이트 양각 + 단색 바다 + 흰 국경 발광(레퍼런스 실측, R1)
     porcelain: GeoTheme   # v7.4.0 UF-903 ③(D910) — 중립 지도 하나: 흰 양각 육지 + 단색 옅은 회색 바다 + 굽힌 해안 그림자(모든 장르 기본값)
+    relief: GeoTheme   # v7.4.0 전쟁사(UF-250·253) — 옛 프로젝트 재현용(D920 뒤 새 영상은 porcelain 하나, qa_checks.map_theme_legacy_projects)
 
     @model_validator(mode="after")
     def _default(self) -> "GeoThemes":
@@ -1711,12 +1746,19 @@ class GeoThemes(_Strict):
 
     @staticmethod
     def names() -> list[str]:
-        return ["dark", "light", "slate", "porcelain"]
+        return ["dark", "light", "slate", "porcelain", "relief"]
 
     def get(self, name: str) -> GeoTheme:
         if name not in self.names():
             raise ValueError(f"지도 테마 {name!r} 없음 — rules geo.themes: {self.names()}")
         return getattr(self, name)
+
+
+class TierBlendRelative(_Strict):
+    """겹친 상세 티어의 LOD 이음 — 아래 층 실효 ppd 대비 필요 ppd 비율 from→to 동안 smooth 로 섞는다(줌 단계가 바뀌어도 튀지 않게)."""
+
+    from_ratio: float = Field(gt=0)
+    to_ratio: float = Field(gt=0)
 
 
 class BasemapUpscale(_Strict):
@@ -1727,8 +1769,14 @@ class BasemapUpscale(_Strict):
     step_sec: float = Field(gt=0)
 
 
+class PublicInternalId(_Strict):
+    """[public-internal-id] hard(v7.4.0 D-0634) — 공개 문안의 내부 번호 정규식."""
+
+    pattern: str = Field(min_length=3)
+
+
 class SeaTileStep(_Strict):
-    """[sea-tile-step] hard(v7.4.0 D-0634 §2, RENDER-AP-040) — 바다 면 원천 타일 경계 색 계단."""
+    """[sea-tile-step] hard(v7.4.0 D-0634 §2, RENDER-AP-048) — 바다 면 원천 타일 경계 색 계단."""
 
     step_sec: float = Field(gt=0)
     band_px: int = Field(ge=1)
@@ -1746,12 +1794,37 @@ class GeoRules(_Strict):
     boundary_names: list[str] = Field(min_length=1)   # v4.7.0 D-0107 D2(b) — checks [boundary-as-route]
     gazetteer: GazetteerRules                         # v4.10.0 D-0116 — checks [geo-mismatch]
     themes: GeoThemes                                 # v5.13.0 D-0153 Q0-2 — 지도 테마(시안)
-    sea_bathymetry_max_z: Optional[int] = Field(default=None, ge=0)   # v7.4.0 D-0634 §2(RENDER-AP-040) — 이보다 높은 줌 티어의 바다 수심 원천 줌
+    sea_bathymetry_max_z: Optional[int] = Field(default=None, ge=0)   # v7.4.0 D-0634 §2(RENDER-AP-048) — 이보다 높은 줌 티어의 바다 수심 원천 줌
     map_layers_default: list[Literal["roads", "rivers"]]   # v7.4.0 D-0231 — stage_config.mercator.map_layers 기본값
     country_polygons: str = "data/geo_flat/ne_110m_countries.json"   # v7.4.0 D-0241 §2 — 국가 폴리곤 자료(flag_territory·sea_only_frame)
     river_major_scalerank_max: int = Field(ge=0)      # v7.4.0 D-0229 §2.1-2 — NE 강 scalerank 이 값 이하 = 큰 강(geo.prep_geometry.load_rivers)
     director_coords: list[str] = Field(min_length=1)   # v7.4.0 D-1000 S5 — 연출 프롬프트 좌표 규칙(사전 이름·좌표만)
     draft_unsourced_error_kinds: list[Literal["place", "marker", "path", "route"]]   # v7.4.0 D-1000 S5 — 연출 저장 전 오류 종류
+    basemap_era: Optional["BasemapEra"] = None
+    tier_blend_relative: Optional["TierBlendRelative"] = None   # v7.4.0 D-0630 §2(UF-261) — 겹친 상세 티어 이음(geo.yaml tier blend: relative)
+    drainage: Optional["DrainageRules"] = None   # v7.4.0 D-0604 구상 컷 A         # v7.4.0 전쟁사 W3(D-0600 §5) — 시대별 기반 지도 층·고대 지리 자료 출처
+
+
+class AncientSource(_Strict):
+    """고대 지리 자료 한 곳 — 1차(사이트)와 우회(GitHub 공개 저장소, 고정 커밋). 라이선스가 licenses_allowed 밖이면 받지 않고 기록(P6)."""
+
+    layer: Literal["places", "roads", "coast", "provinces"]
+    site: Optional[str] = None          # 1차 출처(막히면 기록하고 우회)
+    repo: str                            # https://github.com/<owner>/<repo>
+    commit: str = Field(min_length=7)
+    path: str                            # 저장소 안 파일
+    license_path: str                    # 저장소 안 라이선스 파일(sha1 을 sources.json 에 기록 — D-0601 ① a)
+    period_field: Optional[str] = None   # 시대 부호 속성(AWMC timeperiod — basemap_era.periods)
+    license: str
+    attribution: str
+
+
+class BasemapEra(_Strict):
+    ancient: list[str] = Field(min_length=1)    # 고대 기반 지도 층(이름만 — 렌더러가 읽는다)
+    modern: list[str] = Field(min_length=1)
+    licenses_allowed: list[str] = Field(min_length=1)
+    periods: dict[str, tuple[int, int]] = Field(default_factory=dict)   # 시대 부호 → [시작, 끝] 역사 연도(기원전 음수)
+    sources: list[AncientSource] = Field(min_length=1)
 
 
 class CreditRules(_Strict):
@@ -1765,6 +1838,7 @@ class CreditRules(_Strict):
 
 class Registries(_Strict):
     event_types: list[str]
+    sound_cue_kinds: list[str] = Field(default_factory=list)   # v7.4.0 D-0627 §2-4 — 연출 sound.cues kind(스키마·믹서·프리뷰 예제)
     event_types_planned: list[str]
     panel_kinds: list[str]
     panel_kinds_planned: list[str]
@@ -1857,6 +1931,77 @@ class NarrationClarity(_Strict):
     hard_genres: list[str] = Field(default_factory=list)
 
 
+class BattleSfxDistance(_Strict):
+    lowpass_hz: float = Field(gt=0)
+    reverb_sec: float = Field(ge=0)
+    reverb_mix: float = Field(ge=0, le=1)
+
+
+class BattleSfxLayer(_Strict):
+    pitch_pct_max: float = Field(ge=0, le=5)      # D-0629 §2-2 — ±5 % 이내
+    melee_hits_per_sec: float = Field(gt=0)
+    melee_hit_sec: float = Field(gt=0)
+    gallop_copies: int = Field(ge=1)
+    crowd_copies: int = Field(ge=1)
+    offset_spread_sec: float = Field(ge=0)
+    whinny_max_per_cue: int = Field(ge=0, le=1)   # D-0628 §3 — 많아야 하나
+    hit_gain: tuple[float, float]
+    copy_gain: tuple[float, float]
+    whinny_at: tuple[float, float]
+    seq_xfade_sec: float = Field(ge=0)
+
+
+class BattleSfxCall(_Strict):
+    """말 울음 파일 안 울음 한 번 나누기(v7.4.0 D-0628 §3 — 큐당 울음 하나)."""
+
+    env_sec: float = Field(gt=0)
+    hi: float = Field(gt=0, le=1)
+    merge_gap_sec: float = Field(ge=0)
+    pre_sec: float = Field(ge=0)
+
+
+class BattleSfxOnset(_Strict):
+    env_sec: float = Field(gt=0)
+    hi: float = Field(gt=0, le=1)
+    lo: float = Field(gt=0, le=1)
+    pre_sec: float = Field(ge=0)
+    gap_sec: float = Field(gt=0)
+
+
+class BattleSfxRules(_Strict):
+    """v7.4.0 D-0627 §2·D-0629 §2 — 녹음 효과음 층(연출 sound.cues kind battle)."""
+
+    kinds: list[str] = Field(min_length=1)
+    licenses: list[str] = Field(min_length=1)
+    attribution_licenses: list[str] = Field(default_factory=list)
+    unit_sounds: dict[str, list[str]]
+    layer: BattleSfxLayer
+    onset: BattleSfxOnset
+    call: BattleSfxCall
+    distance: dict[str, BattleSfxDistance]
+    peak: float = Field(gt=0, le=1)
+    fade_sec: float = Field(ge=0)
+    seed: int
+
+    @model_validator(mode="after")
+    def _known(self) -> "BattleSfxRules":
+        bad = sorted({k for v in self.unit_sounds.values() for k in v} - set(self.kinds))
+        if bad:
+            raise ValueError(f"battle_sfx.unit_sounds 에 kinds 밖 소리: {bad}")
+        if not set(self.attribution_licenses) <= set(self.licenses):
+            raise ValueError("battle_sfx.attribution_licenses ⊆ licenses")
+        return self
+
+
+class BgmHighlight(_Strict):
+    """[bgm-highlight] warning(v7.4.0 D-0630 §4, UF-263) — 쓰인 곡 구간의 세기 상위 대목이 전투 구간과 겹치는 비율."""
+
+    genres: list[str] = Field(min_length=1)
+    window_sec: float = Field(gt=0)
+    top_frac: float = Field(gt=0, lt=1)      # 영상 안 곡 재생 초 가운데 원곡 세기(RMS) 상위 이 비율 = 하이라이트
+    min_overlap: float = Field(gt=0, le=1)   # 하이라이트 중 전투 구간(battle 큐, 없으면 terrain3d 구간) 안 비율 하한
+
+
 class AudioQARules(_Strict):
     i_tol_lu: float = Field(gt=0)
     music_under_narration_db: tuple[float, float]
@@ -1868,6 +2013,7 @@ class AudioQARules(_Strict):
     bed_bass_band_hz: tuple[float, float]
     bed_mid_band_hz: tuple[float, float]
     narration_clarity: Optional[NarrationClarity] = None   # v7.4.0 D-0626·D-0628
+    bgm_highlight: Optional["BgmHighlight"] = None        # v7.4.0 D-0630 §4(UF-263)
 
     @model_validator(mode="after")
     def _bands(self) -> "AudioQARules":
@@ -1914,6 +2060,14 @@ class BedBass(_Strict):
     norm_ref: float = Field(ge=0, le=1)   # D-0102 2-C — 정규화 기준 = 처리 전 피크^(1−k) × 처리 후 피크^k
 
 
+class BgmGenreFloor(_Strict):
+    """v7.4.0 D-0626(사용자 결정 UF-256 "coriolan") — 장르 몫 BGM 등록 하한(셋 값만, 측정 창·대역은 공통 bgm_floor)."""
+
+    beat_clarity_min: float = Field(gt=0)
+    onsets_per_min_min: float = Field(gt=0)
+    voice_band_max: float = Field(gt=0, lt=1)
+
+
 class BgmFloor(_Strict):
     """v7.2.0 UF-100 D-0222 — BGM 등록 실측 하한(audio.bgm_measure)."""
 
@@ -1939,6 +2093,7 @@ class AudioClip(_Strict):
 class AudioRules(_Strict):
     bed_gain: float
     bgm_floor: BgmFloor
+    bgm_floor_by_genre: dict[str, BgmGenreFloor] = Field(default_factory=dict)   # v7.4.0 D-0626(UF-256) — 장르 몫 하한. 레지스트리 genres 곡만 이 값으로 잰다
     bgm_default: list[str] = Field(min_length=1)
     duck_depth: float
     duck_pre_sec: float
@@ -1962,17 +2117,13 @@ class AudioRules(_Strict):
     norm_eps: float
     bed_bass: BedBass
     sfx: SfxRules
+    battle_sfx: Optional[BattleSfxRules] = None   # v7.4.0 D-0627 §2·D-0629 §2
 
 
 class ElementHoldRules(_Strict):
     """v7.4.0 D-0462(UF-171) — 요소 완전 노출(페이드 뺀 구간) 하한."""
     min_full_sec: float = Field(gt=0)
     types: list[str]
-
-
-class PanelPartHoldRules(_Strict):
-    """v7.4.0 UF-917·UF-919(D936) — 패널 안에서 따로 나타나는 부분이 완전히 보인 뒤 패널이 사라지기 전까지의 하한(초)."""
-    min_sec: float = Field(gt=0)
 
 
 class MediaSentenceSpanRules(_Strict):
@@ -2013,6 +2164,13 @@ class MediaOverlapRules(_Strict):
     box_aspect: float = Field(gt=0)
 
 
+
+class PanelPartHoldRules(_Strict):
+    """v7.4.0 UF-917·UF-919(D936) — 패널 안에서 따로 나타나는 부분이 완전히 보인 뒤 패널이 사라지기 전까지의 하한(초)."""
+    min_sec: float = Field(gt=0)
+
+
+
 class MapEventCoveredRules(_Strict):
     """v7.4.0 D-1000 S3(UF-173) — 지도 사건이 자라나거나 나타나는 창에서 덮개에 가린 상자 넓이 비율 상한."""
     max_ratio: float = Field(gt=0, le=1)
@@ -2028,7 +2186,6 @@ class MapEventCoveredRules(_Strict):
 
 class RouteMissingRules(_Strict):
     """v5.21.14 D-0195·D-0197 — 문장에 이동·공격 동사 + 그 문장이 부르는 마커가 있으면 그 마커에 닿는 경로가 문장 구간에 있어야 한다."""
-
     move_verbs: list[str] = Field(min_length=1)
     attack_verbs: list[str] = Field(min_length=1)
     endpoint_tol_deg: float = Field(gt=0)     # 경로 끝점 ↔ 마커 월드 거리(경도·메르카토르 도)
@@ -2063,6 +2220,18 @@ class CardOverPanel(_Strict):
     cover_types_on_data_panels: list[str] = Field(default_factory=list)   # 데이터 패널(series record) 위에서만 더 세는 덮개
     timeline_frame_cover_types: list[str] = Field(default_factory=list)   # v7.4.0 D-0259 — 시간축 틀 안 시리즈 레인 위에서 세는 덮개(사건 레인 허용)
     cover_types_on_versus_panels: list[str] = Field(default_factory=list)  # v7.4.0 D-0629 §3 — 사료·입장 대조(versus) 패널 위에서 더 세는 덮개(제자리 상자로 판정)
+
+
+class FormationCentered(_Strict):
+    """v7.4.0 D-0625(UF-255) — 전술 화면 진형 중심·안전 영역([formation-centered] hard)."""
+
+    center_tol_x: float = Field(gt=0, lt=0.5)
+    center_tol_y: float = Field(gt=0, lt=0.5)
+    safe_top_px: float = Field(ge=0)
+    safe_side_px: float = Field(ge=0)
+    max_sec: float = Field(ge=0)
+    step_sec: float = Field(gt=0, le=1)
+    sketch_tactical_max_w_deg: float = Field(gt=0)
 
 
 class LabelUnderMedia(_Strict):
@@ -2158,7 +2327,11 @@ class QAChecks(_Strict):
     label_banned_terms: Optional[LabelBannedTerms] = None   # v7.4.0 UF-161 — [label-banned-terms] hard
     badge_hold: Optional[BadgeHold] = None            # v7.4.0 UF-162 — [badge-hold] hard
     card_over_panel: Optional[CardOverPanel] = None   # v7.4.0 D-0248(UF-129)
+    basemap_upscale: Optional[BasemapUpscale] = None   # v7.4.0 D-0630 §2(UF-261)
+    sea_tile_step: Optional[SeaTileStep] = None   # v7.4.0 D-0634 §2(RENDER-AP-048)
+    public_internal_id: Optional[PublicInternalId] = None   # v7.4.0 D-0634 — 공개 문안 내부 번호
     label_under_media: Optional[LabelUnderMedia] = None   # v7.4.0 R-0294 판정
+    formation_centered: Optional[FormationCentered] = None   # v7.4.0 D-0625(UF-255)
     outlet_min_overlap_sec: float = 0.5               # v7.4.0 D-0250(UF-130)
     outlet_names: dict[str, OutletNames] = Field(default_factory=dict)
     offscreen_clip: int
@@ -2190,11 +2363,10 @@ class QAChecks(_Strict):
     map_theme_legacy_projects: list[str] = Field(default_factory=list)
     # v7.4.0 D-0312 §1-1 — [scene-visual-void] hard: 요소 없는 구간 상한(초)·표본 간격·요소로 치는 이벤트 종류
     visual_void_max_sec: float = Field(default=5.0, gt=0)
+    visual_void_max_sec_by_genre: dict[str, float] = Field(default_factory=dict)   # v7.4.0 D-0634 §3-2 — 장르별 빈 구간 상한
     visual_void_step_sec: float = Field(default=0.1, gt=0)
     visual_void_types: list[str] = Field(default_factory=list)
     regression_ref_checks: list[str] = Field(default_factory=list)
-    basemap_upscale: Optional[BasemapUpscale] = None   # v7.4.0 D-0630 §2(UF-261)
-    sea_tile_step: Optional[SeaTileStep] = None   # v7.4.0 D-0634 §2(RENDER-AP-040)
     ratio_patterns: list[str] = Field(min_length=1)       # v7.4.0 D-0229 §2.6(UF-113) — "N 중 M" 문형(warning ratio_graphic)
     ratio_graphic_kinds: list[str] = Field(min_length=1)  # 그 문장 구간에 있어야 할 패널 종류(series 이벤트도 인정)
     cutaway_full_types: list[str] = Field(min_length=1)   # v7.4.0 D-0229 §2.3(UF-110) — 화면 전체를 덮는 컷어웨이 이벤트(hard cutaway_churn). 지도 복귀 ≥ shot_min_hold_sec
@@ -2208,6 +2380,8 @@ class QAChecks(_Strict):
     chart_targets: dict[Literal["value", "date", "none"], list[Literal["chart_honesty", "series_limit_3", "units_visible", "as_of_visible"]]]   # v4.3.0 D-0087
     series_max: int = Field(ge=1)   # v4.3.0 — 20 §5.3 계열 수 상한
     grid_text_cross: Optional[GridTextCross] = None   # v7.4.0 D-0344(UF-155)
+    terrain3d_render_mad_max: float = Field(gt=0)   # v7.4.0 D-0614 ② — terrain3d 재렌더 평균 절대 화소 차 상한(0~255, slow 시험)
+    terrain3d_seam_mad_max: float = Field(gt=0)     # v7.4.0 D-0619 ① — 구간 이음 창 이웃 프레임 MAD 상한(checks terrain3d_seam)
     chart_depth: "ChartDepth"   # v7.4.0 D-0339 — 차트 깊이·과밀·보조 축·격자↔글자·막대 테두리(UF-151·152·154·155·202)
     visual_qa_loop_max: int
     empty_exempt: list[Literal["article_press_lead"]] = Field(default_factory=list)   # v5.1.0 D-0127 §5 — 검수 empty 제외 구간
@@ -2842,6 +3016,16 @@ class StageStudioRules(_Strict):
         return self
 
 
+class StageTerrain3DRules(_Strict):
+    """v7.4.0 back_and_forth D-0614·D-0615 — terrain3d 구간 본편 값(모양은 sketch.war.terrain3d 와 공유)."""
+
+    tilt_sec: float = Field(gt=0)
+    region_factor: float = Field(gt=1)
+    seam_sec: float = Field(gt=0)            # D-0619 ① — 구간 경계 이음(녹아 듦·걷힘) 시간
+    label_gap_px: float = Field(ge=0)        # D-0627(UF-257) — 부대 이름 ↔ 블록 상자 간격(설계 px)
+    ground: Literal["texture", "lit"]        # D-0619 ① — 3D 지면 색: texture = mercator relief 그대로, lit = 조명 곱함(스케치)
+
+
 class StageBackdropRules(_Strict):
     """v5.1.0 D-0121 §B·D-0123 §1 — 사진 배경 무대·backdrop 이벤트 토큰(engine/stage_backdrop.py·engine/layers/backdrop.py)."""
 
@@ -2915,6 +3099,20 @@ class CascadeSurface(_Strict):
         return self
 
 
+class QuoteSourceLayout(_Strict):
+    """v7.4.0 D-0617 ① — 고대 사료 인용 배치(초상 없음). 설계 px(480p)."""
+
+    quote_y: float
+    orig_size: float = Field(gt=0)
+    orig_line_h: float = Field(gt=0)
+    orig_max_lines: int = Field(ge=1, le=4)
+    orig_dy: float
+    orig_alpha: float = Field(ge=0, le=1)
+    credit_size: float = Field(gt=0)
+    credit_dy: float
+    credit_alpha: float = Field(ge=0, le=1)
+
+
 class QuotePairSlot(_Strict):
     """v5.3.1 맞선 인용 자리 — portrait = 초상 중심 [x, y], text_x = 글자 시작(upper, 왼쪽 정렬)·끝(lower, 오른쪽 정렬), quote_y = 첫 줄 기준선."""
 
@@ -2948,6 +3146,7 @@ class QuoteCenterRules(_Strict):
     pair_max_w: float = Field(gt=0)
     upper: QuotePairSlot
     lower: QuotePairSlot
+    source: QuoteSourceLayout   # v7.4.0 D-0617 ① — 고대 사료 인용
 
 
 class FlightTrail(_Strict):
@@ -3204,6 +3403,7 @@ class DeliveryPackageRules(_Strict):
     tags_max_chars: int = Field(gt=0)
     hashtags_count: int = Field(ge=1)
     key_links_max: int = Field(ge=1)
+    deliver_file: Optional["DeliverFileRules"] = None   # v7.4.0 D-0634 §3-3(UF-268·269)
 
 
 class BarsRules(_Strict):
@@ -3259,6 +3459,23 @@ class AreaRules(_Strict):
         if set(self.alpha_bands) != {"lean", "solid", "landslide"}:
             raise ValueError(f"area.alpha_bands 는 lean·solid·landslide 셋: {sorted(self.alpha_bands)}")
         return self
+
+
+
+class DeliverFileRules(_Strict):
+    """v7.4.0 D-0634 §3-3(UF-268·UF-269) — 전달 파일 한도. 넘을 때만 조각."""
+
+    max_bytes: int = Field(gt=0)
+    target_bytes: int = Field(gt=0)
+    piece_max_bytes: int = Field(gt=0)
+    preset: str = "slow"
+
+    @model_validator(mode="after")
+    def _target_under_max(self) -> "DeliverFileRules":
+        if self.target_bytes > self.max_bytes or self.piece_max_bytes > self.max_bytes:
+            raise ValueError("target_bytes·piece_max_bytes 는 max_bytes 이하")
+        return self
+
 
 
 class BorderGlowRules(_Strict):
@@ -4452,10 +4669,259 @@ class SketchChecks(_Strict):
     georef_city_deg: float = Field(ge=0)
     horizon_tol_km: float = Field(ge=0)
     label_overlap_px: float = Field(ge=0)
+    c2_exclude_unnamed_units: bool = False   # v7.4.0 D-0610 ③ — 상자 꼬리표 'unnamed_unit' 끼리의 겹침 제외
     approx_word: str = Field(min_length=1)
     approx_note_end_gap_sec: float = Field(ge=0)
     pocket_sliver_ratio: float = Field(ge=0, lt=1)
     seam_px: float = Field(gt=0)
+
+
+class SketchWarText(_Strict):
+    size: float = Field(gt=0)
+    font: str
+    halo: float = Field(ge=0)
+    dy: float = 0
+    dx: float = 0
+    alpha: float = Field(default=1.0, gt=0, le=1)
+
+
+class SketchWarRiver(_Strict):
+    rgb: tuple[float, float, float]
+    w: float
+    alpha: float
+    label: SketchWarText
+
+
+class SketchWarRoad(_Strict):
+    rgb: tuple[float, float, float]
+    w: float
+    alpha: float
+    dash: tuple[float, float]
+
+
+class SketchWarRoute(_Strict):
+    w: float
+    alpha: float
+    head: float
+    head_wing: float
+    label: SketchWarText
+
+
+class SketchWarUnit(_Strict):
+    in_sec: float
+    edge_w: float
+    edge_alpha: float
+    fill_alpha: float
+    min_px: tuple[float, float]
+    wedge_ratio: float
+    turn_first_deg: float = Field(ge=0)
+    dot_gap_px: float
+    dot_r: float
+    name: SketchWarText
+    app6_scale: float
+
+
+class SketchWarPlace(_Strict):
+    size: float
+    font: str
+    halo: float
+    alpha: float
+    dot_r: float
+    dx: float
+    dy: float
+    in_sec: float
+
+
+class SketchWarLegend(_Strict):
+    x: float
+    y: float
+    row_dy: float
+    chip: tuple[float, float]
+    chip_dy: float
+    label_dx: float
+    bg: tuple[float, float, float, float]
+    radius: float
+    alpha: float
+    label: SketchWarText
+
+
+class SketchWarCard(_Strict):
+    w: float
+    clip_px_w: float = Field(gt=0)
+    y: float
+    x_left: float
+    x_right_margin: float
+    in_sec: float
+    out_sec: float
+    rise_px: float
+    max_img_h: float
+    dim_alpha: float
+    art: SketchWarText
+    art_lines: int
+    art_pad: float
+    art_bg_alpha: float
+
+
+class SketchWarQuote(_Strict):
+    w: float
+    y: float
+    pad: float
+    in_sec: float
+    out_sec: float
+    bg_alpha: float
+    bar_w: float
+    text: SketchWarText
+    text_lines: int
+    original: SketchWarText
+    locator: SketchWarText
+
+
+class SketchWarEnd(_Strict):
+    x: float
+    line_size: float
+    note_y: float
+
+
+class SketchWarWrap(_Strict):
+    max_w: float = Field(gt=0)
+    max_lines: int = Field(ge=1)
+    dy: float
+
+
+class SketchWarLift(_Strict):
+    rgb: tuple[float, float, float]
+    from_ppd: float
+    span_ppd: float = Field(gt=0)
+    themes: list[str] = Field(default_factory=lambda: ["dark"])
+
+
+class SketchWarLine(_Strict):
+    rgb: tuple[float, float, float]
+    w: float
+    alpha: float
+
+
+class SketchWarScaleBar(_Strict):
+    x: float
+    y: float
+    h: float
+    target_px: float
+    nice: list[float] = Field(min_length=1)
+    base: float
+    exp_range: tuple[int, int]
+    rgb: tuple[float, float, float]
+    alpha: float
+    label: SketchWarText
+
+
+class T3Camera(_Strict):
+    fov_deg: float
+    elev_deg: float
+    radius_factor: float
+    period_sec: float = Field(gt=0)
+    start_az_deg: float
+
+
+class T3Light(_Strict):
+    ambient: float
+    sun: float
+    az: float
+    el: float
+
+
+class T3Text(_Strict):
+    unit: float
+    place: float
+
+
+class T3Rank(_Strict):
+    gap_m: float = Field(gt=0)
+    post_h_m: float = Field(gt=0)
+    post_w_m: float = Field(gt=0)
+    max_posts: int = Field(ge=1)
+
+
+class T3Finish(_Strict):
+    """v7.4.0 D-0630 §1(UF-260) — 3D 부대 마감(본편·스케치 같은 view.html)."""
+
+    supersample: int = Field(ge=1)
+    supersample_min: int = Field(ge=2)
+    bevel_m: float = Field(ge=0)
+    bevel_segments: int = Field(ge=1)
+    rim_alpha: float = Field(ge=0, le=1)
+    shadow_layers: int = Field(ge=1)
+    shadow_spread_m: float = Field(ge=0)
+    shadow_alpha: float = Field(ge=0, le=1)
+    color_sat: float = Field(gt=0, le=1)
+    color_value: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _ss(self) -> "T3Finish":
+        if self.supersample < self.supersample_min:
+            raise ValueError(f"terrain3d finish.supersample {self.supersample} < supersample_min {self.supersample_min}(UF-260)")
+        return self
+
+
+class SketchWarTerrain3d(_Strict):
+    theme: str
+    dem_tier: str
+    texture_res: str
+    region_w_deg: float = Field(gt=0)
+    grid: int = Field(ge=8)
+    exaggeration: float
+    width: int
+    height: int
+    fps: int
+    orbit_sec: float = Field(gt=0)
+    camera: T3Camera
+    light: T3Light
+    sky: str
+    fog: tuple[float, float]
+    lift_m: float
+    label_lift_m: float
+    unit_opacity: float
+    unit_height_m: float = Field(gt=0)
+    shadow_offset_m: float = Field(ge=0)
+    dot_r_m: float = Field(gt=0)
+    rank: T3Rank
+    glyph_px: float = Field(gt=0)
+    river_w_m: float
+    text: T3Text
+    halo: str
+    finish: Optional[T3Finish] = None   # v7.4.0 D-0630 §1(UF-260)
+
+
+class SketchWarLod(_Strict):
+    unit_name_max_w: float = Field(gt=0)
+    toponymy_one_line_w: float = Field(gt=0)
+    fade_ratio: float = Field(gt=0, le=1)
+
+
+class SketchWar(_Strict):
+    """v7.4.0 전쟁사 W3·W4 — sketch/war 화면 수치."""
+
+    terrain_dim: Color4
+    river: SketchWarRiver
+    ancient_road: SketchWarRoad
+    route: SketchWarRoute
+    unit: SketchWarUnit
+    place: SketchWarPlace
+    toponymy: SketchWarText
+    lod: SketchWarLod
+    default_theme: str
+    toponymy_wrap: SketchWarWrap
+    lift: SketchWarLift
+    theme_overlays: dict[str, list[str]]
+    drainage: SketchWarLine
+    scale_bar: SketchWarScaleBar
+    terrain3d: SketchWarTerrain3d
+    place_now: SketchWarText
+    legend: SketchWarLegend
+    card: SketchWarCard
+    quote: SketchWarQuote
+    end: SketchWarEnd
+    date_delay: float
+    source_alpha: float
 
 
 class SketchRules(_Strict):
@@ -4474,6 +4940,7 @@ class SketchRules(_Strict):
     card: SketchCard
     globe: SketchGlobe
     campaign: SketchCampaign
+    war: SketchWar                 # v7.4.0 전쟁사 W3·W4
     checks: SketchChecks
 
     def fonts_used(self) -> set[str]:
@@ -4490,6 +4957,176 @@ class SketchRules(_Strict):
         walk(self)
         return out
 
+WarShape = Literal["block", "wedge", "triangle", "dots", "big_dots", "app6"]
+
+
+class WarSymbolSet(_Strict):
+    units: list[str] = Field(min_length=1)
+    shapes: dict[str, WarShape]                        # v2(D-0605 ③) 부호 → 지도 위 모양
+    glyphs: dict[str, str] = Field(default_factory=dict)   # 부호 → 병종 픽토그램(engine.glyphs.arms.GLYPHS — 시험이 레지스트리 대조)
+    faction_tokens: int = Field(ge=2)
+
+    @model_validator(mode="after")
+    def _keys(self) -> "WarSymbolSet":
+        if set(self.shapes) != set(self.units):
+            raise ValueError(f"symbol_sets shapes 키 = units 전부: {sorted(set(self.units) ^ set(self.shapes))}")
+        if not set(self.glyphs) <= set(self.units):
+            raise ValueError(f"symbol_sets glyphs 키는 units 안: {sorted(set(self.glyphs) - set(self.units))}")
+        return self
+
+
+class WarDepth(_Strict):
+    side_ratio: float = Field(gt=0, lt=1)
+    side_min_px: float = Field(ge=0)
+    side_dark: float = Field(gt=0, lt=1)
+    top_alpha: float = Field(gt=0, le=1)
+    shadow_alpha: float = Field(ge=0, le=1)
+    shadow_px: tuple[float, float]
+    rim_alpha: float = Field(ge=0, le=1)
+    rim_w: float = Field(gt=0)
+
+
+class WarRankGrid(_Strict):
+    shapes: list[WarShape]
+    gap_px: float = Field(gt=0)
+    max_lines: int = Field(ge=1)
+    w: float = Field(gt=0)
+    alpha: float = Field(ge=0, le=1)
+    inset: float = Field(ge=0, lt=0.5)
+
+
+class WarGlyph(_Strict):
+    size_px: float = Field(gt=0)
+    halo_px: float = Field(ge=0)
+    halo_rgb: tuple[float, float, float]
+    alpha: float = Field(gt=0, le=1)
+    dy: float = 0.0
+
+
+class WarSymbolSets(_Strict):
+    """시대 세트 셋 + 공통 표현 값(D-0605 ①③)."""
+
+    ancient: WarSymbolSet
+    early_modern: WarSymbolSet
+    modern: WarSymbolSet
+    depth: WarDepth
+    rank_grid: WarRankGrid
+    glyph: WarGlyph
+
+    def by_era(self) -> dict[str, WarSymbolSet]:
+        return {"ancient": self.ancient, "early_modern": self.early_modern, "modern": self.modern}
+
+    def glyph_names(self) -> set[str]:
+        """세 세트의 픽토그램 이름 합(본편 marker glyph 가 쓸 수 있는 값, v7.4.0 D-0608 §1-3). 렌더러 = engine.glyphs.arms.GLYPHS(시험 대조)."""
+        return {g for s in self.by_era().values() for g in s.glyphs.values()}
+
+    def shape_of(self, symbol: str) -> WarShape:
+        for s in self.by_era().values():
+            if symbol in s.shapes:
+                return s.shapes[symbol]
+        raise KeyError(f"부호 {symbol!r} — rules war_history.symbol_sets 어느 세트에도 없다")
+
+    def glyph_of(self, symbol: str) -> "str | None":
+        for s in self.by_era().values():
+            if symbol in s.units:
+                return s.glyphs.get(symbol)
+        raise KeyError(f"부호 {symbol!r} — rules war_history.symbol_sets 어느 세트에도 없다")
+
+
+class WarSymbolYears(_Strict):
+    ancient_max: int
+    early_modern_max: int
+
+
+class WarEmblemNote(_Strict):
+    size: float
+    font: str
+    halo: float
+    alpha: float
+    dy: float
+
+
+class WarEmblemStyle(_Strict):
+    legend_px: float = Field(gt=0)
+    legend_dx: float
+    legend_dy: float   # 범례 글자 기준선 → 휘장 가운데
+    block_px: float = Field(gt=0)
+    block_dx: float
+    block_dy: float
+    alpha: float = Field(gt=0, le=1)
+    halo_px: float = Field(ge=0)
+    note: WarEmblemNote
+    badge_frac: float = Field(gt=0, le=2)        # v7.4.0 D-0608 §1-3 — 본편 뱃지(kind emblem + emblem 재작도): 휘장 높이 = 뱃지 반지름 × 이 값
+    badge_ink: tuple[float, float, float]        # 본편 뱃지 휘장 잉크색(밝은 원 바탕 위)
+
+
+class WarFactionBadge(_Strict):
+    tokens: list[str] = Field(min_length=2)
+    name_from: Literal["spec"]
+    emblem: WarEmblemStyle
+
+
+
+class WarPeriodArtLabels(_Strict):
+    contemporary: str = Field(min_length=1)
+    later: str = Field(min_length=1)
+    probable_template: str = Field(min_length=1)
+    sep: str = Field(min_length=1)
+
+
+class WarPeriodArt(_Strict):
+    contemporary_gap_years: int = Field(gt=0)
+    art_history_line: bool
+    labels: WarPeriodArtLabels
+
+
+class WarEvidence(_Strict):
+    required_layers: dict[Literal["ancient", "early_modern", "modern"], list[str]]
+    by_era: dict[Literal["ancient", "early_modern", "modern"], str]
+    toponymy_confidence: list[str] = Field(min_length=1)
+    toponymy_label_max_chars: int = Field(gt=0)   # v7.4.0 D-0619 ③ — 지도 핀 아래 유래 줄 글자 수 상한
+
+
+class WarCasualty(_Strict):
+    band_required: bool
+    band_labels: dict[Literal["ancient_range", "modern_estimate"], str]
+    trigger_words: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _labels(self) -> "WarCasualty":
+        if set(self.band_labels) != {"ancient_range", "modern_estimate"}:
+            raise ValueError("war_history.casualty.band_labels 는 ancient_range·modern_estimate 둘 다")
+        if "현대" in self.band_labels["ancient_range"]:
+            raise ValueError("ancient_range 라벨에 '현대' 를 쓰지 않는다(D-0610 ①)")
+        return self
+
+
+class WarRights(_Strict):
+    allowed_licenses: list[str] = Field(min_length=1)
+    work_age_tags: list[str] = Field(min_length=1)     # v2(D-0606 §2) 유물 나이 PD 분류 접두어
+    disallowed_tags: list[str] = Field(min_length=1)   # 화면 불허 사진 라이선스 분류 접두어
+
+
+class WarHistoryRules(_Strict):
+    """v7.4.0 전쟁사 트랙 W2(back_and_forth D-0600 §2·§4) — 시대 부호 세트·당대/후대 라벨·증거 층·수치 정직성·권리. 판정 함수 = schemas.war_history."""
+
+    symbol_sets: WarSymbolSets
+    symbol_set_by_year: WarSymbolYears
+    faction_badge: WarFactionBadge
+    period_art: WarPeriodArt
+    evidence: WarEvidence
+    casualty: WarCasualty
+    media_tags: dict[Literal["period_art", "document"], str]
+    rights: WarRights
+
+    @model_validator(mode="after")
+    def _eras(self) -> "WarHistoryRules":
+        eras = {"ancient", "early_modern", "modern"}
+        if set(self.evidence.required_layers) != eras or set(self.evidence.by_era) != eras:
+            raise ValueError("war_history.evidence.required_layers·by_era 는 세 시대 전부")
+        if self.symbol_set_by_year.ancient_max >= self.symbol_set_by_year.early_modern_max:
+            raise ValueError("war_history.symbol_set_by_year: ancient_max < early_modern_max")
+        return self
 class Palette(_Strict):
     """v7.4.0 D-0310 §1-1(UF-155) — 장르 화면 팔레트(rules palettes.<이름>). 값은 #RRGGBB."""
 
@@ -5981,6 +6618,7 @@ class VideoRules(_Strict):
     stage_studio: StageStudioRules       # v7.4.0 — UF-902·UF-903(D910) 스튜디오 무대
     skin: SkinRules                      # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 바탕 코어
     stage_structure: StageStructureRules   # v7.4.0 — D-1003 §3 구성 무대
+    stage_terrain3d: "StageTerrain3DRules"   # v7.4.0 D-0614·D-0615 — terrain3d 구간
     chart_world: ChartWorldRules   # v7.4.0 — D-0251 §6.2-4
     reference_clip: ReferenceClipRules   # v7.4.0 — D-0274 §2⑤
     island: IslandRules                  # v5.1.0 — D-0123 §1·D-0126
@@ -5997,6 +6635,7 @@ class VideoRules(_Strict):
     genre_prompt: GenrePromptRules  # v4.4.0 — D-0090 작업 1
     bundle: BundleRules            # v3.5.0 — D-0063 작업 4
     provenance: ProvenanceRules
+    war_history: WarHistoryRules         # v7.4.0 — 전쟁사 트랙 W2(D-0600)
     sketch: SketchRules                  # v5.7.0 — 스케치 계층 화면 수치(D-0140 D130)
 
     @model_validator(mode="after")

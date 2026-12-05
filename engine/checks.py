@@ -14,9 +14,20 @@ hard 실패가 하나라도 있으면 시각 검수 LLM 을 부르지 않고 연
 | endcard_roll | warning | v4.7.0(D-0106): 엔딩 카드 크레딧이 한도를 넘어 롤(속도 ≤ end_card.scroll_max_px_per_sec) `[endcard-roll]`. 상한 초과는 offscreen `[endcard-overflow]` hard |
 | media_upscaled | warning | 사진·영상·컷아웃 원본 픽셀 폭 < 출력 프로파일의 장치 폭(설계 폭 × k) — 추측 보간 금지, 알리기만(v3.6.0 D-0067 요건 3) |
 | labels | hard | 샘플 시각마다 도시 라벨 수 ≤ labels_per_frame_max |
-| date | hard | 문장 date 형식(YYYY / YYYY.MM / YYYY.MM.DD) — 날짜 배지는 이 값으로만 그린다 |
+| license_mismatch | hard | v7.4.0 D-0606 §2(RIGHTS-AP-001) — 모든 장르. 영상이 쓰는 미디어 레코드의 photo_license(없으면 license)가 Commons 라이선스 분류(license_tags)와 맞는가. 유물 나이 PD(rules war_history.rights.work_age_tags)는 사진 권리가 아니다 |
+| evidence_layer · period_art_label · casualty_unsourced · symbol_set | hard | v7.4.0 전쟁사 W2(D-0600 §4, UF-150) — 장르 war_history 만. 시대별 필수 증거 층·작품 당대/후대 라벨·병력/사상자 force 인용·한 영상 한 부호 세트(schemas.war_history) |
+| battle_sfx | hard | v7.4.0 D-0627 §2-5·D-0629 §2(UF-258) — 연출 sound.cues kind battle: 소리 종류가 rules audio.battle_sfx.kinds 안, 쓰는 녹음 레지스트리 항목이 녹음·허용 라이선스·파일 sha1 일치, units 가 부대 기록(forces)에 있고 그 병종 표(unit_sounds)에 이 소리가 있음(칸나이 활·투석 소리 금지), CC BY 원천은 엔딩 크레딧 sfx 행, 크레딧 sfx 행은 실제로 쓰는 원천만 `[battle-sfx]` |
+| battle_sfx_missing | hard | 위와 같은 장치 — 전쟁사 terrain3d 구간이 있는데 battle 큐가 없다. v7.4.0 D-0630 §3 사용자 채택(UF-262)으로 warning → hard(전쟁사 장르만 대상) |
+| bgm_highlight | warning | v7.4.0 D-0630 §4(UF-263) — 전쟁사 영상에 깔린 곡 초마다 원곡 세기(녹음 RMS)를 재어 상위 rules audio.qa.bgm_highlight.top_frac 가 전투 구간(battle 큐가 든 terrain3d 구간 처음~끝, 사이 컷어웨이 포함)에 min_overlap 미만으로 들면 `[bgm-highlight]`(프리뷰 판정 뒤 hard 여부) |
+| bgm_edit_credit | hard | v7.4.0 D-0630 §4 — 연출 sound.bgm 에 곡 안 시작점(src, 악구 이어 붙이기)이 있으면 credits.yaml 그 곡 music 행에 edit(편집 사실)가 있어야 `[bgm-edit-credit]` |
+| public_internal_id | hard | v7.4.0 D-0634(칸나이 v1 엔딩 카드 음악 줄 'D-0630(UF-263)') — 엔딩 카드 크레딧 줄(engine.mux 와 같은 credit_lines)·description.yaml 공개 칸에 rules qa_checks.public_internal_id.pattern(결정·의견·보고·AP 번호)이 있으면 `[public-internal-id]` |
+| date_jump | hard | v7.4.0 D-0619 ⑤·D-0622 — 문장 날짜 표지가 앞뒤 문장 날짜 범위 밖으로 튀고, 그 문장 동안 뜬 작품·기록 카드의 연대(created)와도 겹치지 않으면 `[date-jump]`. 처음·끝 문장은 이웃이 하나라 대상 밖 |
+| formation_centered | hard | v7.4.0 D-0625(UF-255 "진형은 중앙에") — terrain3d 구간에서 보이는 전 부대 화면 상자 중심이 화면 중심에서 rules qa_checks.formation_centered.center_tol 안, 상자 전체가 안전 영역 안. 어긋남이 max_sec 넘게 이어지면 `[formation-centered]`. 이음 창·전 부대 등장 전 제외. 스케치 전쟁사 2D 전술 축척·3D 컷도 같은 함수(SK-W7) |
+| terrain3d_seam | hard | v7.4.0 D-0619 ① — terrain3d 구간 들어감·나옴 이음 창(rules stage_terrain3d.seam_sec 앞뒤)의 실제 렌더 이웃 프레임 평균 절대 화소 차 ≤ rules qa_checks.terrain3d_seam_mad_max `[terrain3d-seam]`. 컷처럼 꺾이는 경계(밝기·강·부대가 한 프레임에 바뀜)를 잡는다 |
+| war_units_approx | hard | v7.4.0 D-0615 §2-1 — terrain3d 구간 부대 기록(forces) approximate·sources 필수, 구간 출처 줄에 rules sketch.checks.approx_word. 구간 없는 영상은 대상 없음. static_camera·sea_only_frame·route_frame 은 구간 프레임 해당 없음(notes 사유 기록) |
+| date | hard | 문장 date 형식(rules script_schema.date_formats — 파서 schemas/era_date, 기원전·대략·기간 포함) — 날짜 배지는 이 값으로만 그린다 |
 | basemap_upscale | hard | v7.4.0 D-0630 §2(UF-261 "지도가 확대될때 해상도가 크게 낮아지네") — 모든 테마·렌더 경로. 지도 무대 화면 장치 px/도 ÷ 지형 원천 실효 px/도(engine.stage.MercatorStage.upscale_ratio — 고른 티어 레벨과 타일 줌 고유 해상도 중 작은 값) > rules qa_checks.basemap_upscale.max_ratio 가 max_sec 넘게 이어지면 `[basemap-upscale]`. terrain3d 구간·패널 동안 제외 |
-| sea_tile_step | hard | v7.4.0 D-0634 §2(RENDER-AP-040, 칸나이 v1 아드리아해 9~36·306~318초) — 지도 무대 베이스에서 보이는 티어 줌의 원천 타일 격자선 양옆 바다(B−R ≥ rules qa_checks.sea_tile_step.sea_blue_minus_red) 띠 밝기 차 중앙값이 max_step 을 넘는 구간이 min_run_px 넘게 이어지면 `[sea-tile-step]`. 모든 테마·렌더 경로 |
+| sea_tile_step | hard | v7.4.0 D-0634 §2(RENDER-AP-048, 칸나이 v1 아드리아해 9~36·306~318초) — 지도 무대 베이스에서 보이는 티어 줌의 원천 타일 격자선 양옆 바다(B−R ≥ rules qa_checks.sea_tile_step.sea_blue_minus_red) 띠 밝기 차 중앙값이 max_step 을 넘는 구간이 min_run_px 넘게 이어지면 `[sea-tile-step]`. 모든 테마·렌더 경로 |
 | narration_clarity | hard | v7.4.0 D-0626·D-0628 — out/mix.f32 의 문장마다 목소리 음역 내레이션 대 (음악+효과음+클립 원음) 에너지 비 최저가 rules audio.qa.narration_clarity.min_db 미만 `[narration-clarity]`. hard_genres 영상만 hard — v7.4.0 D349 부터 등록 장르 전부(tests/test_narration_clarity 가 등록 장르 ⊆ hard_genres 고정). mix.f32 가 없으면 잴 것 없음(provenance 기록) |
 | narration_clarity_note | warning | 위와 같은 판정 — hard_genres 밖 장르. D349 뒤 등록 장르에서는 0(경로는 남김) |
 | subtitles | hard | 자막 줄 수 ≤ subtitle_lines_max(렌더러와 같은 wrap) |
@@ -136,6 +147,7 @@ from __future__ import annotations
 import math
 import re
 from functools import lru_cache
+from pathlib import Path
 from typing import Callable
 
 import cairo
@@ -148,15 +160,26 @@ from engine.stage_spans import frame_index, frame_mask, is_switching, layer_stag
 from engine.style import ELEM, FONT, FPS, H_OUT, ISLAND, MOTION, TIMELINE, W_OUT
 from engine.typography import FontMissingError, family_found, fc_match, require_family, tw
 from rules import load_rules
-from script.schema import DATE_RE
+from schemas.era_date import day_date, is_era_date, parse_era_date
+from schemas.era_date import media_shot_date as _media_shot_date
 
 R_ = load_rules()
 QA = R_.qa_checks
 SG = R_.shot_grammar
 SAMPLE_SEC = 1.0          # 뱃지·라벨 샘플 간격
 SHADOW_PX = 7             # badge_box 가 원 둘레에 더하는 그림자 여백 — 이만큼 잘리는 것은 허용
-HARD = ("basemap_upscale",     # v7.4.0 D-0630 §2(UF-261) — 지도 확대 때 지형 원천 늘림 배율
-        "sea_tile_step",       # v7.4.0 D-0634 §2(RENDER-AP-040) — 바다 면 원천 타일 경계 색 계단
+HARD = ("license_mismatch",   # v7.4.0 D-0606 §2(RIGHTS-AP-001) — 모든 장르: 레코드 사진 라이선스 ↔ Commons 라이선스 분류
+        "evidence_layer", "period_art_label", "casualty_unsourced", "symbol_set",   # v7.4.0 전쟁사 W2(D-0600 §4) — 장르 war_history 만
+        "war_units_approx",   # v7.4.0 D-0615 §2-1 — terrain3d 구간 부대 기록 개략 표기(구간 있는 영상만)
+        "terrain3d_seam",     # v7.4.0 D-0619 ① — terrain3d 구간 들어감·나옴 이음(이웃 프레임 MAD)
+        "formation_centered",  # v7.4.0 D-0625(UF-255) — 전술 화면 진형은 가운데·안전 영역 안
+        "date_jump",           # v7.4.0 D-0619 ⑤·D-0622 — 날짜 표지가 이웃 문장 범위·화면 카드 연대 밖으로 튐
+        "battle_sfx",          # v7.4.0 D-0627 §2-5·D-0629 §2(UF-258) — 녹음 효과음 큐 권리·병종·크레딧
+        "battle_sfx_missing",  # v7.4.0 D-0630 §3(UF-262 "효과음까지 들리는 버전이 좋네" — 채택) — 전쟁사 terrain3d 구간에 전투 효과음 큐 없음
+        "public_internal_id",  # v7.4.0 D-0634 — 공개 문안(엔딩 카드·설명문)의 내부 번호
+        "bgm_edit_credit",     # v7.4.0 D-0630 §4 — 곡 편집(악구 이어 붙이기) 크레딧 표기
+        "basemap_upscale",     # v7.4.0 D-0630 §2(UF-261) — 지도 확대 때 지형 원천 늘림 배율
+        "sea_tile_step",       # v7.4.0 D-0634 §2(RENDER-AP-048) — 바다 면 원천 타일 경계 색 계단
         "narration_clarity",   # v7.4.0 D-0626·D-0628 — 내레이션 명료도(rules audio.qa.narration_clarity.hard_genres 장르만)
         "map_contrast", "overlap", "offscreen", "glyphs", "glyph_size", "labels", "date", "subtitles", "rights", "forbidden", "stage_continuity",
         "genre_elements", "chart_honesty", "series_limit_3", "units_visible", "as_of_visible", "boundary_as_route",
@@ -164,7 +187,7 @@ HARD = ("basemap_upscale",     # v7.4.0 D-0630 §2(UF-261) — 지도 확대 때
         "backdrop_main_missing", "island_label_clip", "cascade", "subtitle_overlap", "label_collision", "timeline_span", "route_frame", "panel_overflow", "flag_territory", "badge_over_panel", "opening_establish", "camera_continuity", "card_exposure", "route_label_cross", "route_label_overlap", "article_backdrop", "quote_in_script", "route_missing_other", "frame_missing_target", "route_missing", "frame_missing", "bgm_decision", "endcard_black", "camera_per_sentence", "label_jump", "camera_speed", "title_backdrop", "camera_bounds", "cutaway_churn", "unit_glyph_font", "transition_camera", "media_unused", "inset_clipped", "press_credit", "static_camera", "route_speed", "sea_only_frame", "unit_ton_glyph", "badge_clipped", "series_unused", "panel_dropped", "card_over_panel", "article_outlet", "catalog_label_overlap", "chart_only_run", "chart_world_split", "series_label_overlap", "chart_edge_bleed", "media_density", "flat_lane", "island_pin_collision", "plot_height", "clip_frame", "axis_empty_band", "element_gap", "label_banned_terms", "badge_hold", "clip_date_mismatch", "inset_jump", "text_restates_narration", "scene_visual_void", "flight_unsourced", "template_label", "invest_notice", "badge_covered", "band_line_outside", "photo_subject_background", "photo_subject_unmatched", "label_under_media", "caption_overflow", "chart_overload", "chart_layers_min", "secondary_axis_single", "bars_from_zero", "estimate_actual_pair", "grid_text_cross", "bar_border", "element_hold", "panel_part_hold", "map_still", "media_overlap", "media_sentence_span", "map_opening", "map_cover_share", "credit_garbled", "map_event_covered", "spoken_number_visible", "sa_obligation", "structure_text_offscreen", "data_stage_bare_on_backdrop", "island_inner_pad", "lane_empty", "backdrop_subject", "island_text_contrast", "map_theme_legacy", "versus_layout_repeat", "area", "bars", "screen_wording", "symbol_media", "label_flicker")   # area·bars·screen_wording·symbol_media·label_flicker v7.4.0 중간선거 트랙 D-0290·D-0303·D-0309·D-0311(UF-164·171~175). media_sentence_span·map_opening·map_cover_share·credit_garbled v7.4.0 D-0470(UF-173·RIGHTS-AP-002), chart_overload…bar_border v7.4.0 D-0339(UF-151·152·154·155·202, T3), element_gap·label_banned_terms·badge_hold v7.4.0 UF-160~162, cutaway_churn v7.4.0 D-0229 §2.3, island_label_clip v5.2.0 D-0133 §2, backdrop_main_missing v5.2.0 D-0129 §B, island_overlap v5.1.0 D-0126 Q3, geo_mismatch v4.10.0 D-0116, timeline_rescale v5.1.0 D-0121 §A, backdrop_* v5.1.0 D-0123
 WARN = ("shots", "media_beats", "media_upscaled", "endcard_roll", "geo_unsourced",   # endcard_roll v4.7.0 D-0106, geo_unsourced D-0107
         "static_window", "stage_choice", "card_island", "island_label_overlap", "cascade_label_hidden",
-        "map_contrast_shape", "battle_geo", "portrait_unused", "ratio_graphic", "inset_overlap", "tempo_density", "article_press_missing", "badge_orphan", "inset_side_change", "series_date_convention", "photo_age", "narration_clarity_note", "sentence_still", "area_dense", "bars_no_camera", "admin1_label_missing", "label_churn")   # area_dense·bars_no_camera·admin1_label_missing·label_churn v7.4.0 중간선거 트랙 D-0290·D-0303·D-0309·D-0311. sentence_still v7.4.0 UF-400   # ratio_graphic v7.4.0 D-0229 §2.6   # v5.21.14 D-0195·D-0199. map_contrast_shape v5.18.0 D-0161 §4   # static_window v4.11.0 D-0118, stage_choice v5.1.0 D-0123, card_island v5.2.0 D-0129 §C, island_label_overlap D-0133 §3
+        "map_contrast_shape", "battle_geo", "portrait_unused", "ratio_graphic", "inset_overlap", "tempo_density", "article_press_missing", "badge_orphan", "inset_side_change", "series_date_convention", "photo_age", "narration_clarity_note", "sentence_still", "area_dense", "bars_no_camera", "admin1_label_missing", "label_churn", "bgm_highlight")   # area_dense·bars_no_camera·admin1_label_missing·label_churn v7.4.0 중간선거 트랙 D-0290·D-0303·D-0309·D-0311. sentence_still v7.4.0 UF-400   # ratio_graphic v7.4.0 D-0229 §2.6   # v5.21.14 D-0195·D-0199. map_contrast_shape v5.18.0 D-0161 §4   # static_window v4.11.0 D-0118, stage_choice v5.1.0 D-0123, card_island v5.2.0 D-0129 §C, island_label_overlap D-0133 §3
 
 
 def missing_fonts() -> list[str]:
@@ -541,6 +564,50 @@ def _text_part(e: dict, box: tuple) -> tuple:
     return (x0, y0 + 24, x1, y1)
 
 
+def label_block_hits(names: list[tuple[str, tuple, int]], blocks: list[tuple]) -> list[tuple[str, str]]:
+    """전술 화면 글자 겹침 판정(v7.4.0 D-0627, UF-257) — names = (이름, 글자 상자, 자기 부대 번호), blocks = 부대마다 블록 상자.
+    이름끼리 SUB_TOL_PX 넘게 교차하거나, 이름이 다른 부대 블록 위에 놓이면 (a, b) 쌍. 본편 terrain3d·스케치 공용."""
+    out = []
+    for i, (na, ba, ja) in enumerate(names):
+        for nb, bb, _ in names[i + 1:]:
+            if _overlap_px(ba, bb) > SUB_TOL_PX:
+                out.append((na, nb))
+        for m, blk in enumerate(blocks):
+            if m != ja and _overlap_px(ba, blk) > SUB_TOL_PX:
+                out.append((na, f"블록#{m}"))
+    return out
+
+
+def terrain3d_label_collisions(P) -> list[str]:  # noqa: ANN001, N803
+    """terrain3d 구간 — 실제로 그리는 부대 이름 자리(layout_labels)와 블록 상자(labels.json block)로 label_block_hits. 쌍마다 첫 시각 한 줄."""
+    from engine.layers.terrain3d import block_box, layout_labels, load_segments, seam_alpha  # noqa: PLC0415
+
+    if not _t3_segs(P):
+        return []
+    segs = P.R.cache.get("terrain3d_frames")
+    if segs is None:
+        segs = P.R.cache["terrain3d_frames"] = load_segments(P)
+    seen: set[tuple[str, str]] = set()
+    out = []
+    for s in segs:
+        t = s.t_in
+        while t < s.t_out:
+            i = min(s.i1 - 1, int(t * FPS))
+            if seam_alpha(s, t) >= 0.5 and not _covered(P, t):
+                recs = s.labels[i - s.i0]
+                units = [r for r in recs if r["k"] == "unit" and not r.get("behind")]
+                placed, _ = layout_labels(P, recs)
+                names = [(p.text, p.box, units.index(p.rec)) for p in placed]
+                blocks = [block_box(P, r) or (0.0, 0.0, 0.0, 0.0) for r in units]
+                for a, b in label_block_hits(names, blocks):
+                    if (a, b) not in seen:
+                        seen.add((a, b))
+                        out.append(f"[label-collision] terrain3d {a!r} ↔ {b!r} t={t:.2f} — 진형 화면 이름끼리 또는 이름이 다른 블록 위(UF-257). "
+                                   "rules stage_terrain3d.label_gap_px·forces short 이름·카메라 폭을 본다")
+            t += COLLIDE_STEP_SEC
+    return out
+
+
 def check_label_collision(P) -> list[str]:  # noqa: ANN001, N803
     """v5.6.0(사용자 지적 2026-10-04 — 수바우키 장면 지명 글자가 서로 겹침, 나토 휘장이 발트해 마커의 날짜를 가림, RENDER-AP-009) —
     같은 순간 보이는 지도 뱃지·마커(점·라벨·부제)·경로/봉쇄선 이름표(RENDER-AP-012) 상자끼리 SUB_TOL_PX 넘게 교차하면 hard. 쌍마다 첫 시각 한 줄."""
@@ -575,7 +642,7 @@ def check_label_collision(P) -> list[str]:  # noqa: ANN001, N803
                     nb = eb.get("label") or eb.get("pid") or eb.get("img")
                     out.append(f"[label-collision] {ea['type']} {na!r} ↔ {eb['type']} {nb!r} t={t:.2f} — 지도 글자·뱃지가 겹침. side·place·sub 길이를 바꾸거나 한쪽을 먼저 끝낸다")
         t += COLLIDE_STEP_SEC
-    return out
+    return out + terrain3d_label_collisions(P)   # v7.4.0 D-0627(UF-257) — terrain3d 구간 엔진 라벨도 같은 검사
 
 
 def check_cascade_label_hidden(P) -> list[str]:  # noqa: ANN001, N803
@@ -1142,17 +1209,49 @@ def label_under_media(P) -> list[tuple[dict, str, float, float]]:  # noqa: ANN00
     return out
 
 
+def terrain3d_labels_under_media(P) -> list[tuple[str, str, float, float]]:  # noqa: ANN001, N803
+    """(부대·지명 이름, 덮은 미디어 mid, 처음 시각, 깔린 초) — v7.4.0 D-0619 ②. terrain3d 구간 프레임은 지도 마커가 아니라 엔진이 그린
+    부대 라벨(병종 그림·이름 — 블록 중심부)이라 label_under_media 와 같은 규칙 키(step_sec·min_alpha·max_sec)로 labels.json 상자를 잰다."""
+    from engine.layers.terrain3d import label_box, layout_labels, seam_alpha, segment_at  # noqa: PLC0415
+    from engine.media_plan import media_box  # noqa: PLC0415
+    from engine.timebase import window  # noqa: PLC0415
+
+    cfg = QA.label_under_media
+    if cfg is None or not _t3_segs(P):
+        return []
+    assets = P.R.assets.media_assets
+    media = [(m, tuple(media_box(m, assets))) for m in P.events if m["type"] in cfg.media_types and "x" in m and m.get("mid") in assets]
+    hits: dict[tuple[str, str], list[float]] = {}
+    for m, b in media:
+        t = m["t0"] + cfg.step_sec / 2
+        while t < m["t1"]:
+            i = min(P.n_frames - 1, int(t * FPS))
+            seg = segment_at(P, i)
+            if seg is not None and window(t, m["t0"], m["t1"], *ELEM[m["type"]]) >= cfg.min_alpha \
+                    and seam_alpha(seg, t) >= cfg.min_alpha and not _covered(P, t):
+                recs = seg.labels[i - seg.i0]
+                boxes = [(rec.get("name") or "이름 없는 부대", label_box(P, rec)) for rec in recs if not rec.get("behind") and (rec["k"] == "unit" or rec.get("name"))]
+                boxes += [(p.text, p.box) for p in layout_labels(P, recs)[0]]   # D-0627 — 실제 이름 글자 자리
+                for name, bx in boxes:
+                    if _box_hit(bx, b):
+                        hits.setdefault((name, m["mid"]), []).append(t)
+            t += cfg.step_sec
+    return [(name, mid, ts[0], len(ts) * cfg.step_sec) for (name, mid), ts in hits.items() if len(ts) * cfg.step_sec > cfg.max_sec + 1e-9]
+
+
 def check_label_under_media(P) -> list[str]:  # noqa: ANN001, N803
     """[label-under-media] hard(v7.4.0 R-0294 감독 판정 — 겹침 0 원칙) — 지도 마커 라벨이 사진·영상 아래에 깔린다."""
     return [f"[label-under-media] 마커 {e['label']!r} 라벨이 {mid} 상자 아래 {sec:.1f}초 깔림(t={t:.1f}, > {QA.label_under_media.max_sec:g}초) — "
-            "사진 자리(place)를 라벨과 겹치지 않는 슬롯으로 옮기거나 마커 시각을 사진 밖으로 옮긴다" for e, mid, t, sec in label_under_media(P)]
+            "사진 자리(place)를 라벨과 겹치지 않는 슬롯으로 옮기거나 마커 시각을 사진 밖으로 옮긴다" for e, mid, t, sec in label_under_media(P)] + [
+        f"[label-under-media] terrain3d 부대·지명 {name!r} 라벨이 {mid} 상자 아래 {sec:.1f}초 깔림(t={t:.1f}, > {QA.label_under_media.max_sec:g}초) — "
+        "카드가 나오는 숏에서 카메라가 진형을 비켜 두고 카드는 빈 쪽에 선다(D-0619 ②)" for name, mid, t, sec in terrain3d_labels_under_media(P)]
 
 
 def check_caption_overflow(P) -> list[str]:  # noqa: ANN001, N803
     """[caption-overflow] hard(v7.4.0 back_and_forth D-0333 — 넘침 허용 설계 폐기) — 렌더와 같은 caption_layout 으로 재서
     캡션 줄(줄임표 뒤)·출처 줄(접기 뒤, 줄 수 ≤ source_max_lines)이 바 폭 안에 다 들어가는지."""
     from engine.layers.media import caption_layout  # noqa: PLC0415
-    from engine.media_registry import credit_line  # noqa: PLC0415
+    from engine.media_registry import media_caption_text, media_credit  # noqa: PLC0415
 
     assets = P.R.assets.media_assets
     out = []
@@ -1160,7 +1259,7 @@ def check_caption_overflow(P) -> list[str]:  # noqa: ANN001, N803
         if e["type"] not in ("photo", "clip") or "w" not in e or e.get("mid") not in assets:
             continue
         m = assets[e["mid"]]
-        _, src, ok = caption_layout(m.caption, credit_line(m), e["w"])
+        _, src, ok = caption_layout(media_caption_text(m), media_credit(m, e), e["w"])
         if not ok:
             out.append(f"[caption-overflow] {e['type']} {e['mid']} t0={e['t0']:.1f} 폭 {e['w']:g} — 캡션·출처 줄이 바 밖으로 넘친다"
                        f"(출처 {len(src)}줄, 상한 {R_.layout_480p.media_caption.overflow.source_max_lines}줄, 또는 낱말 하나가 바보다 길다). 더 넓은 자리로 옮긴다")
@@ -1426,6 +1525,100 @@ def static_windows(times: list[float], track: list[tuple[float, float, float]], 
             out[-1] = (times[i0], t)
     return out
 
+TERRAIN3D_NA = ("static_camera", "sea_only_frame", "route_frame")   # D-0614 §3 표 — 2D 화면 기준 검사, terrain3d 구간 프레임은 해당 없음(사유 기록)
+
+
+def _t3_segs(P) -> list:  # noqa: ANN001, N803
+    """terrain3d 구간 목록(v7.4.0 D-0615). 캐시가 없는 시험 고정물(SimpleNamespace R)도 '구간 없음'으로 — main 병합 2026-12-05."""
+    return (getattr(getattr(P, "R", None), "cache", None) or {}).get("terrain3d_segments") or []
+
+
+def in_terrain3d(P, t: float) -> bool:  # noqa: ANN001, N803
+    """t 가 terrain3d 구간 안인가(v7.4.0 D-0615 — 그 프레임 화면은 미리 렌더 3D, 2D 지도 카메라는 멈춰 있다)."""
+    return any(s.t_in <= t < s.t_out for s in (_t3_segs(P) or []))
+
+
+def terrain3d_na_notes(P) -> list[str]:  # noqa: ANN001, N803
+    return [f"[terrain3d-na] {s.sid} {s.t_in:.1f}~{s.t_out:.1f}초 — 2D 지도 화면 기준 검사라 3D 구간 프레임은 해당 없음"
+            "(구간 화면 변화 = 부대 키프레임·궤도, 글자 대비는 map_contrast 가 그대로 잰다, D-0614 §3)"
+            for s in (_t3_segs(P) or [])]
+
+
+def check_war_units_approx(P) -> list[str]:  # noqa: ANN001, N803
+    """[war-units-approx] hard(v7.4.0 D-0615 §2-1, 스케치 SK-H5 와 같은 장치) — terrain3d 구간 부대 기록은 approximate·sources 필수,
+    구간 동안 그리는 출처 줄에 rules sketch.checks.approx_word 가 있어야 한다. 구간이 없으면 검사 대상 없음."""
+    segs = _t3_segs(P) or []
+    if not segs:
+        return []
+    from engine.layers.terrain3d import approx_line  # noqa: PLC0415
+
+    f = P.R.cache["terrain3d_forces"]
+    word = R_.sketch.checks.approx_word
+    out = []
+    if not f.approximate or not f.sources:
+        out.append("[war-units-approx] forces 파일 approximate·sources 필수(위치·크기는 개략, 사료 귀속)")
+    if word not in approx_line(f):
+        out.append(f"[war-units-approx] terrain3d 구간 출처 줄에 '{word}' 가 없다")
+    return out
+
+
+def seam_report(P) -> dict[str, dict]:  # noqa: ANN001, N803
+    """구간마다 들어감·나옴 이음 창의 이웃 프레임 MAD 최댓값과 그 프레임(실제 render_frame — 검사 근사 아님). P.R.cache 에 한 번.
+    창 = 경계 앞 한 프레임 ~ 경계 뒤 seam_sec + 한 프레임(들어감), 거꾸로(나옴)."""
+    if "terrain3d_seam" in P.R.cache:
+        return P.R.cache["terrain3d_seam"]
+    from engine import typography  # noqa: PLC0415
+    from engine.layers.terrain3d import load_segments  # noqa: PLC0415
+    from engine.render import render_frame  # noqa: PLC0415
+
+    segs = P.R.cache.get("terrain3d_frames")
+    if segs is None:
+        segs = P.R.cache["terrain3d_frames"] = load_segments(P)
+    n = math.ceil(R_.stage_terrain3d.seam_sec * FPS) + 1
+    memo: dict[int, np.ndarray] = {}
+    keep_log, keep_drawn = typography.CONTRAST_LOG, P.R.cache.get("terrain3d_approx_drawn")
+
+    def frame(i: int) -> np.ndarray:
+        if i not in memo:
+            _, buf = render_frame(P, i)
+            o = P.R.out
+            memo[i] = np.frombuffer(bytes(buf), np.uint8).reshape(o.height, o.width, 4)[..., :3].astype(np.float32)
+        return memo[i]
+
+    def worst(lo: int, hi: int) -> tuple[float, int]:
+        lo, hi = max(0, lo), min(P.n_frames - 1, hi)
+        best = (0.0, lo)
+        for i in range(lo, hi):
+            d = float(np.abs(frame(i + 1) - frame(i)).mean())
+            best = max(best, (d, i))
+        return best
+
+    out: dict[str, dict] = {}
+    typography.CONTRAST_LOG = None
+    try:
+        for s in segs:
+            (mi, fi), (mo, fo) = worst(s.i0 - 1, s.i0 + n), worst(s.i1 - n - 1, s.i1)
+            out[s.sid] = {"in": {"mad": round(mi, 2), "t": round(fi / FPS, 2)}, "out": {"mad": round(mo, 2), "t": round(fo / FPS, 2)}}
+    finally:
+        typography.CONTRAST_LOG = keep_log
+        if keep_drawn is None:
+            P.R.cache.pop("terrain3d_approx_drawn", None)
+        else:
+            P.R.cache["terrain3d_approx_drawn"] = keep_drawn
+    P.R.cache["terrain3d_seam"] = out
+    return out
+
+
+def check_terrain3d_seam(P) -> list[str]:  # noqa: ANN001, N803
+    """[terrain3d-seam] hard(v7.4.0 D-0619 ①) — 구간 경계가 컷처럼 꺾이면(지면 색조·강·부대가 한 프레임에 바뀜) 실패. 구간 없으면 대상 없음."""
+    if not _t3_segs(P):
+        return []
+    lim = R_.qa_checks.terrain3d_seam_mad_max
+    names = {"in": "들어감", "out": "나옴"}
+    return [f"[terrain3d-seam] {sid} {names[k]} {r['t']:.2f}초 이웃 프레임 평균 화소 차 {r['mad']:.1f} > {lim:g} — 경계가 컷처럼 꺾인다"
+            "(지면 색조를 mercator relief 와 맞추고 rules stage_terrain3d.seam_sec 이음 창에서 녹아 들게, D-0619 ①)"
+            for sid, rep in seam_report(P).items() for k, r in rep.items() if r["mad"] > lim]
+
 
 def narration_clarity_report(P) -> "dict | None":  # noqa: ANN001, N803
     """out/mix.f32 의 문장별 명료도(audio.qa.narration_clarity) — 한 번만 재고 P.R.cache 에. mix 가 없으면 None."""
@@ -1460,6 +1653,117 @@ def check_narration_clarity(P, hard: bool) -> list[str]:  # noqa: ANN001, N803
             "bed_gain 은 그대로 두고 연출 sound.intensity·효과음 세기로 그 구간을 낮춘다(D-0626·D-0628)"]
 
 
+def _year_span(d: object) -> tuple[int, int]:
+    """EraDate(또는 그 문자열) → (처음, 끝) 천문 연도."""
+    e = parse_era_date(d) if isinstance(d, (str, int)) else d
+    end = getattr(e, "end", None)
+    return e.astronomical_year, (end.astronomical_year if end is not None else e.astronomical_year)  # type: ignore[union-attr]
+
+
+def date_jump_hits(sents: list[tuple[str, "str | None"]], cards: dict[str, list[object]]) -> list[str]:
+    """[date-jump] 순수 판정(v7.4.0 D-0619 ⑤·D-0622) — sents = (sid, 날짜) 시각순, cards = sid → 그 문장 동안 뜬 카드의 연대(created).
+    통과: 앞·뒤 문장 사이 범위 안, 또는 그 문장 카드 연대와 겹침, 또는 영상 전체(다른 문장 날짜 ∪ 모든 카드 연대) 범위 안
+    (1667·1773·1856·1885 처럼 영상이 다루는 후대 기록 날짜). 실패 = 영상 어디에도 근거 없는 날짜(제작일이 새어 든 v1 '2026.11.01')."""
+    spans = {i: _year_span(d) for i, (_, d) in enumerate(sents) if d}
+    card_spans = [_year_span(c) for cs in cards.values() for c in cs if c is not None]
+    out = []
+    for i in range(1, len(sents) - 1):
+        sid, d = sents[i]
+        p, q = sents[i - 1][1], sents[i + 1][1]
+        if not d or not p or not q or d in (p, q):
+            continue
+        lo, hi = spans[i]
+        (plo, phi), (qlo, qhi) = spans[i - 1], spans[i + 1]
+        if lo >= min(plo, qlo) and hi <= max(phi, qhi):
+            continue
+        if any(c is not None and (s := _year_span(c))[0] <= hi and lo <= s[1] for c in cards.get(sid, [])):
+            continue
+        rest = [v for j, v in spans.items() if j != i] + card_spans
+        if rest and lo >= min(a for a, _ in rest) and hi <= max(b for _, b in rest):
+            continue
+        out.append(f"[date-jump] {sid} 날짜 표지 {d!r} — 앞({p})·뒤({q}) 문장 범위 밖이고, 그 문장 카드 연대와도, 영상 전체 날짜·카드 연대 범위와도 맞지 않는다. "
+                   "제작일·다른 사건 날짜가 새어 들었는지 본다(같은 대상을 말하는 문장만 카드 연대로 맞춘다, D-0622)")
+    return out
+
+
+def check_date_jump(P) -> list[str]:  # noqa: ANN001, N803
+    """[date-jump] hard — 콘티 판·프리뷰·전편 같은 run(C12 ③). v1 deployment_9 '2026.11.01'(제작일) 같은 새어 든 날짜를 잡는다."""
+    sents = sorted(P.R.tb.sent.values(), key=lambda s: s.t0)
+    assets = P.R.assets.media_assets
+    cards: dict[str, list[object]] = {}
+    for s in sents:
+        for e in P.events:
+            if e["type"] in ("photo", "clip") and e["t0"] < s.t1 and e["t1"] > s.t0 and e.get("mid") in assets:
+                cards.setdefault(s.sid, []).append(getattr(assets[e["mid"]], "created", None))
+    return date_jump_hits([(s.sid, getattr(s, "date", None)) for s in sents], cards)
+
+
+def formation_fault(boxes: list[tuple]) -> "str | None":
+    """진형 화면 상자(설계 좌표 상자들의 합집합) 판정 — 본편·스케치 공용(v7.4.0 D-0625, UF-255). 어긋나면 사유 한 줄, 맞으면 None."""
+    FC = QA.formation_centered  # noqa: N806
+    if FC is None or not boxes:
+        return None
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    dx, dy = ((x0 + x1) / 2 - W_OUT / 2) / W_OUT, ((y0 + y1) / 2 - H_OUT / 2) / H_OUT
+    bottom = R_.layout_480p.reserved_zones.subtitle.y_from
+    why = []
+    if abs(dx) > FC.center_tol_x or abs(dy) > FC.center_tol_y:
+        why.append(f"중심 어긋남 가로 {dx:+.2f}·세로 {dy:+.2f}(허용 ±{FC.center_tol_x:g}·±{FC.center_tol_y:g})")
+    if x0 < FC.safe_side_px or x1 > W_OUT - FC.safe_side_px or y0 < FC.safe_top_px or y1 > bottom:
+        why.append(f"안전 영역 밖 상자 ({x0:.0f},{y0:.0f})~({x1:.0f},{y1:.0f})")
+    return " · ".join(why) or None
+
+
+def formation_runs(samples: list[tuple[float, list[tuple]]], step: "float | None" = None) -> list[tuple[float, float, str]]:
+    """(t, 진형 상자들) 표본(시각순, 간격 = step, 없으면 rules step_sec) → 어긋남이 max_sec 넘게 이어진 구간 (처음, 끝, 첫 사유)."""
+    FC = QA.formation_centered  # noqa: N806
+    if FC is None:
+        return []
+    step = FC.step_sec if step is None else step
+    out, run = [], None
+    for t, boxes in samples + [(float("inf"), [])]:
+        why = formation_fault(boxes) if t != float("inf") else None
+        if why and run is None:
+            run = [t, t, why]
+        elif why:
+            run[1] = t
+        elif run is not None:
+            if run[1] - run[0] + step > FC.max_sec + 1e-9:
+                out.append((run[0], run[1], run[2]))
+            run = None
+    return out
+
+
+def terrain3d_formation_samples(P) -> list[tuple[float, list[tuple]]]:  # noqa: ANN001, N803
+    """terrain3d 구간 표본 — 부대 라벨 상자(labels.json, 가려진 점 제외). 이음 창·전 부대 등장 전은 뺀다(D-0625 §3-1)."""
+    from engine.layers.terrain3d import label_box, load_segments, seam_alpha  # noqa: PLC0415
+
+    FC = QA.formation_centered  # noqa: N806
+    if FC is None or not _t3_segs(P):
+        return []
+    segs = P.R.cache.get("terrain3d_frames")
+    if segs is None:
+        segs = P.R.cache["terrain3d_frames"] = load_segments(P)
+    out = []
+    for s in segs:
+        counts = [sum(1 for r in f if r["k"] == "unit") for f in s.labels]
+        full = next(i for i, c in enumerate(counts) if c == max(counts))   # 전 부대가 다 나타난 첫 프레임
+        t = max(s.t_in, (s.i0 + full) / FPS)
+        while t < s.t_out:
+            i = min(s.i1 - 1, int(t * FPS))
+            if seam_alpha(s, t) >= 0.999:
+                out.append((t, [label_box(P, r) for r in s.labels[i - s.i0] if r["k"] == "unit" and not r.get("behind")]))
+            t += FC.step_sec
+    return out
+
+
+def check_formation_centered(P) -> list[str]:  # noqa: ANN001, N803
+    """[formation-centered] hard(v7.4.0 back_and_forth D-0625, 사용자 의견 UF-255 "군대의 진형은 중앙에") — 본편 terrain3d 구간."""
+    return [f"[formation-centered] terrain3d {a:.1f}~{b:.1f}초 진형이 가운데가 아니다 — {why}. 카메라가 마을·카드 자리를 위해 진형을 비키지 않는다: "
+            "카드 숏은 카메라를 물려 진형을 가운데 작게 두고 카드는 옆 여백에(D-0625)" for a, b, why in formation_runs(terrain3d_formation_samples(P))]
+
+
 def check_static_camera(P) -> list[str]:  # noqa: ANN001, N803
     """v7.4.0 D-0241 §1 — [static-camera] hard(정지 구간) + [drift-too-fast] hard(drift 숏 속도 > rules camera.drift_speed_max)."""
     from engine.camera import screen_track, speed  # noqa: PLC0415
@@ -1478,7 +1782,7 @@ def check_static_camera(P) -> list[str]:  # noqa: ANN001, N803
             continue
         st, cams = stage_cams(P, name)
         tr = screen_track(st, cams[[min(P.n_frames - 1, int(t * FPS)) for t in ts]])
-        wins += static_windows(ts, [tuple(x) for x in tr], starts, lambda t: _covered(P, t) or P.R.tb.in_fullcard(t))
+        wins += static_windows(ts, [tuple(x) for x in tr], starts, lambda t: _covered(P, t) or P.R.tb.in_fullcard(t) or in_terrain3d(P, t))
     out = [f"[static-camera] {a:.1f}~{b:.1f}초({b - a:.0f}초) 카메라가 멈추고 새 화면 요소도 없다 — 숏 mode drift(느린 궤도 훑기)·카드·사진으로 "
            f"화면을 바꾼다(rules camera.static_max_sec {C.static_max_sec:g}, UF-120)" for a, b in wins]
     full = screen_track(P.R.stage, P.cams)
@@ -1593,7 +1897,7 @@ def check_sea_only(P) -> list[str]:  # noqa: ANN001, N803
     if not _map_shown(P) or P.cams is None:
         return []
     lim, ok = R_.camera.land_min_ratio, sea_ok_windows(P)
-    bad = [(t, r) for t, r in land_ratios(P) if r < lim and not any(a <= t < b for a, b in ok)]
+    bad = [(t, r) for t, r in land_ratios(P) if r < lim and not any(a <= t < b for a, b in ok) and not in_terrain3d(P, t)]
     out, run = [], []
     for t, r in bad + [(math.inf, 1.0)]:
         if run and t - run[-1][0] > R_.camera.land_sample_sec * 1.5:
@@ -1858,15 +2162,23 @@ def cards_over_panel(events: list[dict], boxes: "Callable[[dict], list[tuple] | 
             kinds.discard("badge")   # badge_over_panel 이 보고한다(중복 없음)
             versus_media = set(cfg.cover_types_on_versus_panels) - kinds
             kinds |= versus_media
+        wins = [(a, b, (px0, py0, px1, py1))]
+        if p.get("kind") == "versus" and p.get("half_left_from") is not None:   # v7.4.0 D-0629 §3 — 왼쪽 모음 뒤 패널 상자
+            from engine.panels.versus import VS, half_box  # noqa: PLC0415
+
+            hs = p["half_left_from"] + VS.half_left.move_sec
+            wins = [(a, min(b, hs), (px0, py0, px1, py1)), (max(a, hs), b, half_box())]
         for e in events:
             if e["type"] not in kinds:
                 continue
-            ov = min(b, e["t1"]) - max(a, e["t0"])
-            if ov <= cfg.min_overlap_sec:
-                continue
-            bx = (media_boxes(e) if media_boxes else None) if e["type"] in versus_media else boxes(e)
-            if bx is None or any(x0 < px1 + pad and x1 > px0 - pad and y0 < py1 + pad and y1 > py0 - pad for x0, y0, x1, y1 in bx):
-                out.append((e, p, max(a, e["t0"])))
+            for wa, wb, (qx0, qy0, qx1, qy1) in wins:
+                ov = min(wb, e["t1"]) - max(wa, e["t0"])
+                if ov <= cfg.min_overlap_sec:
+                    continue
+                bx = (media_boxes(e) if media_boxes else None) if e["type"] in versus_media else boxes(e)
+                if bx is None or any(x0 < qx1 + pad and x1 > qx0 - pad and y0 < qy1 + pad and y1 > qy0 - pad for x0, y0, x1, y1 in bx):
+                    out.append((e, p, max(wa, e["t0"])))
+                    break
     return out
 
 
@@ -2564,7 +2876,8 @@ def story_geo_report(P) -> dict[str, list[str]]:  # noqa: ANN001, N803
     codes: dict[str, str] = {}
     mst = layer_stage(P)[0]
     lab = getattr(getattr(mst, "assets", None), "labels", None)
-    for k, m, mw in getattr(mst, "countries", []):
+    modern_places = "places" in getattr(mst, "era_layers", ("places",))   # v7.4.0 — 고대 기반 지도(basemap_era ancient)는 현대 나라 이름을 그리지 않는다 → 문장의 현대 나라 이름은 화면 대상이 아니다(마커는 그대로 본다)
+    for k, m, mw in (getattr(mst, "countries", []) if modern_places else []):
         if mw is not None:
             nm = lab.ko.get(k, m["ko"]) if lab is not None else m["ko"]
             names[nm] = mw
@@ -3215,7 +3528,7 @@ def run_checks(P, times: list[float], provenance: dict, drawn: list[tuple[str, f
         "media_upscaled": lambda: check_media_upscaled(P),
         "endcard_roll": lambda: check_endcard_roll(P),
         "labels": lambda: check_labels(P, times),
-        "date": lambda: [f"{s.sid} 날짜 형식 {s.date!r}" for s in P.plan.sentences if not DATE_RE.match(s.date)],
+        "date": lambda: [f"{s.sid} 날짜 형식 {s.date!r}" for s in P.plan.sentences if not is_era_date(s.date)],
         "subtitles": lambda: check_subtitles(P),
         "rights": lambda: [],   # load_project 가 권리 점검(check_credits·validate_media)에서 실패하면 여기까지 오지 않는다
         "forbidden": lambda: check_forbidden(P, provenance) + check_label_glyphs(drawn),
@@ -3293,6 +3606,20 @@ def run_checks(P, times: list[float], provenance: dict, drawn: list[tuple[str, f
         "sea_tile_step": lambda: check_sea_tile_step(P),                          # v7.4.0 D-0634 §2 [sea-tile-step]
         "narration_clarity": lambda: check_narration_clarity(P, hard=True),       # v7.4.0 D-0626·D-0628 [narration-clarity]
         "narration_clarity_note": lambda: check_narration_clarity(P, hard=False),
+        "evidence_layer": lambda: check_war_history(P)["evidence_layer"],         # v7.4.0 전쟁사 W2 — [evidence-layer-missing](UF-150)
+        "period_art_label": lambda: check_war_history(P)["period_art_label"],     # [period-art-label-missing]
+        "casualty_unsourced": lambda: check_war_history(P)["casualty_unsourced"], # [casualty-unsourced]
+        "symbol_set": lambda: check_war_history(P)["symbol_set"],                 # [symbol-set-mixed]
+        "license_mismatch": lambda: check_license_mismatch(P),                    # v7.4.0 D-0606 §2 [license-mismatch]
+        "date_jump": lambda: check_date_jump(P),                                  # v7.4.0 D-0619 ⑤·D-0622 [date-jump]
+        "battle_sfx": lambda: check_battle_sfx(P),                                # v7.4.0 D-0627 §2-5 [battle-sfx]
+        "public_internal_id": lambda: check_public_internal_id(P),                # v7.4.0 D-0634 [public-internal-id]
+        "bgm_highlight": lambda: check_bgm_highlight(P),                          # v7.4.0 D-0630 §4 [bgm-highlight](warning)
+        "bgm_edit_credit": lambda: check_bgm_edit_credit(P),                      # v7.4.0 D-0630 §4 [bgm-edit-credit]
+        "battle_sfx_missing": lambda: check_battle_sfx_missing(P),                # v7.4.0 D-0630 §3(UF-262) [battle-sfx-missing]
+        "formation_centered": lambda: check_formation_centered(P),                # v7.4.0 D-0625(UF-255) [formation-centered]
+        "terrain3d_seam": lambda: check_terrain3d_seam(P),                        # v7.4.0 D-0619 ① [terrain3d-seam]
+        "war_units_approx": lambda: check_war_units_approx(P),                    # v7.4.0 D-0615 §2-1 [war-units-approx]
         "series_date_convention": lambda: check_series_date_convention(P),   # v7.4.0 D-0326(warning)
         "chart_world_split": lambda: check_chart_world_split(P),   # v7.4.0 D-0251 §6.2-2(hard, UF-135 ②)
         "series_label_overlap": lambda: check_series_label_overlap(P),   # v7.4.0 D-0256(hard)
@@ -3368,6 +3695,9 @@ def run_checks(P, times: list[float], provenance: dict, drawn: list[tuple[str, f
     if not set(HONESTY) <= skip:
         honesty, notes = judge(project_metas(P, times, labels or [f"t={t:.2f}" for t in times], drawn))
         res.update({k: v for k, v in honesty.items() if k not in skip})
+    for k in TERRAIN3D_NA:   # v7.4.0 D-0614 §3 — 해당 없음은 빈 통과가 아니라 사유 기록
+        if k in res and (na := terrain3d_na_notes(P)):
+            notes[k] = notes.get(k, []) + na
     items = [{"id": k, "severity": "hard" if k in HARD else "warning", "count": len(v), "details": v[:20],
               **({"notes": notes[k][:20]} if notes.get(k) else {}),
               **({"regression_waived": waived[k][:20]} if waived.get(k) else {})} for k, v in res.items()]
@@ -3609,30 +3939,18 @@ def plot_height(P) -> "tuple[float, float] | None":  # noqa: ANN001, N803
     return (plot, frame[3]) if frame is not None else None
 
 
-MEDIA_DATE_RE = re.compile(r"(\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})")   # 화면 출처 줄 날짜("2026. 07. 07")
-ISO_DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
-
-
 def media_shot_date(a) -> "date | None":  # noqa: ANN001 — MediaAsset
-    """사진·영상 촬영일 — 화면 출처 줄(file_note)의 연·월·일, 없으면 레지스트리 date 의 ISO 날짜. 일 단위로 못 읽으면 None(판정 안 함)."""
-    from datetime import date  # noqa: PLC0415
-
-    for rx, s in ((MEDIA_DATE_RE, a.file_note or ""), (ISO_DATE_RE, a.date or "")):
-        m = rx.search(s)
-        if m:
-            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    return None
+    """사진·영상 촬영일 — 화면 출처 줄(file_note)의 연·월·일, 없으면 레지스트리 date 의 ISO 날짜. 일 단위로 못 읽으면 None(판정 안 함).
+    파서는 schemas.era_date 하나(v7.4.0 전쟁사 W1)."""
+    return _media_shot_date(a.file_note or "", a.date or "")
 
 
 def sentence_date_at(P, t: float) -> "date | None":  # noqa: ANN001, N803
-    """시각 t 에 걸린(또는 직전) 문장의 날짜(YYYY.MM.DD 만 — 월·연 단위 문장은 None)."""
-    from datetime import date  # noqa: PLC0415
-
+    """시각 t 에 걸린(또는 직전) 문장의 날짜(서기 일 단위만 — 월·연·대략·기간·기원전 문장은 None)."""
     sent = [s for s in P.plan.sentences if s.t0 <= t + 0.05]
     if not sent:
         return None
-    m = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})", sent[-1].date)
-    return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+    return day_date(sent[-1].date)
 
 
 def check_clip_date_mismatch(P) -> list[str]:  # noqa: ANN001, N803
@@ -3769,10 +4087,40 @@ def check_flat_lane(P) -> list[str]:  # noqa: ANN001, N803
 MEDIA_DENSITY_TYPES = ("photo", "clip", "cutout", "backdrop")   # v7.4.0 D-0261 — 실사 이벤트(기사·인셋·뱃지는 세지 않는다). D-0265 §5 — 배경 사진(backdrop)도 실사, 이벤트마다 1장
 
 
-def media_density(events: list[dict], total_sec: float) -> tuple[int, float]:
-    """(실사 이벤트 수, 분당 개수) — provenance 와 검사 [media-density] 가 같은 값을 쓴다(P5)."""
-    n = sum(1 for e in events if e.get("type") in MEDIA_DENSITY_TYPES)
+def _density_kind(e: dict) -> str:
+    """세는 종류 이름 — quote 이벤트는 source(고대 사료)가 있을 때만 quote_source, 나머지는 이벤트 타입."""
+    return "quote_source" if e.get("type") == "quote" and e.get("source") else str(e.get("type"))
+
+
+def density_kinds(P) -> tuple[str, ...]:  # noqa: ANN001, N803
+    """이 영상에서 세는 종류(v7.4.0 D-0618) — 장르·시대별 rules media_beats.density_count_kinds_by_genre, 없으면 기본."""
+    R = getattr(P, "R", None)  # noqa: N806
+    cache = R.cache if isinstance(getattr(R, "cache", None), dict) else {}
+    by = R_.media_beats.density_count_kinds_by_genre.get((cache.get("genre") or {}).get("name") or "")
+    if not by:
+        return MEDIA_DENSITY_TYPES
+    from schemas.war_history import video_era  # noqa: PLC0415
+
+    try:
+        era = video_era([s.date for s in P.plan.sentences])
+    except ValueError:
+        return MEDIA_DENSITY_TYPES
+    return tuple(by.get(era, MEDIA_DENSITY_TYPES))
+
+
+def media_density(events: list[dict], total_sec: float, kinds: tuple[str, ...] = MEDIA_DENSITY_TYPES) -> tuple[int, float]:
+    """(세는 이벤트 수, 분당 개수) — provenance 와 검사 [media-density] 가 같은 값을 쓴다(P5). kinds = density_kinds(P)."""
+    n = sum(1 for e in events if _density_kind(e) in kinds)
     return n, n / max(total_sec / 60.0, 1e-9)
+
+
+def media_density_breakdown(events: list[dict], kinds: tuple[str, ...]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for e in events:
+        k = _density_kind(e)
+        if k in kinds:
+            out[k] = out.get(k, 0) + 1
+    return out
 
 
 def visual_voids(P) -> list[tuple[float, float]]:  # noqa: ANN001, N803
@@ -3784,6 +4132,8 @@ def visual_voids(P) -> list[tuple[float, float]]:  # noqa: ANN001, N803
     moves = [(k.t, k.t + k.dur) for k in (getattr(P, "keys", None) or []) if k.mode == "move" and k.dur > 0]
     moves += [(e["t0"], e["t1"]) for e in P.events if e["type"] == "dip"]   # 어둡게 넘기는 전환(dip)도 전환 — 빈 구간이 아니다
     spans = [(e["t0"], e["t1"]) for e in P.events if e["type"] in kinds]
+    half = load_rules().stage_terrain3d.seam_sec / 2   # v7.4.0 D-0634 §3-2 — 부대가 반쯤 떠오른 뒤부터(들어감 이음 동안은 지형만 보인다)
+    spans += [(s.t_in + half, s.t_out) for s in ((getattr(P.R, "cache", None) or {}).get("terrain3d_segments") or [])]   # v7.4.0 D-0615 — 구간 = 움직이는 부대 대형(빈 지도 아님)
     out: list[tuple[float, float]] = []
     run0 = None
     t = start
@@ -3836,7 +4186,8 @@ def check_scene_visual_void(P, provenance: dict | None = None) -> list[str]:  # 
     vs = visual_voids(P)
     if provenance is not None:
         provenance["visual_void"] = [list(v) for v in vs]
-    mx = QA.visual_void_max_sec
+    genre = ((getattr(P.R, "cache", None) or {}).get("genre") or {}).get("name")
+    mx = QA.visual_void_max_sec_by_genre.get(genre or "", QA.visual_void_max_sec)   # v7.4.0 D-0634 §3-2 — 장르별 상한
     return [f"[scene-visual-void] {a:.1f}~{b:.1f}초 ({b - a:.1f}초) 지도·배경만 보인다 — 상한 {mx:g}초. 그 문장이 말하는 대상의 마커·사진·기사·패널로"
             " 채운다(D-0312, 연출 revise_direction)" for a, b in vs if b - a >= mx]
 
@@ -3953,6 +4304,61 @@ def check_photo_subject_unmatched(P) -> list[str]:  # noqa: ANN001, N803
     return [f"[photo-subject-unmatched] 사진 {e['mid']} t={e['t0']:.1f} — for {(e.get('for_') or e.get('for'))!r} 가 레지스트리 main_subject·background 에 없다"
             " (연출 photo 에 for 를 적고, 레지스트리 main_subject 를 실제 프레임을 보고 적는다)" for k, e in photo_subject_issues(P) if k == "unmatched"]
 
+WAR_GENRE = "war_history"
+
+
+def check_license_mismatch(P) -> list[str]:  # noqa: ANN001, N803
+    """[license-mismatch] hard(v7.4.0 D-0606 §2, RIGHTS-AP-001) — 영상 photo·clip 비트가 쓰는 레코드 중 Commons 라이선스 분류(license_tags)가
+    기록된 것은 사진 라이선스와 대조한다(장르 무관). 분류 기록은 tools/commons_fetch.py get·sketch.war.fetch 가 한다."""
+    from schemas.war_history import license_mismatch  # noqa: PLC0415
+
+    assets = P.R.assets.media_assets
+    out: list[str] = []
+    for mid in sorted({e["mid"] for e in P.events if e["type"] in ("photo", "clip") and e.get("mid") in assets}):
+        a = assets[mid]
+        if a.license_tags is not None:
+            out += [f"{mid}: {m}" for m in license_mismatch(a.photo_license or a.license, a.license_tags)]
+    return out
+
+
+def check_war_history(P) -> dict[str, list[str]]:  # noqa: ANN001, N803
+    """전쟁사 장르 검사 넷(v7.4.0 W2, back_and_forth D-0600 §4 — UF-150 장치). 판정은 schemas.war_history, 값은 rules war_history.
+    장르가 war_history 가 아니면 모두 빈 목록. 증거 층: 연출 photo·clip 비트의 레지스트리 kind + marker toponymy.
+    부호: 연출 이벤트의 unit 부호(tactical 무대 W3) — 지금은 이벤트 'symbol' 키를 모은다."""
+    keys = ("evidence_layer", "period_art_label", "casualty_unsourced", "symbol_set")
+    cache = P.R.cache if isinstance(getattr(P.R, "cache", None), dict) else {}
+    if "war_history" in cache:
+        return cache["war_history"]
+    out: dict[str, list[str]] = {k: [] for k in keys}
+    if (cache.get("genre") or {}).get("name") != WAR_GENRE:
+        return out
+    from schemas.war_history import asset_layers, evidence_missing, period_art_label_missing  # noqa: PLC0415
+    from schemas.war_history import symbol_set_mixed, video_era  # noqa: PLC0415
+
+    assets = P.R.assets.media_assets
+    era = video_era([s.date for s in P.plan.sentences])
+    used = {lay for e in P.events if e["type"] in ("photo", "clip") and e.get("mid") in assets for lay in asset_layers(assets[e["mid"]])}
+    if any(e["type"] == "marker" and e.get("toponymy") for e in P.events):
+        used.add("toponymy")
+    out["evidence_layer"] = evidence_missing(era, used)
+
+    def date_at(t: float) -> "str | None":
+        sent = [s for s in P.plan.sentences if s.t0 - 0.3 <= t]
+        return sent[-1].date if sent else None
+
+    out["period_art_label"] = period_art_label_missing([e for e in P.events if e["type"] == "photo"], assets, date_at)
+    import yaml  # noqa: PLC0415
+
+    from script.lint import war_history_issues  # noqa: PLC0415
+    from script.schema import Script  # noqa: PLC0415
+
+    sp = P.root / "script.yaml"
+    out["casualty_unsourced"] = ([i.detail for i in war_history_issues(P.root, Script.model_validate(yaml.safe_load(sp.read_text(encoding="utf-8"))))]
+                                 if sp.exists() else [f"[casualty-unsourced] {sp} 없음 — 원고 sources 를 볼 수 없다"])
+    out["symbol_set"] = symbol_set_mixed(era, [e["symbol"] for e in P.events if e.get("symbol")])
+    cache["war_history"] = out
+    return out
+
 
 def check_backdrop_subject(P) -> list[str]:  # noqa: ANN001, N803
     """[backdrop-subject-background]·[backdrop-subject-unmatched] hard(v7.4.0 감독 D621 ②, D616 ③④) — 배경 사진(backdrop)의 for(장면 주제)가
@@ -4040,10 +4446,11 @@ def check_photo_age(P) -> list[str]:  # noqa: ANN001, N803
             continue
         shot = media_shot_date(assets[e["mid"]])
         sents = [s for s in P.plan.sentences if s.t0 <= e["t0"] + 1.0] or P.plan.sentences[:1]
-        m = re.match(r"(\d{4})(?:\.(\d{1,2}))?", str(getattr(sents[-1], "date", "") or ""))
-        if shot is None or not m:
+        raw = str(getattr(sents[-1], "date", "") or "")
+        if shot is None or not is_era_date(raw):
             continue
-        yrs = (int(m.group(1)) - shot.year) + ((int(m.group(2) or shot.month) - shot.month) / 12)
+        sd = parse_era_date(raw)
+        yrs = (sd.astronomical_year - shot.year) + (((sd.month or shot.month) - shot.month) / 12)
         if yrs > mx:
             out.append(f"[photo-age] 사진 {e['mid']} 촬영 {shot} — 문장보다 {yrs:.1f}년 앞(> {mx}) — 더 최근 사진을 찾거나 연출 age_reason 에 이유를 적는다(UF-201)")
     return out
@@ -4130,7 +4537,7 @@ def check_basemap_upscale(P) -> list[str]:  # noqa: ANN001, N803
     if cfg is None or getattr(st, "name", None) != "mercator" or not getattr(st, "tiers", None):
         return []
     k = float(getattr(getattr(P.R, "out", None), "k", 1.0) or 1.0)
-    segs = P.R.cache.get("terrain3d_segments") or []
+    segs = _t3_segs(P) or []
     panels = [(e["t0"], e["t1"]) for e in P.events if e["type"] == "panel"]
     samples = []
     n = int(P.plan.total / cfg.step_sec)
@@ -4214,14 +4621,49 @@ def sea_tile_steps(img: "np.ndarray", xs: list[float], ys: list[float]) -> list[
     return out
 
 
+def internal_ids(text: str) -> list[str]:
+    """공개 문안에서 내부 번호(rules qa_checks.public_internal_id.pattern)를 찾는다(v7.4.0 D-0634)."""
+    cfg = QA.public_internal_id
+    return [] if cfg is None else re.findall(cfg.pattern, text or "")
+
+
+def public_texts(P) -> list[tuple[str, str]]:  # noqa: ANN001, N803
+    """(어디, 문자열) — 엔딩 카드 크레딧 줄(engine.mux 와 같은 credit_lines)과 description.yaml 의 공개 칸."""
+    from engine.credits import credit_lines  # noqa: PLC0415
+
+    cache = getattr(P.R, "cache", None) or {}
+    out = [("credits", ln) for ln in credit_lines(P.R.credits, P.R.assets.rights, P.R.assets.media, cache.get("credit_refs"),
+                                                  cache.get("cited_sources"), cache.get("series_records"), cache.get("press_by_scene"))]
+    dp = Path(P.root) / "description.yaml"
+    if dp.exists():
+        from engine.mux import load_description  # noqa: PLC0415
+
+        d = load_description(Path(P.root))
+        out += [("description.title", d.title or ""), ("description.headline", d.headline)]
+        out += [("description.summary", s) for s in d.summary_paras()]
+        out += [("description.chapter", c.label) for c in d.chapters] + [("description.footer", f) for f in d.footer]
+        out += [("description.alt_title", a) for a in d.alt_titles] + [("description.tag", g) for g in d.tags + d.hashtags]
+        if d.description_text:
+            out.append(("description.text", d.description_text))
+    return out
+
+
+def check_public_internal_id(P) -> list[str]:  # noqa: ANN001, N803
+    """[public-internal-id] hard(v7.4.0 D-0634) — 공개 문안(엔딩 카드·설명문·제목·태그)의 내부 번호."""
+    if QA.public_internal_id is None:
+        return []
+    return [f"[public-internal-id] {where}: 내부 번호 {ids} — 공개 문안에서 빼고 주석(#)·DECISIONS 로 옮긴다: {s[:80]!r}"
+            for where, s in public_texts(P) if (ids := internal_ids(s))]
+
+
 def check_sea_tile_step(P) -> list[str]:  # noqa: ANN001, N803
-    """[sea-tile-step] hard(v7.4.0 D-0634 §2, RENDER-AP-040) — 지도 무대 표본마다 베이스(지형만)에서 보이는 티어 줌의 타일 격자선 양옆 바다 색 계단.
+    """[sea-tile-step] hard(v7.4.0 D-0634 §2, RENDER-AP-048) — 지도 무대 표본마다 베이스(지형만)에서 보이는 티어 줌의 타일 격자선 양옆 바다 색 계단.
     terrain3d 구간·패널 동안은 지도가 안 보여 뺀다. 모든 테마·렌더 경로(같은 베이스 함수 stage.base_image)."""
     cfg = QA.sea_tile_step
     st, cams = layer_stage(P)   # v7.4.0 R9 — 지도 무대(전환 영상은 지도가 렌더되는 시각만)
     if cfg is None or getattr(st, "name", None) != "mercator" or not getattr(st, "tiers", None):
         return []
-    segs = P.R.cache.get("terrain3d_segments") or []
+    segs = _t3_segs(P) or []
     panels = [(e["t0"], e["t1"]) for e in P.events if e["type"] == "panel"]
     hits: list[tuple[float, int, str]] = []
     for i in range(int(P.plan.total / cfg.step_sec)):
@@ -4245,9 +4687,144 @@ def check_sea_tile_step(P) -> list[str]:  # noqa: ANN001, N803
             j += 1
         worst = max(hits[k:j + 1], key=lambda h: h[1])
         lines.append(f"[sea-tile-step] {hits[k][0]:.0f}~{hits[j][0]:.0f}초 바다 면이 원천 타일 경계에서 색 계단 {worst[1]}곳(예 {worst[2]} > "
-                     f"{cfg.max_step:g}) — 타일마다 해저 수심 원천이 다르다(geo.sea_bathymetry). 지형 티어를 다시 만든다(RENDER-AP-040)")
+                     f"{cfg.max_step:g}) — 타일마다 해저 수심 원천이 다르다(geo.sea_bathymetry). 지형 티어를 다시 만든다(RENDER-AP-048)")
         k = j + 1
     return waive_regression(P, "sea_tile_step", lines)
+
+
+def bgm_source_times(segs: list[dict], ts: "np.ndarray") -> "np.ndarray":
+    """영상 시각 → 원곡 시각(곡 교체·이어 붙이기 목록 [{t, src}] — 경계에서 뒤 구간으로 바뀐다)."""
+    starts = np.array([float(g.get("t", 0.0)) for g in segs])
+    srcs = np.array([float(g.get("src", 0.0)) for g in segs])
+    k = np.clip(np.searchsorted(starts, ts, side="right") - 1, 0, len(segs) - 1)
+    return srcs[k] + ts - np.where(k == 0, 0.0, starts[k])
+
+
+def battle_window(cues: list[tuple[float, float]], segs: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """전투 구간 — battle 큐가 든 terrain3d 구간의 처음 들어감 ~ 마지막 나옴(사이 카드 컷어웨이 포함, 한 덩어리 전투 서사).
+    구간이 없으면 큐 범위 전체, 큐가 없으면 terrain3d 구간 그대로."""
+    if cues and segs:
+        hit = [(a, b) for a, b in segs if any(ca < b and cb > a for ca, cb in cues)]
+        if hit:
+            return [(min(a for a, _ in hit), max(b for _, b in hit))]
+    if cues:
+        return [(min(a for a, _ in cues), max(b for _, b in cues))]
+    return list(segs)
+
+
+def bgm_highlight_overlap(src_db: "np.ndarray", segs: list[dict], total: float, battle: list[tuple[float, float]]) -> tuple[float, list[float]]:
+    """(하이라이트 중 전투 구간 안 비율, 하이라이트 영상 시각 목록). src_db = 원곡 window_sec 창 세기(dB)."""
+    cfg = R_.audio.qa.bgm_highlight
+    ts = np.arange(0.0, total, cfg.window_sec)
+    idx = np.clip((bgm_source_times(segs, ts) / cfg.window_sec).astype(int), 0, len(src_db) - 1)
+    lv = src_db[idx]
+    top = ts[lv >= np.quantile(lv, 1 - cfg.top_frac)]
+    inside = [t for t in top if any(a <= t < b for a, b in battle)]
+    return (len(inside) / len(top) if len(top) else 0.0), [float(t) for t in top]
+
+
+def check_bgm_highlight(P) -> list[str]:  # noqa: ANN001, N803
+    """[bgm-highlight] warning(v7.4.0 D-0630 §4, UF-263) — 전쟁사 장르만."""
+    cfg = R_.audio.qa.bgm_highlight
+    genre = (P.R.cache.get("genre") or {}).get("name")
+    mus = (P.R.cache.get("music") or {}).get("bgm") or []
+    if cfg is None or genre not in cfg.genres or len(mus) != 1:
+        return []
+    from audio.mix import SR, decode_bgm  # noqa: PLC0415
+    from audio.registry import bgm_path  # noqa: PLC0415
+
+    segs = P.R.cache.get("bgm_list") or [{"t": 0.0, "src": 0.0}]
+    y = decode_bgm(bgm_path(mus[0])).mean(1)
+    w = int(cfg.window_sec * SR)
+    n = len(y) // w
+    src_db = 20 * np.log10(np.sqrt(np.mean(y[: n * w].reshape(n, w) ** 2, 1)) + 1e-9)
+    battle = battle_window([(float(c["t"]), float(c["t"]) + float(c.get("dur") or 0))
+                            for c in P.R.cache.get("sound_cues") or [] if c.get("kind") == "battle"],
+                           [(s.t_in, s.t_out) for s in (_t3_segs(P) or [])])
+    if not battle:
+        return []
+    frac, _ = bgm_highlight_overlap(src_db, segs, P.plan.total, battle)
+    P.R.cache["bgm_highlight"] = {"overlap": round(frac, 3), "battle": [[round(a, 2), round(b, 2)] for a, b in battle]}
+    if frac >= cfg.min_overlap:
+        return []
+    return [f"[bgm-highlight] 곡 세기 상위 {cfg.top_frac:.0%} 중 전투 구간 안 {frac:.0%} < {cfg.min_overlap:.0%} — 곡 시작점·악구 이어 붙이기(sound.bgm src)로 "
+            "하이라이트를 전투에 둔다(UF-263)"]
+
+
+def check_bgm_edit_credit(P) -> list[str]:  # noqa: ANN001, N803
+    """[bgm-edit-credit] hard(v7.4.0 D-0630 §4) — 곡 안 시작점(src)을 쓰면 크레딧 music 행에 편집 사실."""
+    edited = sorted({g["id"] for g in (P.R.cache.get("bgm_list") or []) if g.get("src")})
+    cr = getattr(P.R, "credits", None)
+    rows = {it.music: it for sec in (cr.sections if cr else []) for it in sec.items if getattr(it, "music", None)}
+    return [f"[bgm-edit-credit] {m} 를 이어 붙여 썼는데(sound.bgm src) 크레딧 music 행에 edit 가 없다 — credits.yaml 에 편집 사실을 적는다"
+            for m in edited if m in rows and not rows[m].edit] + \
+           [f"[bgm-edit-credit] {m} 크레딧 music 행이 없다" for m in edited if m not in rows]
+
+
+def battle_sfx_hits(cues: list[dict], units: dict[str, str], credited: set[str]) -> list[str]:
+    """[battle-sfx] 순수 판정(v7.4.0 D-0627 §2-5·D-0629 §2, UF-258). units = 부대 이름(name·short) → 병종 symbol, credited = 크레딧 sfx 행 id."""
+    from audio.sfx import SfxError, entry, ids_for, sfx_path  # noqa: PLC0415
+
+    bs = R_.audio.battle_sfx
+    out: list[str] = []
+    used: set[str] = set()
+    for c in (c for c in cues if c.get("kind") == "battle"):
+        snd, where = c.get("sound"), f"t={float(c.get('t') or 0):.1f}"
+        if bs is None or snd not in bs.kinds:
+            out.append(f"[battle-sfx] {where} 소리 {snd!r} 가 rules audio.battle_sfx.kinds 밖")
+            continue
+        for u in c.get("units") or []:
+            sym = units.get(u)
+            if sym is None:
+                out.append(f"[battle-sfx] {where} 부대 {u!r} 가 부대 기록(forces)에 없다 — 화면에 없는 병종의 소리 금지(D-0627 §2-3)")
+            elif snd not in bs.unit_sounds.get(sym, []):
+                out.append(f"[battle-sfx] {where} {u!r}({sym}) 에는 {snd!r} 소리가 없다 — rules audio.battle_sfx.unit_sounds(사료·부대 기록 밖 소리 금지)")
+        for sid in ids_for(snd):
+            used.add(sid)
+            e = entry(sid)
+            if e.license not in bs.licenses or not e.recorded:
+                out.append(f"[battle-sfx] {sid} 권리 {e.license!r}·녹음 {e.recorded} — 허용 밖(D-0627 §2-4)")
+            try:
+                sfx_path(sid)
+            except SfxError as ex:
+                out.append(f"[battle-sfx] {ex}")
+    for sid in sorted(used):
+        if entry(sid).license in (bs.attribution_licenses if bs else []) and sid not in credited:
+            out.append(f"[battle-sfx] {sid}({entry(sid).license}) 엔딩 크레딧 sfx 행 없음 — credits.yaml 에 'sfx: {sid}'")
+    for sid in sorted(credited - used):
+        out.append(f"[battle-sfx] 크레딧 sfx 행 {sid} 를 연출이 쓰지 않는다(표기와 사용 불일치)")
+    return out
+
+
+def _forces_units(P) -> dict[str, str]:  # noqa: ANN001, N803
+    f = P.R.cache.get("terrain3d_forces")
+    if f is None:
+        return {}
+    out: dict[str, str] = {}
+    for u in f.units:
+        for n in (u.name, getattr(u, "short", None)):
+            if n:
+                out[n] = u.symbol
+    return out
+
+
+def _credited_sfx(P) -> set[str]:  # noqa: ANN001, N803
+    cr = getattr(P.R, "credits", None)
+    return {it.sfx for sec in (cr.sections if cr else []) for it in sec.items if getattr(it, "sfx", None)}
+
+
+def check_battle_sfx(P) -> list[str]:  # noqa: ANN001, N803
+    """[battle-sfx] hard — 콘티 판·프리뷰·전편 같은 키(C12 ③)."""
+    return battle_sfx_hits(P.R.cache.get("sound_cues") or [], _forces_units(P), _credited_sfx(P))
+
+
+def check_battle_sfx_missing(P) -> list[str]:  # noqa: ANN001, N803
+    """[battle-sfx-missing] hard(v7.4.0 D-0630 §3, UF-262 채택) — 전쟁사 terrain3d 구간이 있는데 battle 큐가 없다."""
+    genre = (P.R.cache.get("genre") or {}).get("name")
+    segs = _t3_segs(P) or []
+    if genre != "war_history" or not segs or any(c.get("kind") == "battle" for c in P.R.cache.get("sound_cues") or []):
+        return []
+    return [f"[battle-sfx-missing] terrain3d 구간 {len(segs)}개에 전투 효과음 큐가 없다 — 3D 접전 구간에 battle 큐를 건다(UF-262 채택, D-0630 §3)"]
 
 
 def waive_regression(P, cid: str, lines: list[str]) -> list[str]:  # noqa: ANN001, N803
@@ -4262,12 +4839,18 @@ def check_media_density(P) -> list[str]:  # noqa: ANN001, N803
     """[media-density] hard(v7.4.0 back_and_forth D-0261, 사용자 의견 UF-139 "레퍼런스 사진이나 영상 풍부하게") — 사진·영상·컷아웃 이벤트가
     분당 rules media_beats.min_density_per_min 미만이면 실패. 사유로 통과 없음. 회귀 기준(qa_checks.regression_refs)만 hard 면제(waive_regression)."""
     MB = R_.media_beats  # noqa: N806
-    n, d = media_density(P.events, P.plan.total)
+    kinds = density_kinds(P)
+    n, d = media_density(P.events, P.plan.total, kinds)
+    by = media_density_breakdown(P.events, kinds)
+    out = []
+    q = by.get("quote_source", 0)
+    if n and q / n > MB.quote_source_max_share:   # v7.4.0 D-0618 — 기록 카드로만 채우기 금지
+        out.append(f"[media-density] 사료 인용 카드 {q}/{n} = {q / n:.2f} > 몫 상한 {MB.quote_source_max_share:g} — 작품·기록 사진을 더한다(D-0618)")
     if d >= MB.min_density_per_min:
-        return []
+        return out
     need = math.ceil(MB.min_density_per_min * P.plan.total / 60.0)
-    return [f"[media-density] 사진·영상·컷아웃 {n}개 / {P.plan.total / 60:.1f}분 = 분당 {d:.2f} < {MB.min_density_per_min:g} — {need}개 이상 필요. "
-            "tools/media_fetch.py search 로 찾아 등재하고 연출에 넣는다(UF-139, 사유로 통과 없음)"]
+    return out + [f"[media-density] 레퍼런스 {n}개({', '.join(f'{k} {v}' for k, v in sorted(by.items())) or '없음'}) / {P.plan.total / 60:.1f}분 = 분당 {d:.2f} < "
+                  f"{MB.min_density_per_min:g} — {need}개 이상 필요. tools/media_fetch.py search 로 찾아 등재하고 연출에 넣는다(UF-139, 사유로 통과 없음)"]
 
 
 def element_gaps(P) -> list[tuple[float, float]]:  # noqa: ANN001, N803

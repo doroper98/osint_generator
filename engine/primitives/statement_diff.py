@@ -23,7 +23,7 @@ from engine.primitives import geo, ink, skin_band, skin_card, skin_on, skin_rule
 from engine.style import C, CARD, CARD_BG, PRIMITIVES, QUOTE_MAX_CHARS, SKIN, W_OUT
 from engine.timebase import ease_out, window
 from engine.typography import rrect, text, tw
-from script.schema import DATE_RE
+from schemas.era_date import validate_era_str
 
 L = PRIMITIVES["statement_diff"]
 SK = SKIN.primitives.statement_diff   # v7.4.0 3c(UF-906) — skin 무대 판(rules skin.primitives.statement_diff)
@@ -65,9 +65,7 @@ class StatementDiff(BaseModel):
     @field_validator("date")
     @classmethod
     def _date(cls, v: str) -> str:
-        if not DATE_RE.match(v):
-            raise ValueError(f"date 형식 {v!r} — YYYY | YYYY.MM | YYYY.MM.DD")
-        return v
+        return validate_era_str(v)
 
     @model_validator(mode="after")
     def _changed(self) -> "StatementDiff":

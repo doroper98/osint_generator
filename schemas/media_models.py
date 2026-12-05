@@ -10,9 +10,14 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
+from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
 
-MediaKind = Literal["photo", "video", "cutout", "article", "inset"]   # video = clip 이벤트, inset = flight.inset 위성 타일(v7.3.0 D-0206)
+from schemas.era_date import EraDate, parse_era_date
+
+MediaKind = Literal["photo", "video", "cutout", "article", "inset", "period_art", "document"]   # video = clip 이벤트, inset = flight.inset 위성 타일(v7.3.0 D-0206).
+# period_art(당대·후대 미술 작품)·document(공문서·사료 사본 스캔) = v7.4.0 전쟁사 W2(D-0600 §4) — photo 비트로 보인다(engine.layers.media EVENT_KINDS)
+WorkKind = Literal["painting", "print", "sculpture", "mosaic", "pottery", "coin", "relief", "manuscript", "photo", "film", "document", "map", "object"]   # print = 판화·화보 삽화. object = 무기·갑주·도구 등 입체 유물(v7.4.0)
+Identification = Literal["certain", "probable", "disputed"]
 RightsStatus = Literal["rights_clear", "restricted", "unverified"]
 FILE_PHOTO_PREFIXES: tuple[str, ...] = ("자료사진", "자료 영상")   # 14 §2.3 저널리즘 표기
 
@@ -101,10 +106,71 @@ class MediaAsset(_Strict):
     scope: Optional[Literal["private_only"]] = None
     # v7.4.0 사용자 결정 D612 — CC BY-SA 사진·영상의 변경 사항(예: "자르기·크기 조정"). SA 자산이면 필수(고지 의무 — 화면 출처 줄·엔딩 크레딧·설명란)
     modifications: Optional[str] = None
+    # v7.4.0 전쟁사 W2(back_and_forth D-0600 §2·§4, D-0337 UF-206) — 작품·기록·사진 레코드(전부 optional, 기존 레코드 무수정 통과).
+    # created = 제작·촬영 연대(EraDate, 문자열 '-216'·'c.-220'·'1950.09.15' 도 받는다) → 당대/후대 라벨(schemas.war_history.period_art_label)
+    created: Optional[EraDate] = None
+    identification: Optional[Identification] = None   # 인물 동정 확신도 — probable·disputed 면 캡션을 "<identified_as>로 추정되는 <caption>"(코드)
+    identified_as: Optional[str] = Field(default=None, min_length=1)   # 작품이 그렸다고 전하는 인물(동정 대상)
+    art_history: Optional[str] = Field(default=None, min_length=1)          # 작가·연대·소장처·왜 그렇게 그렸는지 한 문장
+    art_history_source: Optional[str] = Field(default=None, min_length=1)   # 그 문장의 출처(소장처 해설·도록·논문)
+    archive_id: Optional[str] = Field(default=None, min_length=1)           # 기록 보관소 식별 번호(예: NARA 111-SC-…)
+    work_kind: Optional[WorkKind] = None
+    holder: Optional[str] = Field(default=None, min_length=1)               # 소장처
+    inventory_no: Optional[str] = Field(default=None, min_length=1)         # 소장 번호
+    material: Optional[str] = Field(default=None, min_length=1)             # 재질(예: 은, 대리석)
+    site_report: Optional[str] = Field(default=None, min_length=1)          # 유적·출토품 사진이면 발굴·보고 출처(증거 층 site)
+    # v7.4.0 D-0606 §2(RIGHTS-AP-001) — 사진 라이선스 ≠ 유물 라이선스. 화면 허용 판정은 photo_license 로만.
+    # license_tags = Commons 파일 페이지 라이선스 분류(python -m sketch.war.fetch 가 자동 기록) — photo_license 와 다르면 [license-mismatch]
+    photo_license: Optional[str] = Field(default=None, min_length=1)
+    work_license: Optional[str] = Field(default=None, min_length=1)
+    license_tags: Optional[list[str]] = None
+    photo_pd_basis: Optional[str] = Field(default=None, min_length=1)   # 입체 유물 사진 + 분류가 유물 나이 PD 뿐이면 필수 — 사진 자체의 PD 근거(촬영자·발행 연도·조항)
+
+    @field_validator("created", mode="before")
+    @classmethod
+    def _created(cls, v: object) -> object:
+        return parse_era_date(v) if isinstance(v, (str, int)) else v
+
+    def _war_history_errors(self) -> list[str]:
+        """작품·기록 레코드의 필수 칸과 권리(rules war_history.rights.allowed_licenses)."""
+        if self.identification in ("probable", "disputed") and not self.identified_as:
+            return [f"identification {self.identification} 이면 identified_as(전하는 인물)가 필요하다 — 캡션 추정 표기"]
+        from schemas.war_history import license_mismatch  # noqa: PLC0415
+
+        if self.license_tags is not None:   # 어느 종류든 Commons 분류가 기록돼 있으면 대조(D-0606 §2)
+            mis = license_mismatch(self.photo_license or self.license, self.license_tags)
+            if mis:
+                return mis
+        if self.kind not in ("period_art", "document"):
+            return []
+        from rules import load_rules  # noqa: PLC0415
+
+        wh = load_rules().war_history
+        errs: list[str] = []
+        need = ["created", "work_kind", "holder"] + (["art_history", "art_history_source"] if self.kind == "period_art" else [])
+        errs += [f"{self.kind} 레코드 필수 칸 없음: {f}" for f in need if getattr(self, f) is None]
+        if self.kind == "document" and not (self.archive_id or self.inventory_no):
+            errs.append("document 는 archive_id 또는 inventory_no(식별 번호) 필수")
+        commons = "commons.wikimedia.org" in (self.url or "")
+        if self.photo_license is None or (commons and self.license_tags is None):
+            errs.append(f"{self.kind} 레코드는 photo_license(사진)·license_tags(Commons 분류, python -m sketch.war.fetch 자동 기록) 필수 — 유물 PD 를 사진 권리로 착각하지 않게(D-0606 §2)")
+        if not commons and self.license_tags is None and not self.photo_pd_basis:   # v7.4.0 D-0617 ② — Commons 밖(archive.org 스캔 등)은 분류가 없다
+            errs.append(f"{self.kind} 레코드가 Commons 밖({self.url}) — license_tags 대신 photo_pd_basis(출판 연도·식별자·복제 근거) 필수")
+        elif self.license != self.photo_license:
+            errs.append(f"license {self.license!r} ≠ photo_license {self.photo_license!r} — 화면 크레딧 라이선스 = 사진 라이선스")
+        from schemas.war_history import photo_pd_basis_needed  # noqa: PLC0415
+
+        if photo_pd_basis_needed(self.work_kind, self.license_tags) and not self.photo_pd_basis:
+            errs.append(f"입체 유물({self.work_kind}) 사진인데 Commons 분류가 유물 나이 PD 뿐 {self.license_tags} — photo_pd_basis(사진 자체의 PD 근거: 촬영자·발행 연도·조항) 필수(RIGHTS-AP-001, D710)")
+        if self.kind == "period_art" and self.work_license is None:
+            errs.append("period_art 레코드는 work_license(유물·작품 자체의 권리, 예: Public domain(PD-old)) 필수")
+        if (self.photo_license or self.license) not in wh.rights.allowed_licenses:
+            errs.append(f"{self.kind} 사진 라이선스 {(self.photo_license or self.license)!r} 가 화면 허용 목록 밖(rules war_history.rights.allowed_licenses — CC BY-SA 는 참고 정합만)")
+        return errs
 
     @model_validator(mode="after")
     def _by_kind(self) -> "MediaAsset":
-        errs: list[str] = []
+        errs: list[str] = self._war_history_errors()
         if not self.url and not self.source_ref:
             errs.append("url 과 source_ref 중 하나는 있어야 한다(D-0037)")
         if not self.url and not self.pending_source:

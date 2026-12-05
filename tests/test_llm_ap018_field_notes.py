@@ -15,7 +15,7 @@ class FieldNotesTest(unittest.TestCase):
         rows = {ln.split(":", 1)[0]: ln for ln in event_fields_table().splitlines() if ln.startswith("- ")}
         self.assertIn("flag: Optional[str] (kind person·flag 이면 필수", rows["- badge"])
         self.assertIn("pid: Optional[str] (kind person 이면 필수)", rows["- badge"])
-        self.assertIn("img: Optional[str] (kind emblem 이면 필수)", rows["- badge"])
+        self.assertIn("img: Optional[str] (kind emblem 이면 img 또는 emblem 중 하나)", rows["- badge"])   # v7.4.0 전쟁사 D-0608 재작도 휘장(emblem) — 2026-12-05 병합
         self.assertIn("text*: str (따옴표", rows["- quote"])
 
 

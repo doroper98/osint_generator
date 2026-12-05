@@ -224,6 +224,9 @@ def project_provenance(P, stages: dict[str, bool]) -> dict:  # noqa: ANN001, N80
     if (stages.get("mix") or getattr(P, "animatic", False) or getattr(P, "catalog", False)) and ca.exists() \
             and any(e["type"] == "clip" for e in P.events):
         prov["audio"]["clip_audio"] = json.loads(ca.read_text(encoding="utf-8"))["clips"]
+    sl = P.root / "out" / "sfx_log.json"   # v7.4.0 D-0629 §2 — 녹음 효과음 층을 깐 경우만: 원천·겹친 수·시간차·음높이 범위(P5)
+    if any(c.get("kind") == "battle" for c in P.R.cache.get("sound_cues") or []) and sl.exists():
+        prov["audio"]["sfx"] = json.loads(sl.read_text(encoding="utf-8"))["cues"]
     if P.R.credits is not None and any(c.kind == "end" for c in P.plan.cards):   # v4.7.0 D-0106 1-C — 엔딩 카드 롤(없으면 기록 없음)
         from engine.fullcards import credit_place, endcard_roll, notice_reserve, project_credit_sections, version_stamp  # noqa: PLC0415
 
@@ -303,9 +306,13 @@ def project_provenance(P, stages: dict[str, bool]) -> dict:  # noqa: ANN001, N80
     from rules import load_rules as _load_rules  # noqa: PLC0415
     _R = _load_rules()
 
-    md_n, md_v = media_density(P.events, P.plan.total)   # v7.4.0 D-0262 ② — 면제 프로젝트도 검사는 돌고 기록(hard 만 면제)
+    from engine.checks import density_kinds, media_density_breakdown  # noqa: PLC0415
+
+    md_kinds = density_kinds(P)
+    md_n, md_v = media_density(P.events, P.plan.total, md_kinds)   # v7.4.0 D-0262 ② — 면제 프로젝트도 검사는 돌고 기록(hard 만 면제)
     prov["media_density"] = {"count": md_n, "value": round(md_v, 3), "min": _R.media_beats.min_density_per_min,
-                             "exempt": prov["regression_ref"] is not None}
+                             "exempt": prov["regression_ref"] is not None,
+                             "kinds": list(md_kinds), "by_kind": media_density_breakdown(P.events, md_kinds)}   # v7.4.0 D-0618 — 종류별 셈
 
     if P.R.cache.get("series_range"):   # v7.4.0 D-0263 — 레인 값 범위·화면에 보인 세로 폭 비율(검사 [flat-lane] 과 같은 값). series 없으면 기록 없음(P5)
         fl = {lane: round(r, 3) for lane, r, _ in flat_lanes(P)}
@@ -327,6 +334,18 @@ def project_provenance(P, stages: dict[str, bool]) -> dict:  # noqa: ANN001, N80
     if tracks:   # v7.4.0 D-0305 ② — 인셋 자리 근거(예측 고정 / sticky 보간), 돌지 않은 영상은 기록 없음(P5)
         prov["inset_tracks"] = tracks
     prov["stage"] = P.R.cache.get("stage")   # v4.1.0 D-0076 작업 7 — 무대(name·declared·shots_declared·instances)
+    t3 = P.R.cache.get("terrain3d_segments")
+    if t3:   # v7.4.0 D-0615 §1 — terrain3d 구간 수·총 길이·숏·궤도·'개략' 출처 줄(돈 영상만, P5)
+        from engine.layers.terrain3d import approx_line  # noqa: PLC0415
+
+        forces = P.R.cache["terrain3d_forces"]
+        prov["terrain3d"] = {"segments": [{"id": s.sid, "t_in": round(s.t_in, 2), "t_out": round(s.t_out, 2), "shots": s.shot_index,
+                                           "orbits": [[round(a, 2), round(b, 2)] for a, b in s.orbits]} for s in t3],
+                             "count": len(t3), "total_sec": round(sum(s.t_out - s.t_in for s in t3), 2),
+                             "forces": {"units": len(forces.units), "factions": sorted(forces.factions), "sources": forces.sources,
+                                        "approximate": forces.approximate, "emblems": P.R.cache.get("terrain3d_emblems") or {}},
+                             "approx_line": approx_line(forces),
+                             "seam": P.R.cache.get("terrain3d_seam")}   # D-0619 ① — 이음 창 이웃 프레임 MAD(검사가 돈 경우만)
     from engine.typography import CONTRAST_FIXED as lcf  # noqa: PLC0415 — 프리뷰(같은 프로세스)
     rjf = P.root / "out" / "render.json"
     if stages.get("render") and rjf.exists():   # v5.21.4 D-0190 §3-1 — 전편은 렌더 청크 기록(render.json)이 정본
@@ -353,6 +372,8 @@ def project_provenance(P, stages: dict[str, bool]) -> dict:  # noqa: ANN001, N80
     if order is not None:
         prov["order"] = {"topic": order.topic, "genre": order.genre,
                          "decisions": {k: {"value": d.value, "by": d.by, "ref": d.ref} for k, d in order.decisions.items()}}
+        if "bgm" in prov["order"]["decisions"] and "audio" in prov:   # v7.4.0 D-0619 ④ — 결정 기록 옆에 실제로 깐 곡(정본 audio.bgm)을 같이 둔다(P5)
+            prov["order"]["decisions"]["bgm"]["played"] = prov["audio"]["bgm"]
     new = sorted({e["id"] for e in P.events if e["type"] == "primitive"} & set(load_genre(g["name"]).primitives.new)) if g.get("name") else []
     if new:   # v4.4.0 — 새 요소(20 §4.1)의 사용자 승인 상태. 주문에 없으면 pending
         appr = order.decisions.get("elements_approval") if order is not None else None

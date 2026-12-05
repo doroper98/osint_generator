@@ -111,6 +111,7 @@ def to_uv(rings: list) -> list:
 
 
 # 월드 폭 w 별 표시 규칙(v3 값 그대로 — 04 §6·§7). (w 초과 문턱, 값) 을 위에서부터 보고 처음 맞는 값, 없으면 마지막 값.
+
 MERCATOR_LOD: dict[str, Any] = {
     "country_rank_max": ([(60, 2), (30, 4), (12, 6)], 9),          # 국가 라벨 rank 상한
     "city_rank_max": ([(60, 1), (25, 2), (12, 4), (5, 6)], 8),     # 도시 라벨 rank 상한(수도는 +2)
@@ -137,7 +138,7 @@ def by_w(w: float, rule: tuple[list[tuple[float, float]], float]) -> float:
     return last
 
 
-MERCATOR_CONFIG_KEYS = ("border_glow", "theme", "theme_reason", "map_layers", "map_layers_reason", "admin1_labels")   # theme_reason = v5.18.0 D-0161 §7(direction 이 테마를 고를 때 사유). map_layers = v7.4.0 D-0231
+MERCATOR_CONFIG_KEYS = ("border_glow", "theme", "theme_reason", "map_layers", "map_layers_reason", "admin1_labels", "basemap_era")   # basemap_era = v7.4.0 전쟁사(rules geo.basemap_era)   # theme_reason = v5.18.0 D-0161 §7(direction 이 테마를 고를 때 사유). map_layers = v7.4.0 D-0231
 
 
 MAP_LAYERS = ("roads", "rivers")   # v7.4.0 D-0231 — 켜고 끌 수 있는 지도 레이어(레지스트리, 그 밖 = 오류 P10)
@@ -175,6 +176,10 @@ def mercator_theme(config: Optional[dict]) -> str:
     modes = load_rules().labels.admin1_modes   # v7.4.0 D-0303 §1(UF-167) — 주 이름 표기 모드
     if "admin1_labels" in config and config["admin1_labels"] not in modes:
         raise StageError(f"mercator stage_config.admin1_labels 는 {sorted(modes)} 중 하나 — 받은 값 {config['admin1_labels']!r}")
+    era = config.get("basemap_era", "modern")
+    eras = load_rules().geo.basemap_era
+    if eras is None or era not in ("ancient", "modern"):
+        raise StageError(f"mercator stage_config.basemap_era 는 rules geo.basemap_era 의 시대 이름 — 받은 값 {era!r}")
     th = load_rules().geo.themes
     name = config.get("theme", th.default)
     if name not in th.names():
@@ -195,6 +200,13 @@ class MercatorStage:
                  config: Optional[dict] = None) -> None:
         self.theme_name = mercator_theme(config)
         self.map_layers = map_layers(config)   # v7.4.0 D-0231 — 도로·강 켜기(골든 hormuz = [])
+        # v7.4.0 전쟁사 — 기반 지도 시대(rules geo.basemap_era). ancient = 지형만(현대 국경·도로·강·지명 없음 — 시대 목록에 없는 층은 그리지 않는다).
+        # 고대 지명은 이벤트(마커)·terrain3d forces 가 그린다. 기본 modern = 종전 그대로
+        self.basemap_era = (config or {}).get("basemap_era", "modern")
+        layers_era = getattr(load_rules().geo.basemap_era, self.basemap_era, None) if load_rules().geo.basemap_era else None
+        self.era_layers = tuple(layers_era) if layers_era is not None else ("terrain", "borders", "places")
+        if "borders" not in self.era_layers:
+            self.map_layers = tuple(x for x in self.map_layers if x in self.era_layers)
         self.map_layers_reason = (config or {}).get("map_layers_reason")
         lr = load_rules().labels   # v7.4.0 D-0303 §1(UF-167) — 주 이름 표기 모드(없으면 기본 subtle = v7.3 값)
         self.admin1_mode_name = (config or {}).get("admin1_labels", lr.admin1_mode_default)
@@ -203,6 +215,8 @@ class MercatorStage:
         from engine.style import BORDER_GLOW  # noqa: PLC0415 — style → stage 순환 회피
 
         self.border_glow = bool((config or {}).get("border_glow", BORDER_GLOW.default_on))   # v5.4.0 국경선 글로우 — 지도 무대 기본(rules border_glow.default_on)
+        if "borders" not in self.era_layers:   # 고대 기반 지도 — 현대 국경이 없으니 국경 빛도 없다
+            self.border_glow = False
         tg = load_rules().geo.themes.get(self.theme_name).map.border_glow
         if tg is not None and not tg.enabled:   # v5.18.0 D-0161 §2 — 이 테마에선 글로우를 그리지 않는다
             self.border_glow = False
@@ -299,7 +313,8 @@ class MercatorStage:
             draw_rivers(ctx, self, view)
         if "roads" in self.map_layers:
             draw_roads(ctx, self, view)
-        draw_borders(ctx, self, view)
+        if "borders" in self.era_layers:   # 고대 기반 지도(basemap_era ancient)는 현대 국경·행정선 없음
+            draw_borders(ctx, self, view)
 
     def _inside(self, view: "View", T: dict, m: float = MERCATOR_LOD["tier_inside_margin"]) -> bool:  # noqa: N803
         return (view.x0 >= T["lon0"] + m and view.x0 + view.w <= T["lon1"] - m
@@ -322,18 +337,12 @@ class MercatorStage:
         return self.base_image(view, self.out)
 
     def _base_image(self, view: "View", out: Optional[Output] = None) -> Image.Image:
-        tb = MERCATOR_LOD["tier_blend_ppd"]
-        need = W_OUT / view.w
         dev = out is not None and out.k != 1
-        need_dev = need * out.k if dev else need
-        im = self._tier(view, "W", need_dev, out if dev else None)
-        for n in self.tiers:  # 상세 티어: W 를 뺀 전부, 정의 순서대로(v3 는 G→K). 블렌딩 규칙은 v3 그대로
-            if n == "W":
-                continue
-            if self._inside(view, self.tiers[n]):
-                a = smooth((need - tb["from"]) / tb["span"])
-                if a > 0.01:
-                    im = Image.blend(im, self._tier(view, n, need_dev, out if dev else None), a)
+        plan = self.tier_plan(view, out.k if dev else 1.0)
+        top = max(i for i, (_, a, _) in enumerate(plan) if a >= 1.0)   # 완전히 덮는 가장 위 층부터 — 그 아래 층은 보이지 않는다(블렌드 1.0 = 위 층 그대로, 같은 화소)
+        im = self._tier(view, plan[top][0], plan[top][2], out if dev else None)
+        for n, a, need_dev in plan[top + 1:]:
+            im = Image.blend(im, self._tier(view, n, need_dev, out if dev else None), a)
         return im
 
     def tier_level(self, n: str, need: float) -> int:
@@ -342,21 +351,30 @@ class MercatorStage:
         return next((lv_ for lv_ in lvs if lv_ >= need * 0.95), lvs[-1])
 
     def source_ppd(self, n: str, need: float) -> float:
-        """티어 n 의 실효 원천 ppd — 고른 레벨과 타일 줌 고유 해상도(256·2^z/360) 중 작은 값(v7.4.0 D-0630 §2, UF-261)."""
+        """티어 n 의 실효 원천 ppd — 고른 레벨과 타일 줌 고유 해상도(256·2^z/360) 중 작은 값(v7.4.0 D-0630 §2)."""
         return min(float(self.tier_level(n, need)), TILE_PX * 2 ** self.tiers[n]["z"] / 360)
 
     def tier_plan(self, view: "View", k: float = 1.0) -> list[tuple[str, float, float]]:
-        """[(티어, 섞는 비율, 장치 필요 ppd)] — base_image 와 같은 v3 블렌딩 smooth((설계 ppd − 26)/18). [basemap-upscale]·[sea-tile-step] 이 쓴다."""
+        """[(티어, 섞는 비율, 장치 필요 ppd)] — W 가 먼저(비율 1), 그다음 상세 티어를 정의 순서대로. 그리기·[basemap-upscale] 같은 함수.
+        블렌딩: 기본(v3) = smooth((설계 ppd − 26)/18). geo.yaml blend: relative(v7.4.0 D-0630 §2) = 아래 층 실효 ppd 대비 필요 ppd 비율로
+        rules geo.tier_blend_relative from→to 동안 섞는다(겹친 티어 사이 줌 단계가 바뀌어도 튀지 않게)."""
         tb = MERCATOR_LOD["tier_blend_ppd"]
         need = W_OUT / view.w
         need_dev = need * k
         plan: list[tuple[str, float, float]] = [("W", 1.0, need_dev)]
-        for n in self.tiers:
+        below = self.source_ppd("W", need_dev)
+        for n in self.tiers:  # 상세 티어: W 를 뺀 전부, 정의 순서대로(v3 는 G→K). 블렌딩 규칙은 v3 그대로
             if n == "W" or not self._inside(view, self.tiers[n]):
                 continue
-            a = smooth((need - tb["from"]) / tb["span"])
+            if self.tiers[n].get("blend") == "relative":
+                rb = load_rules().geo.tier_blend_relative
+                a = smooth((need_dev / below - rb.from_ratio) / (rb.to_ratio - rb.from_ratio))
+            else:
+                a = smooth((need - tb["from"]) / tb["span"])
             if a > 0.01:
                 plan.append((n, a, need_dev))
+                if a >= 0.5:
+                    below = self.source_ppd(n, need_dev)
         return plan
 
     def upscale_ratio(self, view: "View", k: float = 1.0) -> tuple[float, str]:
@@ -367,8 +385,7 @@ class MercatorStage:
 
     def _tier(self, view: "View", n: str, need: float, out: Optional[Output] = None) -> Image.Image:
         T = self.tiers[n]  # noqa: N806
-        lvs = sorted(T["levels"])
-        lv = next((lv_ for lv_ in lvs if lv_ >= need * 0.95), lvs[-1])
+        lv = self.tier_level(n, need)
         im = self.assets.base[(n, lv)]
         x0 = (view.x0 - T["lon0"]) * lv
         y0 = (ym(T["lat1"]) - view.y1) * lv
@@ -385,6 +402,8 @@ class MercatorStage:
     def draw_labels(self, ctx: cairo.Context, view: "View", reserved: list, alpha: float = 1.0, t: "float | None" = None) -> list:
         from engine.layers.labels import draw_labels  # noqa: PLC0415
 
+        if "places" not in self.era_layers:   # 고대 기반 지도 — 현대 나라·도시·바다 이름 없음(고대 지명은 마커·forces)
+            return []
         return draw_labels(ctx, self, view, reserved, alpha, t)   # t = v7.4.0 D-0311 숏 단위 라벨 일정(label_plan)
 
     def lod_rules(self) -> dict[str, Any]:
@@ -415,8 +434,10 @@ from engine.stage_timeline import TimelineStage  # noqa: E402 — 시간축 무�
 from engine.stage_structure import StructureStage  # noqa: E402 — 구성 무대(v7.4.0 D-1003 §3)
 from engine.stage_studio import StudioStage  # noqa: E402 — 스튜디오 무대(v7.4.0 UF-902·UF-903, D910)
 
+from engine.stage_terrain3d import Terrain3DStage  # noqa: E402 — 주 무대 위 3D 구간(v7.4.0 D-0614·D-0615)
+
 STAGE_CLASSES: dict[str, type] = {"mercator": MercatorStage, "timeline": TimelineStage,   # 구현 — rules registries.stages 와 같아야 한다(P10)
-                                  "backdrop": BackdropStage, "structure": StructureStage, "studio": StudioStage}
+                                  "backdrop": BackdropStage, "structure": StructureStage, "studio": StudioStage, "terrain3d": Terrain3DStage}
 
 
 def skin_map(stage: Any) -> bool:

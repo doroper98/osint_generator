@@ -734,6 +734,12 @@ def require_script_gate(pdir: Path) -> str:
     return f"{pkt.script.media_plan} · gate packet {pkt.digest[:10]}"
 
 
+GATE_PACKET = "gate_packet.json"
+GATE_PACKET_SOURCES = ("script.yaml", "direction.yaml", "plan.json")   # 추적 파일 — 만든 때와 승인 때 바이트 지문이 같아야 한다
+GATE_PACKET_HOW = "구현 세션이 `python tools/gate_packet.py projects/{pid}` 로 다시 만들어 push 한 뒤 감독 세션이 approve 한다(D-0355)"
+
+
+
 def _choose_version(pdir: Path, version: int, by: str) -> None:
     from engine.qa import QALoopPick, QALoopRecord  # noqa: PLC0415
     from workers.direction_io import restore_version  # noqa: PLC0415

@@ -25,7 +25,7 @@ from engine.primitives import skin_card, skin_on, skin_rule, skin_text
 from engine.style import C, PRIMITIVES, SKIN, hexc
 from engine.timebase import ease_out, window
 from engine.typography import rrect, text
-from script.schema import DATE_RE
+from schemas.era_date import validate_era_str
 
 L = PRIMITIVES["site_diagram"]
 SK = SKIN.primitives.site_diagram   # v7.4.0 3c(UF-906) — skin 무대 판(rules skin.primitives.site_diagram)
@@ -72,9 +72,7 @@ class SiteDiagram(BaseModel):
     @field_validator("date")
     @classmethod
     def _date(cls, v: str) -> str:
-        if not DATE_RE.match(v):
-            raise ValueError(f"날짜 형식 YYYY / YYYY.MM / YYYY.MM.DD 만 허용: {v!r}")
-        return v
+        return validate_era_str(v)
 
     @field_validator("marks")
     @classmethod

@@ -27,6 +27,7 @@ from pydantic import ValidationError
 
 from engine import fullcards as F
 from engine.style import C, H_OUT, MOTION, TITLE_CARD, W_OUT
+from schemas.era_date import badge_text
 from engine.timebase import ease_io, ease_out, smooth
 from engine.typography import text, tw
 from rules import RULES_PATH, load_rules
@@ -99,7 +100,7 @@ class SameCodeAsVideoTest(unittest.TestCase):
         ctx.fill()
         text(ctx, plan.subtitle, W_OUT / 2, 290, TITLE_CARD.subtitle_size, "serifb", (0.92, 0.9, 0.88),
              a * smooth((lt - 0.8) / MOTION["title_text_in_sec"]), 0, "c")
-        text(ctx, plan.date.replace(".", ". "), W_OUT / 2, 322, 12, "mono", C["gold"], a * smooth((lt - 1.1) / MOTION["title_text_in_sec"]), 0, "c")
+        text(ctx, badge_text(plan.date), W_OUT / 2, 322, 12, "mono", C["gold"], a * smooth((lt - 1.1) / MOTION["title_text_in_sec"]), 0, "c")
 
     def test_scale_one_byte_equal(self) -> None:
         plan = _plan("뒤집힌 일곱 자리")
@@ -216,9 +217,13 @@ class PackageCheckTest(unittest.TestCase):
     def test_project_description_has_package_fields(self) -> None:
         from engine.mux import load_description  # noqa: PLC0415
 
-        d = load_description(MID)
-        self.assertEqual(D.check_package(d.title, "설명", d.tags, d.hashtags, REPO / "VERSION"), [])
-        self.assertIn("basics", [c.at for c in d.chapters])   # 중간선거란 장(D-0320 §5)
+        # 전쟁사 브랜치(D-0634): 이 브랜치에 있는 프로젝트만 본다 — us_midterms 는 없고 칸나이가 전달 패키지 첫 적용
+        cases = [(p, ch) for p, ch in ((MID, "basics"), (REPO / "projects" / "cannae_216bc", "encirclement")) if (p / "description.yaml").exists()]
+        self.assertTrue(cases)
+        for proj, chapter in cases:
+            d = load_description(proj)
+            self.assertEqual(D.check_package(d.title, "설명", d.tags, d.hashtags, REPO / "VERSION"), [], proj.name)
+            self.assertIn(chapter, [c.at for c in d.chapters])
 
 
 class ThumbnailThemeTest(unittest.TestCase):

@@ -15578,6 +15578,499 @@
    },
    "source_hash": "4f5ac5f02308afda370233b84f9253db",
    "file": "us_midterms_2026_senate_floor_720.jpg"
+  },
+  "cannae_coin": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-01",
+   "source_hash": "42caacf627abc23ea7c66822caea092c",
+   "kind": "period_art",
+   "title": "File:Cartagine, 1 e messo e doppio siclo, 237-209 ac ca.JPG",
+   "license": "CC BY 3.0",
+   "author": "Sailko",
+   "credit_author": "Sailko",
+   "date": "2014-03-07",
+   "url": "https://commons.wikimedia.org/wiki/File:Cartagine,_1_e_messo_e_doppio_siclo,_237-209_ac_ca.JPG",
+   "caption": "전투 코끼리를 탄 기수를 새긴 카르타고 은화",
+   "file_note": "셰켈 은화 · 히스파니아 주조 · 베를린 알테스 무제움",
+   "depicts": [
+    "카르타고 은화",
+    "전투 코끼리와 기수",
+    "월계관을 쓴 두상"
+   ],
+   "main_subject": [
+    "은화"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 설명·라이선스 분류 확인, D-0606)",
+    "on": "2026-11-01",
+    "casualty_free": true,
+    "relevance": "한니발 집안(바르카 가문)이 다스리던 히스파니아의 주화 — 전투 코끼리 도안. 앞 사진(CNG, CC BY-SA 2.5/GFDL)을 권리 문제로 교체"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_coin.jpg",
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_coin.jpg",
+   "created": "-237~-209",
+   "work_kind": "coin",
+   "holder": "알테스 무제움(베를린) 전시",
+   "material": "은",
+   "identification": "certain",
+   "art_history": "바르카 가문이 히스파니아를 다스리던 기원전 237~209년경 찍은 셰켈 은화로, 앞면에 월계관을 쓴 두상, 뒷면에 전투 코끼리를 탄 기수를 새겼다.",
+   "art_history_source": "Commons 파일 설명(촬영 Sailko, 알테스 무제움 전시품)",
+   "photo_license": "CC BY 3.0",
+   "work_license": "Public domain(유물, PD-old)",
+   "license_tags": [
+    "CC-BY-3.0"
+   ]
+  },
+  "cannae_bust": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-01",
+   "source_hash": "2bf389ec674c3e602a28293c5803dc36",
+   "kind": "period_art",
+   "title": "File:Hannibal Barca bust from Capua photo.jpg",
+   "license": "Public domain",
+   "author": "Fratelli Alinari(사진, 1900년경)",
+   "credit_author": "Fratelli Alinari",
+   "date": "1900",
+   "url": "https://commons.wikimedia.org/wiki/File:Hannibal_Barca_bust_from_Capua_photo.jpg",
+   "caption": "대리석 흉상",
+   "file_note": "대리석 흉상 · 나폴리 국립고고학박물관",
+   "depicts": [
+    "대리석 흉상",
+    "한니발"
+   ],
+   "main_subject": [
+    "대리석 흉상"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 설명·라이선스 확인)",
+    "on": "2026-11-01",
+    "casualty_free": true,
+    "relevance": "카르타고 지휘관 한니발로 전해지는 흉상 — 인물 소개"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_bust.jpg",
+     "thumb_w": 960,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_bust.jpg",
+   "created": "-100~400",
+   "work_kind": "sculpture",
+   "holder": "나폴리 국립고고학박물관",
+   "material": "대리석",
+   "identification": "probable",
+   "art_history": "1667년 카푸아에서 발견된 로마 시대(기원전 1세기~서기 4세기) 대리석 흉상으로, 한니발로 전해진다.",
+   "art_history_source": "Commons 파일 설명(Fratelli Alinari 유리 건판 사진, 나폴리 국립고고학박물관 소장품)",
+   "identified_as": "한니발",
+   "photo_license": "Public domain",
+   "work_license": "Public domain(유물, PD-old)",
+   "license_tags": [
+    "CC-PD-Mark",
+    "PD Old (assumed) expired",
+    "PD-old missing SDC copyright status",
+    "PD-old-100-expired"
+   ],
+   "photo_pd_basis": "사진 자체가 PD — 1900년경 Fratelli Alinari 촬영·발행 사진. Commons 분류 PD-old-assumed(제작 120년 이상 전, 저작자 사후 100년 경과 추정)·PD-old-100 는 이 사진 파일에 붙은 것(흉상 유물의 PD 와 별개)"
+  },
+  "cannae_trumbull": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-01",
+   "source_hash": "aeb39ed1ed765b9eb0b9bead544fb3c8",
+   "kind": "period_art",
+   "title": "File:The Death of Paulus Aemilius at the Battle of Cannae (Yale University Art Gallery scan).jpg",
+   "license": "Public domain",
+   "author": "John Trumbull",
+   "credit_author": "Yale University Art Gallery",
+   "date": "1773",
+   "url": "https://commons.wikimedia.org/wiki/File:The_Death_of_Paulus_Aemilius_at_the_Battle_of_Cannae_(Yale_University_Art_Gallery_scan).jpg",
+   "caption": "칸나이 전투에서 숨지는 집정관 파울루스",
+   "file_note": "존 트럼불 · 유화 · 예일대학교 미술관",
+   "depicts": [
+    "집정관 아이밀리우스 파울루스",
+    "칸나이 전투"
+   ],
+   "main_subject": [
+    "쓰러진 집정관과 말을 권하는 기병"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 설명·라이선스 확인)",
+    "on": "2026-11-01",
+    "casualty_free": true,
+    "relevance": "칸나이 전투 집정관 파울루스의 죽음을 그린 후대 역사화"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_trumbull.jpg",
+     "thumb_w": 1280,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_trumbull.jpg",
+   "created": "1773",
+   "work_kind": "painting",
+   "holder": "예일대학교 미술관",
+   "inventory_no": "1832.100",
+   "material": "캔버스에 유채",
+   "identification": "certain",
+   "art_history": "미국 화가 존 트럼불이 1773년에 그린 역사화로, 예일대학교 미술관이 소장한다(1832.100).",
+   "art_history_source": "Commons 파일 정보(작가·연대·소장처, Yale University Art Gallery 스캔)",
+   "photo_license": "Public domain",
+   "work_license": "Public domain(PD-Art, PD-old)",
+   "license_tags": [
+    "CC-PD-Mark",
+    "PD-Art (PD-old-auto-expired)",
+    "PD-Art missing SDC copyright status",
+    "PD-old missing SDC copyright status",
+    "PD-old-100-expired"
+   ]
+  },
+  "cannae_closs": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-01",
+   "source_hash": "cd516e88fbef1d16b28cdd8bdd37074a",
+   "kind": "period_art",
+   "title": "File:Punti storici d’Italia campo della battaglia di Canne.jpg",
+   "license": "Public domain",
+   "author": "Gustav Adolf Closs",
+   "credit_author": "G. A. Closs",
+   "date": "1885",
+   "url": "https://commons.wikimedia.org/wiki/File:Punti_storici_d%E2%80%99Italia_campo_della_battaglia_di_Canne.jpg",
+   "caption": "칸나이 전투가 벌어진 들판",
+   "file_note": "화보 삽화 · L'illustrazione popolare(1885)",
+   "depicts": [
+    "칸나이 전투 들판",
+    "아우피두스 강가 평원"
+   ],
+   "main_subject": [
+    "강가 평원 풍경"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 설명·라이선스 확인)",
+    "on": "2026-11-01",
+    "casualty_free": true,
+    "relevance": "현장 사진(PD·CC BY) 부재 — 현장을 그린 후대 작품으로 유적 층(D-0601 ② A)"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_closs.jpg",
+     "thumb_w": 1280,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_closs.jpg",
+   "created": "1885",
+   "work_kind": "print",
+   "holder": "『L'illustrazione popolare』 지면(Fratelli Treves, 밀라노)",
+   "identification": "certain",
+   "art_history": "구스타프 아돌프 클로스가 1885년 밀라노 화보 잡지의 '이탈리아 역사의 장소' 꼭지에 그린 칸나이 전투 들판 풍경이다.",
+   "art_history_source": "Commons 파일 정보(제목 'Punti storici d’Italia', 출전 L’illustrazione popolare, Fratelli Treves 1885)",
+   "site_report": "W. Smith, Dictionary of Greek and Roman Geography vol. I(1856) 'CANNAE' 499~500쪽 — 유적은 카노사에서 약 8마일 떨어진 작은 언덕 위에 남아 있다",
+   "photo_license": "Public domain",
+   "work_license": "Public domain(PD-old)",
+   "license_tags": [
+    "CC-PD-Mark",
+    "PD-old missing SDC copyright status",
+    "PD-old-70-expired"
+   ]
+  },
+  "cannae_smith1856": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-02",
+   "source_hash": "48845cf200ed0a1f912cbdc4831b6672",
+   "kind": "document",
+   "title": "Dictionary of Greek and Roman Geography, Vol. I (1856) — 'CANNAE' p. 499",
+   "license": "Public domain",
+   "author": "W. Smith 편(1856, 런던)",
+   "credit_author": "W. Smith",
+   "date": "1856",
+   "url": "https://archive.org/details/india.history.resource.89510",
+   "caption": "그리스 로마 지리 사전의 '칸나이' 항목",
+   "file_note": "1856년 런던에서 나온 사전 499쪽 오른쪽 단 — 'CANNAE' 항목 첫머리(지명 표기·아우피두스 남안·카노사 쪽 언덕의 유적)",
+   "depicts": [
+    "사전 항목",
+    "칸나이"
+   ],
+   "main_subject": [
+    "사전 항목"
+   ],
+   "verified_by": {
+    "by": "구현 세션(archive.org 메타데이터·스캔 499쪽 대조, page_numbers.json leaf 514)",
+    "on": "2026-11-02",
+    "casualty_free": true,
+    "relevance": "칸나이 유적 위치와 당시 이름을 적은 19세기 지리 사전 — 원고 ending_3(1856년 사전이 당시 이름을 칸네로 적음)"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_smith1856.png",
+     "thumb_w": null,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_smith1856.jpg",
+   "created": "1856",
+   "work_kind": "document",
+   "holder": "Internet Archive(India history resource 디지털화본)",
+   "archive_id": "india.history.resource.89510",
+   "photo_license": "Public domain",
+   "work_license": "Public domain(1856 출판)",
+   "photo_pd_basis": "2D 인쇄물 스캔 — 원본 1856년 런던 출판(W. Smith 편, 저작자 사후 70년 이상 경과). 스캔은 원본의 충실한 복제(새 저작물 아님). 원본 쪽 = archive.org page/n514(쪽 번호 499), 잘라낸 범위 x 860~1660·y 2296~2558(1701×2800 쪽 이미지)"
+  },
+  "cannae_tanit": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-02",
+   "source_hash": "c6f7badc23fe5b31a659313584aaaa1c",
+   "kind": "period_art",
+   "title": "File:Stèle avec le signe de Tanit (Louvre, AO 5244).jpg",
+   "license": "Public domain",
+   "author": "Tangopaso(사진 2022, PD-self)",
+   "credit_author": "Tangopaso",
+   "date": "2022-07-13",
+   "url": "https://commons.wikimedia.org/wiki/File:St%C3%A8le_avec_le_signe_de_Tanit_(Louvre,_AO_5244).jpg",
+   "caption": "타니트 기호를 새긴 석회암 비석",
+   "file_note": "타니트 기호를 새긴 석회암 비석 · 루브르 박물관(AO 5244)",
+   "depicts": [
+    "석회암 비석",
+    "타니트 기호"
+   ],
+   "main_subject": [
+    "석회암 비석"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 설명·분류·라이선스 확인 — imageinfo extmetadata, 1280px 표준 축소본 sha1 대조 전 원본 sha1 b9e5b1ab)",
+    "on": "2026-11-02",
+    "casualty_free": true,
+    "relevance": "원고 deployment_8(타니트 기호를 새긴 기원전 3세기 석회암 비석이 루브르 박물관에 남음) — 카르타고 표지 재현의 근거 유물"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_tanit.jpg",
+     "thumb_w": 1280,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_tanit.jpg",
+   "created": "-300~-201",
+   "work_kind": "relief",
+   "holder": "루브르 박물관",
+   "inventory_no": "AO 5244",
+   "material": "석회암",
+   "art_history": "타니트 기호를 새긴 기원전 3세기 석회암 비석으로, 루브르 박물관(AO 5244)에 있다.",
+   "art_history_source": "Commons 파일 설명(Stele with the Tanit sign. Limestone. 3rd century BC. Louvre museum)",
+   "photo_license": "Public domain",
+   "work_license": "Public domain(유물, PD-old)",
+   "license_tags": [
+    "PD-self"
+   ]
+  },
+  "cannae_montefortino": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-02",
+   "source_hash": "506c9c886573a397e0bb93fdfbb74a37",
+   "kind": "period_art",
+   "title": "File:Helmet of the Montefortino Type MET DP701213.jpg",
+   "license": "CC0",
+   "author": "메트로폴리탄 미술관(Open Access)",
+   "credit_author": "Metropolitan Museum of Art",
+   "date": "2026-11-02",
+   "url": "https://commons.wikimedia.org/wiki/File:Helmet_of_the_Montefortino_Type_MET_DP701213.jpg",
+   "caption": "몬테포르티노형 청동 투구 — 같은 시대 유형의 유물",
+   "file_note": "몬테포르티노형 투구 · 에트루리아 · 기원전 4세기 말~3세기 초 · 메트로폴리탄 미술관 — 칸나이 출토품이 아니다",
+   "depicts": [
+    "투구"
+   ],
+   "main_subject": [
+    "투구"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 설명·분류 확인 — MET 기증 파일, CC-Zero)",
+    "on": "2026-11-02",
+    "casualty_free": true,
+    "relevance": "원고 deployment_12(노획한 로마 무기) 구간 — 같은 시기 이탈리아 반도 투구. 화면 라벨은 Commons 설명대로 '에트루리아'(로마 투구라고 쓰지 않는다)"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_montefortino.jpg",
+     "thumb_w": 1280,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_montefortino.jpg",
+   "created": "-350~-251",
+   "work_kind": "object",
+   "holder": "메트로폴리탄 미술관",
+   "material": "청동",
+   "art_history": "몬테포르티노형 청동 투구로, 메트로폴리탄 미술관은 에트루리아의 기원전 4세기 말~3세기 초 유물로 적는다.",
+   "art_history_source": "Commons 파일 설명(MET Open Access: Etruscan; Helmet of the Montefortino Type; late 4th–early 3rd century B.C.)",
+   "photo_license": "CC0",
+   "work_license": "Public domain(유물, PD-old)",
+   "license_tags": [
+    "CC-Zero"
+   ]
+  },
+  "cannae_slodtz": {
+   "is_file_photo": false,
+   "rights_status": "rights_clear",
+   "retrieved_at": "2026-11-02",
+   "source_hash": "d050b22e892fad9ef04b4e253f13bc02",
+   "kind": "period_art",
+   "title": "File:Hannibal Slodtz Louvre MR2093.jpg",
+   "license": "Public domain",
+   "author": "Jastrow(사진 2006, PD-self)",
+   "credit_author": "Jastrow",
+   "date": "2006",
+   "url": "https://commons.wikimedia.org/wiki/File:Hannibal_Slodtz_Louvre_MR2093.jpg",
+   "caption": "칸나이에서 죽은 로마 기사들의 반지를 세는 한니발",
+   "file_note": "세바스티앵 슬로츠 · 대리석상 · 1704 · 루브르 박물관(MR 2093)",
+   "depicts": [
+    "대리석상",
+    "한니발"
+   ],
+   "main_subject": [
+    "대리석상"
+   ],
+   "verified_by": {
+    "by": "구현 세션(Commons 파일 페이지 원문 — {{Artwork}} 설명·{{PD-self}} 틀, 1280px 표준 축소본)",
+    "on": "2026-11-02",
+    "casualty_free": true,
+    "relevance": "칸나이 전투를 직접 소재로 한 후대 작품(D-0618 §3) — 원고 aftermath_5(한니발군의 손실) 자리. 반지 일화 자체는 화면에 사실로 서술하지 않는다(작품 제목만)"
+   },
+   "tool": {
+    "name": "media_fetch.photo",
+    "params": {
+     "source": "cannae_slodtz.jpg",
+     "thumb_w": 1280,
+     "crop": [
+      720,
+      450
+     ],
+     "fit": "contain",
+     "matte": [
+      18,
+      20,
+      24
+     ],
+     "color": 1.0,
+     "contrast": 1.0,
+     "jpeg_quality": 92
+    }
+   },
+   "file": "cannae_slodtz.jpg",
+   "created": "1704",
+   "work_kind": "sculpture",
+   "holder": "루브르 박물관",
+   "inventory_no": "MR 2093",
+   "material": "대리석",
+   "art_history": "세바스티앵 슬로츠가 1704년에 만든 대리석상으로, 칸나이에서 죽은 로마 기사들의 반지를 세는 한니발을 새겼고 루브르 박물관(MR 2093)에 있다.",
+   "art_history_source": "Commons 파일 설명(Hannibal Barca counting the rings of the Roman knights killed at the Battle of Cannae (216 BC). Marble, 1704. — Louvre MR 2093)",
+   "photo_license": "Public domain",
+   "work_license": "Public domain(작품 1704, PD-old)",
+   "license_tags": [
+    "PD-self"
+   ]
   }
  }
 }

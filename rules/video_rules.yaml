@@ -114,6 +114,7 @@ source_note:              # v5.6.0 사용자 결정(2026-10-04) — 참조 출�
   y_from_bottom: 6
   alpha: 0.55
   prefix: "출처 · "
+  approx_font: sansm        # v7.4.0 D-0632 — terrain3d '개략' 출처 줄(사료 서명 『』·한글). 버전 도장 mono 에는 두 글리프가 없다([glyphs] hard). 크기·자리는 위 값 그대로
   spoken_names: [위키백과, 위키피디아]   # 사용자 결정 2026-10-04 "위키백과에 따르면·위키백과가 전했다 삭제" — 내레이션에 나오면 린트 오류
 script_grammar:            # v5.5.0 사용자 결정(2026-10-02, 개정 2026-10-03 "막지 말고 양측을 밝혀라") — 원고 서술 규약. 프롬프트 {{RULES.script_grammar}}(script·genre_script), 린트가 같은 값으로 강제
   lines:
@@ -139,10 +140,11 @@ script_grammar:            # v5.5.0 사용자 결정(2026-10-02, 개정 2026-10-
   # v7.4.0 back_and_forth D-1007 §1-4·§2-6(UF-302 "“추정” 이런거 붙이지 말고 그럴 가능성이 있다 뭐 이런식으로") — 영향 서술은 "~할 가능성이 있습니다"로.
   # 내레이터 목소리(귀속 없는 문장)에 이 표지가 있으면 [estimate-marker] 오류. 출처가 추정했다고 귀속해 전하는 것은 된다("국회예산정책처는 … 추정했습니다")
   estimate_markers: ["추정", "추산"]
+  attribution_repeat_max_per_min: 4   # v7.4.0 D-0608(감독 제안) — 1분 창(글자 수 추정)에 귀속 표지 문장 4개 초과 = [attribution-repeat] 경고
   uncertain_patterns: ["확인되지 않았", "확인된 바 없", "엇갈립니다", "엇갈린다", "엇갈렸습니다", "불분명합니다", "불분명하다", "알려지지 않았습니다", "알려지지 않았다", "정해지지 않았", "불확실합니다", "불확실하다"]   # 내레이터 목소리의 미확인 결론. 귀속 문장("~라고 반박했습니다")은 린트가 뺀다(v5.5.0 개정 2026-10-03)
   # v5.17.0 D-0168(DECISIONS D162) — projects/<pid>/lint_waivers.yaml 에 올릴 수 있는 kind. 문체·흐름 휴리스틱만.
   # AI 상투 문구(banned_phrases, C0)·출처·수치·발음(tts-*)·참조 출처 규칙은 면제 불가(목록 밖 = 로드 오류).
-  lint_waivable: [uncertain-phrase, connective-initial, connective-repeat, tense-present, transition-bridge, act-frame]   # connective-* = v7.4.0 D-1007(UF-303 이전 원고 면제용)   # transition-bridge·act-frame = v7.4.0 D-0230 §3(옛 원고 면제)
+  lint_waivable: [uncertain-phrase, connective-initial, connective-repeat, attribution-repeat, tense-present, transition-bridge, act-frame]   # connective-* = v7.4.0 D-1007(UF-303 이전 원고 면제용)   # transition-bridge·act-frame = v7.4.0 D-0230 §3(옛 원고 면제)
 # v7.4.0 back_and_forth D-0229 §2.9(UF-115 "영상 길이를 늘리더라도 호흡을 천천히, 막전 막후 설명을 충실히", UF-104 "왜 그런 행위가 일어나는지").
 # 막(scene kind act — cold·ending 제외)마다 도입 role intro(bridge 도 도입으로 센다) ≥ act_intro_min, 정리 role outro ≥ act_outro_min — 미만 [act-frame] 오류.
 # 1분 창 사실 문장(script_schema.attribution_markers 귀속 문장) > fact_sentences_per_min_max = [tempo-density] 경고(plan·checks).
@@ -219,7 +221,7 @@ transition:
     panel_caption_in_sec: 0.6  # (0.4) precedent 캡션
 script_schema:             # 02 §2.1 요약 — 프롬프트 예시는 tests/anti_inertia/test_prompt_schema_parity 로 검증
   sentence_fields: [date, text, tts, emphasis, sources, media, role]   # role = v7.4.0 D-0229(intro·outro·bridge)
-  date_formats: ["YYYY", "YYYY.MM", "YYYY.MM.DD"]
+  date_formats: ["YYYY", "YYYY.MM", "YYYY.MM.DD", "-YYYY", "-YYYY.MM", "-YYYY.MM.DD", "c.-YYYY", "c.YYYY", "-YYYY~-YYYY", "YYYY~YYYY"]   # v7.4.0 전쟁사 W1(D-0600 §3) — 파서 schemas/era_date.py 하나. -YYYY = 역사 표기 기원전(-216 = 기원전 216년)
   subtitle_max_lines: 2
   subtitle_wrap_px_480p: 700
   scene_count: free        # 고정 막 금지(G4-13)
@@ -606,7 +608,7 @@ media:                     # v2.5.5 D-0037(D38) — 14 §10.1 밀도 경고. v3 
     size_suffix: b         # 받을 크기(_b = 긴 변 1024)
 
 media_beats:               # 14 §10
-  kinds: [photo, clip, cutout, article, post]
+  kinds: [photo, clip, cutout, article, post]   # 레지스트리 kind period_art·document(v7.4.0 전쟁사 W2)는 photo 비트로 보인다(engine.layers.media EVENT_KINDS)
   photo_show_sec: [4, 8]
   clip_show_sec: {main: [5, 20], broll: [3, 9]}   # v7.4.0 D-0462(UF-171) — broll 상한 6 → 9: 완전 노출 qa_checks.element_hold 6초 + 등장·퇴장(transition.element.clip)   # v7.4.0 D-0274 §2②·D-0276 — 역할별(clip.role). main = 주 요소(액자 clip_frame, 원음), broll = 현장 보조(구석 슬롯, 내레이션 아래)
   file_photo_label_required: true         # "자료사진 · 연월"
@@ -617,12 +619,22 @@ media_beats:               # 14 §10
     photo: "{file_note} · {credit_author} · {license}"
     video: "{file_note} · {credit_author} · {license}"
     cutout: "{file_note} · {credit_author}"
+    period_art: "{file_note} · {credit_author} · {license}"   # v7.4.0 전쟁사 W2 — 작품(file_note = 작품 연대·소장처). 당대/후대 라벨은 코드가 앞에(engine.media_registry.media_credit)
+    document: "{file_note} · {credit_author} · {license}"     # v7.4.0 전쟁사 W2 — 공문서·사료 스캔
     inset: "{file_note} · {credit_author}"   # v7.3.0 D-0206 — 위성 인셋 출처 줄(예: "위성 · 2026. 10 · NASA GIBS/HLS")
   registry: assets/media/media_registry.json
   # v7.4.0 back_and_forth D-0261(사용자 의견 UF-139 "그래프만 주구장창 보여줄꺼면 내가 영상을 왜만들고 왜보냐… 레퍼런스 사진이나 영상 풍부하게",
   # UF-119 재발) — 검사 [media-density] hard: (photo + clip + cutout 이벤트 수) ÷ 영상 분 < 이 값이면 실패. 사유로 통과 없음. 등재 실사 0 이면
   # 연출 착수 거부 [media-none](workers.direction_io.require_visual_media). 값 1.5 = 감독 제안(D-0261 §2①)
   min_density_per_min: 1.5   # D-0265 §5 — backdrop 무대의 배경 사진(backdrop 이벤트)도 이벤트마다 사진 1장으로 센다(배경도 실사)
+  # v7.4.0 back_and_forth D-0618(R-0324, 사용자 UF-139·UF-206 "과거 전쟁은 미술과 기록") — 장르·시대별로 세는 종류. 없으면 기본(photo·clip·cutout·backdrop).
+  # 고대·근세 전쟁사는 사료 인용 카드(quote 이벤트에 source 가 있는 것 = quote_source)를 "기록" 레퍼런스로 센다. 패널(데이터 그림)은 세지 않는다. 하한 값은 그대로.
+  # 감독 결정(되돌릴 수 있음). quote_source 몫이 quote_source_max_share 를 넘으면 실패(기록 카드로만 채우기 금지)
+  density_count_kinds_by_genre:
+    war_history:
+      ancient: [photo, clip, cutout, backdrop, quote_source]
+      early_modern: [photo, clip, cutout, backdrop, quote_source]
+  quote_source_max_share: 0.34
   # 회귀 기준 면제는 qa_checks.regression_refs 한 곳(v7.4.0 D-0311 — 옛 density_exempt_projects 삭제)
   # v7.3.0 사용자 결정 D232 U1·D234 — 위성 인셋(kind inset) 라이선스 허용 목록(한 곳). 목록 밖 = 레지스트리 로드 오류(RightsError).
   # private_only: true = 비공개 시청 한정(사용자 결정 D234) — 레지스트리 항목에 scope: private_only 필수, provenance private_only_assets 에 기록.
@@ -707,7 +719,11 @@ placement:                 # v3.1.0 D-0047 작업 5 — 배치 슬롯(17 §2 `pl
 hud:                       # 09 §5 — 모서리에는 날짜만
   allowed_corner_elements: [date_badge]
   forbidden_components: [brand_mark, section_number, section_title, stamp, vignette, scrubber, chapter_number]
-  date_badge: {font: mono, size: 15, x_right: 26, y: 40, underline_y: 48, underline_w: 1.4, slide_px: 6, slide_sec: 0.45}
+  date_badge:
+    {font: mono, size: 15, x_right: 26, y: 40, underline_y: 48, underline_w: 1.4, slide_px: 6, slide_sec: 0.45,
+     # v7.4.0 전쟁사 W1(D-0600 §3) — 기원전·대략·기간 표기(schemas/era_date.badge_text). 서기 네 자리 꼴('2026. 07. 07')은 옛 표기 그대로(골든 불변)
+     era_format: {bce_prefix: "기원전 ", ce_prefix: "서기 ", circa_ce_prefix: "", day: "{y}년 {m}월 {d}일", month: "{y}년 {m}월", year: "{y}년",
+                  circa: "{c}세기경", period_years: "{y0}~{y1}년", period_sep: "~", roman_suffix: "(로마력)"}}   # roman_suffix = '-216.08.02R' 로마력 날짜(D-0610 ④, 사료 마크로비우스 I.16.26 — 율리우스력 환산 아님)
   date_badge_over_clip_frame: true   # v7.4.0 D-0276 — 날짜 뱃지는 클립 액자 위(그 슬롯과의 [media-over-date] 만 예외)
 
 layout_480p:               # 09 §2·§4, 08 §10 — 기준 해상도 854×480. 다른 해상도는 k = H/480
@@ -950,7 +966,16 @@ panels:                    # D-0032 — 패널 기하·타이밍. 코드에 리�
     hold_directions: [down, left]
     hold_sample_sec: 0.25
   precedent: {year_size: 28, title_size: 14, line_size: 12, caption_size: 11, footnote_size: 10, footnote_y: 381, footnote_gap: 13}   # footnote_* v5.6.0 사용자 요청(2026-10-05) — 카드 아래 주석, 자막 구역(410) 위   # v4.8.0 D-0101 §3 — 옛 engine/panels/precedent.py 리터럴
-  versus: {title_size: 16, item_size: 13.5, src_size: 10, item_pad_r: 18, item_max_lines: 2, item_line_gap: 21}   # v4.8.0 D-0101 §3 — 옛 engine/panels/versus.py 리터럴. v5.3.1 사용자 지적(항목 글자가 상자 밖) — 넘칠 때만 접음·넘치면 오류
+  versus:   # v4.8.0 D-0101 §3 — 옛 engine/panels/versus.py 리터럴. v5.3.1 사용자 지적(항목 글자가 상자 밖) — 넘칠 때만 접음·넘치면 오류
+    title_size: 16
+    item_size: 13.5
+    src_size: 10
+    item_pad_r: 18
+    item_max_lines: 2
+    item_line_gap: 21
+    # v7.4.0 back_and_forth D-0629 §3(C0 같은 무게) — 사진 카드가 오른쪽 짝 자리(map_pair_right)에 들어오는 동안 두 기둥을 왼쪽 짝 자리(slot)에 위아래로 모은다.
+    # 연출이 패널 data.half_left_from(앵커)로 켠다. move_sec 동안 옮겨 간다 — 앞 절반은 높이·세로 자리, 뒤 절반은 가로 자리. 기둥 안 자리(dy)는 위에서부터 설계 px, 넘치면 VersusOverflowError(P6). 값은 감독 결정 D-0629 구현값(사용자 합격 값 아님)
+    half_left: {slot: map_pair_left, bottom: 389, gap: 10, title_dy: 28, item_dy0: 56, item_step: 26, src_pad: 12, move_sec: 1.0}   # 앞 절반 세로, 뒤 절반 가로(두 기둥이 겹치지 않게)
   prov_tag:                # D-0034(D37) — 추정 태그는 제목 아래(부제 다음 줄, 가운데). 08 §9 우상단(W−40, 52)은 C0 모서리 규칙과 충돌해 쓰지 않는다
     anchor: below_title
     y_offset_px: 20                 # 제목(부제가 있으면 부제) 기준선에서 태그 줄 기준선까지
@@ -1182,6 +1207,19 @@ colors:                    # 09 §7
       water: "#005eae"
       white: "#16181c"      # 지도 위 마커 이름 = 지명과 같은 잉크
       gold_text: "#68480f"
+    # v7.4.0 D-0608 §1-3 — relief(밝은 모래 저지) = light 와 같은 토큰(밝은 바탕 위 짙은 글자). 실제 바탕 대비는 렌더 때 qa map_contrast_text 가 재고
+    # label_contrast_fix 가 지명만 국소 보정한다(light 와 같은 장치). 없으면 공통값(흰 글자)이 모래 위에 올라 읽히지 않는다
+    relief:
+      ru: "#be0013"
+      us: "#005abc"
+      gold: "#7c5612"
+      teal: "#1a6673"
+      green: "#2f6a2a"
+      muted: "#555e6e"
+      amber: "#885000"
+      water: "#005eae"
+      white: "#1f2125"
+      gold_text: "#68480f"
 
 # v7.4.0 back_and_forth D-0330·D-0336(사용자 승인 UF-203·UF-206) — 장르 화면 팔레트. 장르 프로필 palette 로 고른다(없으면 기존 색).
 # 고르면 렌더 전체 의미색이 바뀐다: text → 흰 글자(colors white), muted → muted, accent → gold(차트당 accent 1), up → green, down → ru,
@@ -1287,11 +1325,29 @@ labels:                    # 04 §6·§7
       cities: {max_per_frame: 6, foreign: false, capitals_only_above_w: 40, size: 9.5, halo: 0.6, alpha: 1.0}   # alpha 1.0 — 얇은 테두리에서 대비(map_contrast) 확보
 
 geo:                       # D29(back_and_forth D-0019) — 지오 자산 단계(geo.prep)
-  # v7.4.0 D-0634 §2(RENDER-AP-040) — AWS terrarium z9 이상은 해안을 낀 타일의 바다가 0 m(수심 없음)이고 옆 먼바다 타일은 수심이 있어
+  # v7.4.0 D-0634 §2(RENDER-AP-048) — AWS terrarium z9 이상은 해안을 낀 타일의 바다가 0 m(수심 없음)이고 옆 먼바다 타일은 수심이 있어
   # 바다 색이 타일 단위로 계단진다(칸나이 아드리아해, z9·z10 실측). 이 줌보다 높은 티어는 바다 수심·해저 음영만 이 줌 타일에서 가져온다(육지는 원래 줌)
   sea_bathymetry_max_z: 8
+  # v7.4.0 전쟁사 W3(back_and_forth D-0600 §5) — 시대별 기반 지도. ancient = NE 지형(Terrarium DEM 음영, geo.prep 그대로)·현대 국경 off·현대 지명 off + 고대 층.
+  # 고대 자료 = tools/fetch_ancient_geo.py → projects/<pid>/ancient_geo/(저장소 미추적) + sources.json(우회 경로 기록, P6).
+  # pleiades.stoa.org 는 구현·감독 컨테이너 모두 막힘(R-0296) → GitHub 고정 커밋. 라이선스가 licenses_allowed 밖이면 받지 않고 skipped 로 기록
+  basemap_era:
+    ancient: [terrain, ancient_places, ancient_roads, ancient_coast]
+    modern: [terrain, borders, places]
+    licenses_allowed: ["CC BY 3.0", "CC BY 4.0", "ODbL 1.0"]   # ODbL = AWMC(D-0601 ① A, DECISIONS D702 — 기반 지도 자료 범주, 렌더 화면 = Produced Work 출처 고지, 추출 자료 저장소 미추적)
+    # AWMC 가도의 시대 부호(Barrington Atlas 시대 구분, 연도 = 역사 표기 기원전 음수) — 영상 날짜 시대에 쓰이던 길만 그린다. 부호 없는 길은 빼고 개수를 기록한다
+    periods: {A: [-750, -550], C: [-550, -330], H: [-330, -30], R: [-30, 300], L: [300, 640]}
+    sources:
+      - {layer: places, site: "https://pleiades.stoa.org/downloads", repo: "https://github.com/isawnyu/pleiades.datasets", commit: c0534ffa6226a6d3dd6e1a59ef109b9359e1aabd,
+         path: data/gis/places.csv, license_path: LICENSE, license: "CC BY 3.0", attribution: "Pleiades(pleiades.stoa.org), CC BY 3.0"}
+      - {layer: roads, site: "https://awmc.unc.edu", repo: "https://github.com/AWMC/geodata", commit: 7ecf8bccea2efe1e1e9df2daf6001942de73fb87,
+         path: Cultural-Data/roads/roads.geojson, license_path: LICENSE.txt, license: "ODbL 1.0", attribution: "Ancient World Mapping Center (awmc.unc.edu), ODbL 1.0",
+         period_field: timeperiod}
   land_miss_allow_px2: 16  # 국가 면적(deg²) × 티어 ppd² 가 이 값 미만이면 land-miss 를 small 로 허용(4×4 px). 이상 = drop
   land_fill_min_ratio: 0.5   # v4.1.0 D-0078 — 국가 원본 피처 합집합 영역 안 육지 화소 비율이 이 값 미만이면 land-miss(대표점 한 점이 아니라 면적, 키 충돌 덮어쓰기 검출)
+  # v7.4.0 back_and_forth D-0630 §2(UF-261) — 겹친 상세 티어(geo.yaml tier blend: relative)의 LOD 이음. 아래 층 실효 ppd 대비 필요 ppd 비율이
+  # from_ratio → to_ratio 사이에서 smooth 로 섞는다. 기본(v3) 티어 블렌딩(engine.stage MERCATOR_LOD tier_blend_ppd)은 그대로 — 골든 불변
+  tier_blend_relative: {from_ratio: 0.8, to_ratio: 1.2}
   # v4.7.0 back_and_forth D-0107 D2(b) — 이 이름(부분 일치, 대소문자 무시)을 단 route 이벤트(label·{path:})·paths 키 = checks [boundary-as-route] hard(M8 재발 방지).
   # 경계선은 지도 경계 레이어가 그린다.
   boundary_names: [군사분계선, MDL, 국경, 휴전선, NLL, 북방한계선, 남방한계선, 경계선, 분계선, 접경선, border, boundary]
@@ -1436,6 +1492,35 @@ geo:                       # D29(back_and_forth D-0019) — 지오 자산 단계
         route_label: {style: ink, halo: 3.4, mark_w: 12, mark_h: 3, mark_gap: 5}   # 밝은 지도 = light 와 같은 잉크 글자
         label_contrast_fix: {halo: 4.2, halo_a: 1.0}
         border_glow: {halo: [], run_layers: []}   # 국경 발광 없음(겹 0 = 아무것도 그리지 않는다)
+    # v7.4.0 전쟁사 릴리프 테마(back_and_forth D-0604 §1-A 구상 → D-0608 §1-3 정식, 사용자 UF-250). 구상 칸(proposed)은 삭제(P2) — 본편 연출 stage_config.mercator.theme·
+    # geo.prep --theme·sketch.war --theme 이 같은 이름 목록(GeoThemes.names)을 쓴다. 값 = 모래 저지 → 갈색 고지, 음영 대비 높게, 짙은 청 바다
+    relief:
+      terrain:
+        land_stops: [[0, "#e6d6b0"], [150, "#dcc69a"], [500, "#c9ab7a"], [1200, "#a98a5f"], [3000, "#7d6748"]]
+        sea_stops: [[0, "#2f6f96"], [60, "#245d82"], [400, "#1a4a6c"], [2000, "#113753"], [6000, "#0a2438"]]
+        exaggeration: [3.2, 2.6]
+        sun: [315, 40]
+        land_shade: {base: 0.92, gain: 1.35, lo: 0.42, hi: 1.28}
+        sea_shade: null
+        sea_tint: null
+        coast_glow: {rgb: "#cfe6ef", strength: 0.12, blur_px: [2, 5]}
+      map:
+        border: {rgb: [0.3, 0.26, 0.2], width: 0.6, alpha: 0.7}
+        admin: {rgb: [0.45, 0.4, 0.33], width: 0.35, dash: [], alpha: 0.4}
+        sea_label: "#dbeef7"
+        country_label: [0.22, 0.18, 0.13]
+        admin_label: [0.35, 0.3, 0.24]
+        city_dot: {fill: [0.16, 0.14, 0.11], edge: [1.0, 1.0, 1.0], edge_alpha: 0.7}
+        city_label: [0.1, 0.08, 0.06]
+        halo: [0.97, 0.94, 0.86]
+        roads:
+          motorway: {rgb: [0.4, 0.34, 0.27], width: 0.5, alpha: 0.6}
+          trunk: {rgb: [0.45, 0.39, 0.31], width: 0.42, alpha: 0.55}
+          primary: {rgb: [0.5, 0.44, 0.36], width: 0.33, alpha: 0.5}
+        rivers: {rgb: [0.24, 0.47, 0.66], width_major: 0.6, width_minor: 0.4, alpha_major: 0.9, alpha_minor: 0.7}
+        label_contrast_fix: {halo: 6.0, halo_a: 1.0}   # D-0608 §1-3 — 갈색 고지 위 지명(호르무즈 골든 relief: 4.2 로 7건 < 4.5) → 넓힘. 문턱 미만 글자만 국소
+  # v7.4.0 전쟁사 구상 컷 A — tools/dem_drainage.py(고도 타일 D8 흐름 누적 → 수계 선). 평탄지는 흐름이 끊긴다(자료 그대로)
+  drainage: {z: null, downsample: 2, sea_level_m: 0.5, min_cells: 400, step: 3}
 
 credits:                   # D-0030(D35) — 권리 레지스트리 종류별 표기 위치. 카드 ∪ 설명문 = 전 자산. 두 목록 밖 종류 = RightsError
   card_kinds: [people, emblems, flags, map, media, music, narration]   # 엔딩 카드(C0 유지, v3 골든 END 컷 무변경)
@@ -1449,6 +1534,7 @@ registries:                # 15 §3 P10 — 여기 없는 타입을 연출이 �
   panel_kinds: [relation, statement, timeline, precedent, versus, dots, gantt, dual_line, fork, checklist, network]   # relation = v3 refusal 일반화, 뒤 6종 = v2 차트 이식(D-0032)
   panel_kinds_planned: []
   badge_kinds: [person, flag, emblem]
+  sound_cue_kinds: [whoosh, boom, tick, battle]   # v7.4.0 D-0627 §2-4(15 P10) — 연출 sound.cues kind. 스키마(audio.mix Cue)·믹서(Sfx.cue)·프리뷰 예제(tests/fixtures/preview/sound_cue_*.yaml) 세 곳
   # v7.4.0 back_and_forth D-0336 §1·D-0339(T3, 15 P10) — series 스타일·island 종류. 여기 없는 값을 연출이 쓰면 오류(engine.events Literal 과 같음),
   # 있는데 렌더러(engine.layers.series STYLE_RENDERERS · engine.island KIND_RENDERERS)나 프리뷰 예제(tests/fixtures/preview)가 없으면 오류.
   # detail_only = 열 확대 인셋(island kind column_detail)에서만 쓰는 스타일(D-0318 §1-3 — 열 안 직접 그리기 폐기)
@@ -1456,8 +1542,8 @@ registries:                # 15 §3 P10 — 여기 없는 타입을 연출이 �
   series_styles_detail_only: [dumbbell, diverging, slope]
   island_kinds: [chart, column_detail, structure]   # structure = v7.4.0 D-1003 §3(구성 무대 뷰포트 — 카메라 = stage: structure 숏)
   accents: [gold, us, ru, teal, muted, green, amber, dem, rep]   # dem·rep = v7.4.0 D-0290 §3-2(area 채움 전용 — 글자 색 아님)
-  stages: [mercator, timeline, backdrop, structure, studio]   # studio = v7.4.0 UF-902·UF-903(D910 — 스튜디오 무대, engine/stage_studio.py: 밝은 회색 호리존트·점 격자·조명, 사진 배경 이벤트 없음). structure = v7.4.0 D-1003 §3(구성 무대 — 순위 가로 막대, engine/stage_structure.py). backdrop = v5.1.0 D-0123(사진 배경 무대, engine/stage_backdrop.py). v4.1.0 D-0076 — 무대(engine.stage). 없는 무대 = 오류, 있는데 구현(STAGE_CLASSES)이 없음 = 오류(P10). timeline = v4.3.0 D-0084 작업 3
-  stages_planned: [chart_wall, flow, document]   # v4.2.0 D-0081 — 20 §2.1 무대 카탈로그(구현 전). 장르 프로필 proposed 만 참조 가능, 연출에서 쓰면 오류
+  stages: [mercator, timeline, backdrop, structure, studio, terrain3d]   # studio = v7.4.0 UF-902·UF-903(D910 — 스튜디오 무대, engine/stage_studio.py: 밝은 회색 호리존트·점 격자·조명, 사진 배경 이벤트 없음). structure = v7.4.0 D-1003 §3(구성 무대 — 순위 가로 막대, engine/stage_structure.py). backdrop = v5.1.0 D-0123(사진 배경 무대, engine/stage_backdrop.py). v4.1.0 D-0076 — 무대(engine.stage). 없는 무대 = 오류, 있는데 구현(STAGE_CLASSES)이 없음 = 오류(P10). timeline = v4.3.0 D-0084 작업 3   # terrain3d = v7.4.0 D-0614·D-0615(주 무대 위 구간 — engine/stage_terrain3d.py·engine/terrain3d_prep.py, segment_only)
+  stages_planned: [chart_wall, flow, document, tactical]   # v4.2.0 D-0081 — 20 §2.1 무대 카탈로그(구현 전). 장르 프로필 proposed 만 참조 가능, 연출에서 쓰면 오류   # tactical = v7.4.0 전쟁사 W2(D-0600 §5 — 전장 수 km 축척 부대 블록 무대, 구현 전)
   primitives: [statement_diff, dot_plot, site_diagram, process_lane, doc_excerpt, era_numeral]   # era_numeral = v7.4.0 UF-401 ③(큰 연도 숫자). process_lane·doc_excerpt = v7.4.0 UF-400(영상 분석 — 과정 도식·1차 문서 발췌), 실렌더 스케치 사용자 승인 UF-401(2026-11-02 "승인. 매우 만족"). site_diagram = v4.4.0 dmz_mine_2026 사용자 요청(현장 개념도, 벡터).  dot_plot = v4.4.0 D-0090 작업 3(사용자 승인 대기 — provenance elements.approval pending). v4.2.0 D-0081 — 새 시각 요소(engine/primitives/<id>.py, 20 §4.2). 이벤트 type: primitive + id. 없는 id = 오류, 있는데 모듈 없음 = 오류(P10)
   primitives_planned:     # v4.2.0 D-0082 쟁점 1 A — 구현 전 프리미티브. 장르 프로필 proposed 의 new 만 참조 가능, 연출에서 쓰면 오류
     - rate_step_line      # 20 §3 macro_monetary — v4.3.0: series 이벤트(style: step)가 대신한다. 만들지 않는다(사용자 결정 전이라 목록에서 지우지 않음, D-0084 작업 4·D-0090)
@@ -1477,6 +1563,11 @@ audio:                     # 10
   # 측정 = audio.bgm_measure(librosa, 모노 sr·n_fft 아래 값, 0~window_sec). 레지스트리 available 곡이 못 넘으면 실패(audio.registry.bgm_path·시험).
   # 실측(2026-10-12): Mario Bava 명확도 6.55·온셋 분당 473.5·300~3000 Hz 8.8 % / Patriarch(기준 곡) 7.12·328.7·2.9 % / 불합격 후보 명확도 3.2~4.3·온셋 25~302.
   bgm_floor: {beat_clarity_min: 6.0, onsets_per_min_min: 300.0, voice_band_max: 0.10, voice_band_hz: [300, 3000], window_sec: 360, sr: 22050, n_fft: 4096}
+  # v7.4.0 back_and_forth D-0626 — 사용자 결정 UF-256 원문 "coriolan"(감독이 견본 둘·수치를 설명하고 Zabriskie 를 권한 뒤의 선택 = 장르 하한 개정의 사람 승인, C11 P11).
+  # 전쟁사 장르 몫만 따로 둔다(공통 bgm_floor 는 그대로). 값 = 코리올란 실측(audio.bgm_measure 0~360초: 박 명확도 3.69 · 온셋 분당 75.3 · 내레이션 대역 0.630) 바로 아래.
+  # 이 하한으로만 통과한 곡은 레지스트리 genres 에 장르를 적고 그 장르 영상에서만 쓴다(audio.registry.genre_errors — 렌더·믹스 같은 함수). 가림 위험은 narration_clarity 가 실제 믹스에서 잰다
+  bgm_floor_by_genre:
+    war_history: {beat_clarity_min: 3.5, onsets_per_min_min: 70.0, voice_band_max: 0.65}
   bgm_default: [music.zabriskie_mario_bava, music.zabriskie_patriarch]   # v7.2.0 D-0222 — 새 영상 sound.bgm 권장 순서(첫째 = 사용자 합격곡 UF-100)
   duck_depth: 0.0             # v7.4.0 UF-922(D937) — 음악 베드를 내레이션 사이에서 올리지 않는다(0 = 문장 안팎 같은 높이). duck_pre/post/smooth 는 효과음·클립 원음 덕킹 포락선에 그대로 쓴다
   duck_pre_sec: 0.25
@@ -1522,6 +1613,9 @@ audio:                     # 10
     # 내레이션 대 (음악 + 효과음 + 클립 원음) 에너지 비(dB). 영상 값 = 가장 낮은 문장. min_db 미만이면 hard_genres 는 hard, 그 밖 장르는 warning(승격은 최종 감독).
     # 실측(R-0331): 호르무즈 골든 21.92 · 칸나이 v1(Zabriskie) 16.27 · 칸나이+코리올란(세기 조정 전) 12.24. 장르 하한을 푼 곡(UF-256)의 가림 위험을 실제 믹스에서 잰다
     # v7.4.0 D349(R-0324 실측: 골든 21.92 · showcase_geo 최저 16.50 · showcase_econ 최저 23.39) — 모든 장르 hard. 등록 장르(genres/*.yaml) ⊆ hard_genres 는 tests/test_narration_clarity 가 고정(새 장르가 조용히 warning 으로 빠지지 않게). war_history 는 전쟁사 브랜치 장르
+    # v7.4.0 back_and_forth D-0630 §4(사용자 의견 UF-263 "코리올란의 하이라이트 부분이 전쟁 신에서 들리면 좋겠어") — [bgm-highlight] warning 시작(프리뷰 판정 뒤 hard 여부).
+    # 영상에 깔린 곡 초마다 원곡 세기(RMS, 녹음 그대로 — 연출 세기·감쇠 전)를 재고 상위 top_frac 이 전투 구간(battle 큐 범위, 없으면 terrain3d 구간)에 min_overlap 이상 들어야 한다
+    bgm_highlight: {genres: [war_history], window_sec: 1.0, top_frac: 0.2, min_overlap: 0.5}
     narration_clarity: {min_db: 15.0, hard_genres: [earnings, fiscal, geopolitics, macro_monetary, political_history, war_history]}   # fiscal·political_history = v7.4.0 sweet-galileo 병합(D349 모든 장르 hard, 예산안 실측 최저 22.33 dB)
     bed_bass_band_hz: [30, 120]
     bed_mid_band_hz: [200, 2000]
@@ -1557,6 +1651,41 @@ audio:                     # 10
     tick: {dur_sec: 0.12, freq_hz: 1800, tau_sec: 0.015, gain: 0.18}
     title_card: {offset_sec: 0.2, whoosh_dur_sec: 1.4, whoosh_v: 1.0, boom_v: 0.6}      # sfx_policy: 타이틀 카드 휙+쿵
     scene_start: {lead_sec: 0.05, whoosh_dur_sec: 0.9, whoosh_v: 0.55}                  # sfx_policy: 장면 시작 휙(첫 장면 제외)
+  # v7.4.0 back_and_forth D-0627 §2·D-0628 §3·D-0629 §2(사용자 의견 UF-258 "보병간 싸움에는 남자들의 함성과 칼소리 … 기병간 싸움에는 말 소리 … 유치하지 않게") —
+  # 녹음 효과음 층(연출 sound.cues kind battle). 원천 = assets/audio/sfx/registry.yaml(녹음만, 권리 licenses 안). 값은 감독 제안·구현값이며 사용자 견본 판정 뒤 확정한다.
+  # 겹치기(D-0629 §2): 같은 녹음의 테이크·사본을 시간차로 겹쳐 무리 소리를 만든다. 소리 성질은 바꾸지 않는다(걸음 → 질주·늘이기 금지). 사본마다 음높이·속도 ±pitch_pct_max %.
+  # 거리감(D-0627 §2-2): 내려다보기 = far(고역 감쇠·잔향), 기울인 궤도 = mid. 가까운 소리(near)는 없다. 가공 내역은 out/sfx_log.json·provenance audio.sfx
+  battle_sfx:
+    kinds: [melee_metal, crowd, gallop, whinny]
+    licenses: [PD, PDM, CC0, CC BY 4.0]              # PD·CC0·CC BY 만(D-0627 §2-4). BY-SA·NC·출처 불명 불허
+    attribution_licenses: [CC BY 4.0]                # 엔딩 크레딧 sfx 행 의무
+    # 병종(war_units symbol) → 낼 수 있는 소리. 표에 없는 병종·소리 조합의 큐 = [battle-sfx] hard(사료·부대 기록에 없는 소리 금지, D-0627 §2-3 — 칸나이 활·투석 소리 없음)
+    unit_sounds:
+      heavy_inf: [melee_metal, crowd]
+      light_inf: [melee_metal, crowd]
+      skirmisher: [crowd]
+      heavy_cav: [gallop, whinny, melee_metal, crowd]
+      light_cav: [gallop, whinny, crowd]
+    layer:
+      pitch_pct_max: 5.0          # D-0629 §2-2 상한 — 시험이 5 이하를 고정
+      melee_hits_per_sec: 5.0     # 금속 부딪힘 단발 수(초당, 무작위 시각)
+      melee_hit_sec: 0.6          # 테이크 하나에서 떼는 길이(부딪힘 하나 + 울림)
+      gallop_copies: 5            # 질주 사본 수(시간차)
+      crowd_copies: 2
+      offset_spread_sec: 0.8      # 사본 시작 시간차 상한
+      whinny_max_per_cue: 1       # 말 울음 = 큐 하나에 많아야 하나(D-0628 §3)
+      hit_gain: [0.35, 1.0]       # 부딪힘 단발 세기 범위(무작위)
+      copy_gain: [0.6, 1.0]       # 사본 세기 범위
+      whinny_at: [0.2, 0.6]       # 말 울음 자리(큐 길이 비율 범위)
+      seq_xfade_sec: 0.3          # 녹음 잇기 교차 페이드
+    onset: {env_sec: 0.005, hi: 0.3, lo: 0.05, pre_sec: 0.01, gap_sec: 0.25}   # 테이크 안 부딪힘 찾기(포락선 창·오름 문턱·내림 문턱·앞 여유·최소 간격)
+    call: {env_sec: 0.05, hi: 0.25, merge_gap_sec: 0.4, pre_sec: 0.05}   # 말 울음 파일 안 울음 한 번 나누기(RMS 창·문턱·이어 붙일 간격·앞 여유) — 큐당 울음 하나(D-0628 §3)
+    distance:
+      far: {lowpass_hz: 1800.0, reverb_sec: 1.4, reverb_mix: 0.45}
+      mid: {lowpass_hz: 3800.0, reverb_sec: 0.9, reverb_mix: 0.3}
+    peak: 0.16                    # 큐 하나의 층 피크 상한(v = 1) — 내레이션 피크 narration_peak 0.8 의 1/5
+    fade_sec: 1.5                 # 들고 나는 페이드(갑자기 튀는 소리 금지, D-0627 §2-2 ⑤)
+    seed: 7
 
 stage_timeline:            # v4.3.0 D-0084 작업 3·4·D-0085·D-0086 — 시간축 무대(engine/stage_timeline.py)·시리즈 레이어(engine/layers/series.py). 설계 px(480p)
   # v7.4.0 back_and_forth D-1010 §2(사용자 의견 UF-306 "빈 아래쪽 차트를 흐릿한 선으로라도 한번 보여주고") — 레인 미리 보기 선.
@@ -2303,6 +2432,15 @@ stage_studio:              # v7.4.0 UF-902·UF-903(D910) — 스튜디오 무대
     rise_period_sec: 31.0
     rise_phase_deg: 30
 
+# v7.4.0 back_and_forth D-0614·D-0615 — terrain3d 구간(주 무대 mercator 위에 끼우는 3D, engine/terrain3d_prep.py). 모양(높이 과장·조명·부대·글자 크기·궤도 주기·고도각)은
+# 스케치와 같은 sketch.war.terrain3d 값을 쓴다(한 곳). 여기는 본편 구간에만 있는 값. 감독 제안 값(사용자 합격 값 아님)
+stage_terrain3d:
+  tilt_sec: 2.5          # 90° 내려다보기 ↔ 규칙 고도각 기울기·방위 가속/되돌리기 시간(이징). 구간 길이 ≥ 2 × 이 값, 궤도 되돌리기는 구간 안에서 끝
+  region_factor: 3.0     # 3D 지형·텍스처 영역 폭 = 들어가는 mercator 화면 폭 × 이 값(기울였을 때 화면 위쪽까지 지형이 차게)
+  seam_sec: 1.2          # v7.4.0 D-0619 ① — 구간 들어감·나옴 이음(한 박자): 이 시간 동안 3D 바탕·부대·강·라벨이 mercator 지도 위로 녹아 들고 걷힌다(한꺼번에 튀어나옴 금지, C0)
+  label_gap_px: 3        # v7.4.0 D-0627(UF-257 "진형 씬에서 너무 글씨들이 겹치는") — 부대 이름은 블록 윗면 화면 상자 바깥(진형 바깥쪽 먼저) 이 간격에. 자리가 없으면 short 이름, 그래도 없으면 이름을 접는다(병종 그림만)
+  ground: texture        # v7.4.0 D-0619 ① — 3D 지면 = mercator relief 텍스처 색 그대로(음영은 텍스처에 이미 있음, 조명 곱하지 않음 → 경계 색조 일치). lit = 스케치 조명
+
 stage_backdrop:            # v5.1.0 back_and_forth D-0121 §B·D-0123 §1(사용자 결정 D106·D108) — 사진 배경 무대(engine/stage_backdrop.py)·backdrop 이벤트(engine/layers/backdrop.py). 설계 px(480p)
   # 사진 = 미디어 레지스트리 kind photo·rights_clear 만(C9·G4-10 — AI 생성·출처 불명 금지). 배경은 장식이라 캡션 바 없음, 크레딧은 credits.yaml media 참조.
   # 연출(LLM)이 장면마다 {type: backdrop, start: {scene_start}, end: {scene_end}, img: <mid>} 로 고른다(P8). 전환은 crossfade 만(줌 범프 금지)
@@ -2390,6 +2528,9 @@ quote_center:              # v5.4.0 정규(사용자 결정 2026-10-02 "마음�
   pair_max_w: 540
   upper: {portrait: [116, 140], text_x: 172, quote_y: 134}
   lower: {portrait: [738, 290], text_x: 682, quote_y: 284}
+  # v7.4.0 back_and_forth D-0617 ① — 고대 사료 인용(quote.source): 초상·국기 없이 큰 줄 = 우리 번역(세리프), 작은 줄 = 원문(라틴·그리스 또는 PD 영역),
+  # 맨 아래 = "저자 『작품』 locator · 역자 영역(연도, 라이선스)에서 옮김"(스케치 sketch.war.quote 카드와 같은 문구 규칙). 감독 제안 값(사용자 합격 값 아님)
+  source: {quote_y: 222, orig_size: 10.5, orig_line_h: 16, orig_max_lines: 3, orig_dy: 30, orig_alpha: 0.78, credit_size: 9.5, credit_dy: 24, credit_alpha: 0.9}
 border_glow:               # v5.4.0 정규(사용자 결정 2026-10-02 — v5.3.1 시안 승격). engine/layers/borders.draw_border_glow. 지도 무대 기본 켜짐(default_on), 끄기 = direction stage_config.mercator.border_glow: false
   # 국경선(행정구역 선 제외) 위에 옅은 빛(halo)을 상시 깔고, 짧은 빛 조각이 선을 따라 천천히 흐른다(cairo 대시 오프셋 = speed_px × t). 설계 px. 사용자 합격 값
   status: adopted
@@ -2536,6 +2677,9 @@ delivery_package:          # v7.4.0 back_and_forth D-0320(UF-177 "영상 줄때 
   tags_max_chars: 500        # 유튜브 계산: 태그 글자 + 쉼표 + 띄어쓰기 있는 태그는 따옴표 2
   hashtags_count: 3
   key_links_max: 4           # 설명문 주요 링크 수(전체 목록은 out/description_full.txt)
+  # v7.4.0 D-0634 §3-3(UF-268 "30메가 넘으면 분할해서 보내줘" · UF-269 "꼭 분할이 필요한 상황이라면 말이지") — tools/final_deliver.py.
+  # 전달본 = x264 2-pass(음성 복사)로 target_bytes 를 노린 한 파일. 그래도 max_bytes 를 넘을 때만 키프레임 경계 무재인코딩 조각(각 ≤ piece_max_bytes)
+  deliver_file: {max_bytes: 30000000, target_bytes: 29000000, piece_max_bytes: 29000000, preset: slow}
 
 bars:                      # v7.4.0 back_and_forth D-0303 §3(사용자 의견 UF-179 "주별 선거 결과 … 막대그래프로 직관적으로", DECISIONS D525) — engine/layers/bars.py. 설계 px(480p)
   # 지도 위 작은 막대 상자(이야기 안에 박힌 데이터 — 기준 작품 문법). 막대 길이 = pct/100 × 막대 폭(모든 주 같은 축척). 연출은 side·rows 만(픽셀 금지, P8)
@@ -2681,6 +2825,12 @@ genre_prompt:              # v4.4.0 D-0090 작업 1 — 장르 프롬프트 층(
     attribute_causality: "인과는 단정하지 않고 귀속한다(\"연준은 ~라고 설명했습니다\", \"~라는 분석이 있습니다\"). 경제 인과는 논쟁 사안인 경우가 많다 — 균형 원칙을 그대로 적용한다."
     numbers_per_sentence_max: "한 문장에 숫자는 {n}개 이하. 나머지 숫자는 화면(시리즈·카드·패널)이 말한다."
     forecast_attribution: "전망은 누구의 전망인지 귀속한다(\"FOMC 참가자들의 전망 중앙값\"). 점도표는 약속이 아니라 참가자별 전망임을 한 번 말한다. 가격·금리 예측을 단정하지 않는다."
+    etymology_once: "지명의 유래는 그 지명이 처음 나올 때 한 문장으로 말한다(언어·뜻). 지명 유래 레코드(toponymy.yaml)에 출처·확신도가 있는 것만 쓰고, 통설이 아니면 '~라는 설이 있습니다' 로 말한다. 출처 없는 유래는 쓰지 않는다."
+    past_tense: "지나간 전쟁은 과거 시제로 서술한다(\"~했습니다\"). 오늘의 유적·소장품을 말할 때만 현재형을 쓴다."
+    fact_sentences_per_min_max: "사실 문장은 1분에 {n}개 이하. 나머지 시간은 작품·사진·지도가 말하게 둔다."
+    art_history_line: "작품(미술·조각·주화·사본)을 보일 때마다 작가·제작 연대·소장처·왜 그렇게 만들었는지(주문자·정치적 의도·전통)를 한 문장으로 말하거나 캡션 둘째 줄로 쓴다. 문장은 미디어 레지스트리 art_history 그대로(출처 art_history_source), 지어내지 않는다. 그 시점을 그린 작품인지 후대의 묘사인지는 코드가 캡션에 붙인다."
+    source_quote: "사료 인용은 인물 발언 인용(quote)처럼 저자·작품·권·절을 밝힌다(예: 폴리비오스 『역사』 3권 117절). 영역본 문장 그대로 또는 그 번역만 쓴다. 병력·사상자 수치는 force:<id> 레코드(사료 값 + 현대 추정 범위)를 sources 에 인용한다."
+    evidence_first: "지도는 뼈대, 미술·기록·사진·영상이 살이다. 고대·근세는 그 시대 미술과 사료, 현대는 당시 사진·필름·공문서를 주된 화면 재료로 쓴다. 문장마다 지도 이동과 작품·사진·기록이 번갈아 나오고, 한 번에 여럿을 띄우지 않는다."
     # v7.4.0 back_and_forth D-0278 §4.3(E5·E7 실적 발표) — 기업 장르 스위치 셋
     company_metric_attribution: "회사가 산정한 지표(비GAAP 이익·조정 EPS·가이던스)는 회사 기준임을 밝힌다(\"회사 기준 조정 주당순이익은 …\"). 공시 숫자와 회사 산정 숫자를 섞지 않는다."
     consensus_attribution: "예상치(컨센서스)는 집계 기관과 전한 매체를 함께 밝힌다(\"LSEG 집계 예상치는 …\"). 출처가 엇갈리면 양쪽을 다 말하거나 쓰지 않는다. 예상치를 지어내지 않는다."
@@ -2729,6 +2879,10 @@ genre_prompt:              # v4.4.0 D-0090 작업 1 — 장르 프롬프트 층(
     - 전문 용어가 정의 없이 쏟아지는가
     - 투자 권유로 읽히는 표현이 있는가
   stage_grammar:           # 20 §6 — 무대별 카메라·연출 문법. 주 무대 줄이 연출·수정·검수 프롬프트에 들어간다(키 ∈ registries.stages)
+    mercator:              # v7.4.0 전쟁사 W2 — 지도 무대가 주 무대인 비기본 장르(전쟁사)의 문법. 기본 장르(지정학)는 기본 프롬프트가 이미 전제(추가 문단 0)
+      - "작전 지도: 같은 좌표계 위에서 카메라가 사건을 따라간다(diesel_road v2 의 카메라 밀도). 장면당 이동 1회, 도착 뒤 드리프트."
+      - "전장 축척으로 들어갈 때는 같은 좌표계를 확대한다(카메라 연속) — 새 캔버스를 띄우지 않는다."
+      - "이야기 안에 박힌 패널 자리에 작품·사진·기록이 선다. 문장 앵커마다 하나씩, 한꺼번에 띄우지 않는다."
     backdrop:              # v5.1.0 D-0123 §1(사용자 확인 D108)
       - "배경: 권리 기록 있는 실사진(미디어 레지스트리 photo)을 블러로 깐다. 장면(주제)이 바뀔 때만 바꾸고 연속 같은 사진은 금지, 영상 전체 서로 다른 사진 3~6장. 전환은 crossfade 만(줌 범프 금지). 사진이 없으면 지어내지 않는다."
       - "카메라: 빈 카메라 {}(이동 없음). 움직임은 배경의 느린 확대와 아일랜드 등장·전환이 만든다."
@@ -3179,6 +3333,14 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
     handoff_sec: 0.5
     handoff_types: [photo, clip, cutout]
     director_line: "인물 뱃지는 {min_hold_sec}초 이상 띄운다 — 문장 끝에서 끊지 말고 다음 문장 끝이나 장면 끝까지. 같은 장면 사진·영상으로 곧바로 넘길 때만 예외(검사 [badge-hold] hard, UF-162)."
+  # v7.4.0 back_and_forth D-0625(사용자 의견 UF-255 "군대의 진형은 중앙에 위치하게 해야 되는데 … 왼쪽 상단에 위치하더라고") — [formation-centered] hard.
+  # 전술 화면(본편 terrain3d 구간, 스케치 전쟁사 2D 전술 축척·3D 컷)에서 보이는 전 부대의 화면 상자 중심이 화면 중심에서 가로·세로 center_tol(화면 폭·높이 비율)
+  # 안, 상자 전체가 안전 영역(위 safe_top_px·좌우 safe_side_px·아래 = layout_480p.reserved_zones.subtitle.y_from 자막 자리) 안. 어긋남이 max_sec 넘게 이어지면 실패.
+  # 제외 = 구간 이음 창(stage_terrain3d.seam_sec)·전 부대가 다 나타나기 전. 궤도는 제외하지 않는다(진형 중심을 축으로 돈다). 스케치 2D 는 화면 폭 ≤ sketch_tactical_max_w_deg 만
+  # v7.4.0 back_and_forth D-0630 §2(사용자 의견 UF-261 "지도가 확대될때 해상도가 크게 낮아지네") — [basemap-upscale] hard, 모든 테마·렌더 경로.
+  # v7.4.0 D-0634(감독 02:15Z — 칸나이 v1 엔딩 카드 음악 줄에 'D-0630(UF-263)') — 공개 문안(엔딩 카드 크레딧 줄·설명문·제목·태그)에 내부 번호(결정·의견·보고·AP)가 있으면 hard
+  public_internal_id: {pattern: '(?<![A-Za-z0-9])(?:D-?\d{3,4}|UF-\d{2,4}|R-\d{3,4}|[A-Z]+-AP-\d{2,4})(?![0-9])'}
+  formation_centered: {center_tol_x: 0.10, center_tol_y: 0.10, safe_top_px: 22, safe_side_px: 8, max_sec: 0.5, step_sec: 0.25, sketch_tactical_max_w_deg: 0.5}
   card_over_panel: {min_overlap_sec: 0.3, panel_pad_px: 4, cover_types: [cascade, article, quote, primitive],
                     cover_types_on_data_panels: [photo, clip, cutout, badge],
                     # v7.4.0 back_and_forth D-0259(UF-129 미보호 경로) — 시간축 주 무대: 틀 안 시리즈 레인(레코드가 그려지는 레인) 상자를
@@ -3229,6 +3391,9 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
   # v7.4.0 back_and_forth D-0312 §1-1 — 지도·배경만 보이는 구간(아래 요소 하나도 안 보임)이 이 초 이상이면 [scene-visual-void] hard.
   # 콜드 오픈(타이틀 카드 전)·타이틀·엔딩 카드·카메라 이동(move)·dip 전환 중은 제외. provenance visual_void 에 구간 목록. 값 = 감독 제안(D-0312)
   visual_void_max_sec: 5
+  # v7.4.0 D-0634 §3-2(칸나이 v1 1:50~1:54 — 2D 컷 뒤 3D 부대가 떠오르기 전 지형만 약 4초) — 장르별 상한(초). terrain3d 구간은 부대가 반쯤 떠오른 뒤
+  # (t_in + stage_terrain3d.seam_sec / 2)부터 요소로 친다
+  visual_void_max_sec_by_genre: {war_history: 2.0}
   visual_void_step_sec: 0.1
   visual_void_types: [marker, route, flight, badge, photo, clip, cutout, article, post, quote, panel, island, cascade, primitive, series, boom, ships, tanker_loop, barrier, area, bars]   # area·bars = 중간선거 트랙 새 이벤트(2026-12-05 병합 — C7 세 곳 동시·P10)
   regression_refs:
@@ -3236,7 +3401,7 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
     fed_timeline_demo: "시간축 엔진 검증용 데모(배포 영상 아님) — 미디어 없는 순수 차트 픽스처"
   # v7.4.0 UF-903 ③(사용자 "이 테마로 할지 저 테마로 할지 고민 하지 말고") — [map-theme-legacy] hard: 지도 테마는 장르 기본값(porcelain) 하나.
   # direction stage_config.mercator.theme 이 장르 기본값과 다르면 실패 — 아래 옛 프로젝트(이 결정 전에 테마를 고정해 둔 추적 프로젝트)만 그대로 둔다
-  map_theme_legacy_projects: [china_tech_export_controls_2026, diesel_road_2026, hormuz_korea, iran_ceasefire_2026, us_midterms_2026]   # us_midterms_2026 = 2026-12-05 중간선거 트랙 병합(11-05 영상, UF-903 전에 light 고정 — 감독 결정 D515)
+  map_theme_legacy_projects: [cannae_216bc, china_tech_export_controls_2026, diesel_road_2026, hormuz_korea, iran_ceasefire_2026, us_midterms_2026]   # us_midterms_2026 = 2026-12-05 중간선거 트랙 병합(11-05 영상, UF-903 전에 light 고정 — 감독 결정 D515). cannae_216bc = 2026-12-05 전쟁사 트랙 병합(11-06 칸나이 v1, UF-903 전 전쟁사 장르 기본 relief — direction 에 relief 고정, 감독 결정 §2-4 ①)
   # v7.4.0 D-0630 §2(UF-261 "지도가 확대될때 해상도가 크게 낮아지네") — [basemap-upscale] hard. 화면 장치 px/도 ÷ 지형 원천 실효 px/도(레벨·타일 줌 256·2^z/360 중 작은 값)가 max_ratio 넘게 max_sec 넘게 이어지면 실패. step_sec 표본
   basemap_upscale: {max_ratio: 1.5, max_sec: 0.75, step_sec: 0.25}
   sea_tile_step: {step_sec: 1.0, band_px: 2, gap_px: 1, min_run_px: 30, max_step: 8.0, sea_blue_minus_red: 25, sea_erode_px: 4, ctrl_px: 6}
@@ -3304,6 +3469,10 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
     lead_sec: 0.2
     amount_units: {조: 1.0, 억: 0.0001}   # 말한 금액 → 조 단위 값(라벨 "27.6조"와 같은 축척)
     tolerance: 0.051                       # 정규화 값 비교 허용 차(0.1 단위 반올림 표기)
+  # v7.4.0 back_and_forth D-0614 ②(감독 제안 값) — terrain3d 3D 렌더 재현성: 같은 scene 을 다시 렌더한 프레임과 고정 프레임의 평균 절대 화소 차(0~255) 상한.
+  # 합성 골든(엔진 컷 md5)은 고정 프레임 fixture 로 따로 잰다 — Chromium 판이 바뀌어도 합성 골든은 흔들리지 않는다. 시험 tests/test_terrain3d_render.py(slow)
+  terrain3d_render_mad_max: 1.0
+  terrain3d_seam_mad_max: 12.0   # v7.4.0 D-0619 ① — terrain3d 구간 들어감·나옴 이음 창의 이웃 프레임 평균 절대 화소 차 상한(0~255, checks terrain3d_seam hard)
   chart_depth:
     layers_min: 3              # [chart-layers-min] hard — 아래 장르 영상의 차트 아일랜드 중 하나는 층(계열·부문·보조 계열·예상·열 확대 인셋) ≥ 이 값(UF-151 "하나의 차트에 하나의 정보만 제공하는게 아니고")
     layers_min_genres: [earnings]
@@ -3336,7 +3505,7 @@ provenance:                # 15 §3 P5
 
 sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 계층(sketch/, 엔진 레지스트리 밖) 화면 수치 SSOT. 값 = 사용자 검토본(4d9dc65 projects/*_sketch 스크립트 리터럴) 그대로(D-0140 §7 — "더 좋아 보이게" 바꾸지 않는다). 설계 px(480p), 장치 px = output_profile k 배. 사실·연출 값(좌표·시각·발표 수치·문구)은 projects/<pid>/sketch.yaml(spec). 묶음은 S0 뼈대 — S1~S3 이식 때 같은 묶음 안에 키를 더한다
   camera:
-    push_in: {missile: 0.035, campaign: 0.03}   # 숏 안 느린 푸시인 비율(줌 범프 없음). 이동은 앞 숏의 푸시인 끝 상태에서 시작(멈칫 교훈, docs/handoff/22 §2.6)
+    push_in: {missile: 0.035, campaign: 0.03, war: 0.03}   # 숏 안 느린 푸시인 비율(줌 범프 없음). 이동은 앞 숏의 푸시인 끝 상태에서 시작(멈칫 교훈, docs/handoff/22 §2.6)
     hold_min_sec: 1.0                            # 푸시인 분모 하한 max(이 값, 다음 숏 시작 − 이동 끝)
     move_min_sec: 2.4                            # 큰 줌(4배 안팎) 이동 하한(docs/handoff/22 §2.6) — 검사·스킬 안내용
   fade:
@@ -3735,6 +3904,108 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
     source_alpha: 0.85
     end: {x: 50, line_size: 10.5, note_y: 280}
     date_delay: 0.2             # 날짜가 바뀐 뒤 배지가 다시 미끄러져 들어오기까지
+  war:                     # v7.4.0 전쟁사 W3·W4(back_and_forth D-0600 §5·§6) — sketch/war 화면 수치(설계 px 480p). 값 = 구현 제안(사용자 판정 ① 전, campaign 값에서 출발)
+    terrain_dim: [0.02, 0.03, 0.05, 0.30]
+    river: {rgb: [0.42, 0.66, 0.86], w: 1.6, alpha: 0.8, label: {size: 11, font: serif, halo: 2.5, alpha: 0.8}}
+    ancient_road: {rgb: [0.86, 0.78, 0.6], w: 1.0, alpha: 0.55, dash: [4, 3]}   # AWMC 가도(D-0601 ①) — 옅은 점선
+    route: {w: 2.2, alpha: 0.85, head: 9, head_wing: 0.55, label: {size: 11.5, font: sansb, halo: 3, dy: -10}}
+    unit:
+      in_sec: 0.6
+      edge_w: 1.1
+      edge_alpha: 0.9
+      fill_alpha: 0.82
+      min_px: [10, 4]            # 블록 화면 최소 [길이, 두께] — 작전 지도 축척에서도 보이게(블록 크기는 개략)
+      wedge_ratio: 0.9           # 기병 쐐기 높이 ÷ 폭
+      turn_first_deg: 30         # v2 보정(D-0602 ⑤) — 키 사이 방위 변화가 이 값을 넘으면 앞 절반은 방위만, 뒤 절반에 폭·종심(쐐기 늘어짐 방지)
+      dot_gap_px: 5              # 코끼리 점열·경보병 점 간격
+      dot_r: 1.6
+      name: {size: 10.5, font: sansb, halo: 3, dy: 16}
+      app6_scale: 0.8            # 현대 세트 = sketch.campaign 부호를 이 배율로
+    place: {size: 11.5, font: sansm, halo: 3, alpha: 0.92, dot_r: 2.6, dx: 6, dy: 4, in_sec: 1.2}
+    toponymy: {size: 9.5, font: sans, halo: 2.5, dy: 17, alpha: 0.9}
+    # v2 보정(D-0602 ②·D-0607 §2) — 라벨 LOD: 카메라가 물러나면(화면 폭 w 도 > 값) 부대 이름은 흐려져 접히고 지명 유래 줄은 한 줄로.
+    # 접힌 수는 provenance features_drawn(lod:*)에 남는다(조용한 드롭 아님). fade = 문턱 × 이 비율 구간에서 서서히(튀지 않음)
+    lod: {unit_name_max_w: 0.3, toponymy_one_line_w: 0.3, fade_ratio: 0.25}
+    default_theme: relief      # D-0607 ③ 사용자 판정(UF-253) — 전쟁사 스케치 기본 지도 = relief. --theme 로 바꾸면 사유는 R 에
+    toponymy_wrap: {max_w: 280, max_lines: 2, dy: 12}   # v2(D-0602 ③) — 지명 유래 줄 폭 상한·줄바꿈. 넘치거나 화면 밖 = SK-W5 hard
+    lift: {rgb: [0.07, 0.08, 0.07], from_ppd: 1500, span_ppd: 2500, themes: [dark]}
+    theme_overlays: {dark: [], relief: [drainage, scale_bar]}   # 구상 컷 A(D-0604) — 테마별 지도 안 요소. dark(v1) 는 그대로
+    drainage: {rgb: [0.2, 0.42, 0.62], w: 0.6, alpha: 0.75}
+    scale_bar: {x: 22, y: 448, h: 3, target_px: 120, nice: [1, 2, 5], base: 10, exp_range: [-2, 4], rgb: [0.98, 0.97, 0.94], alpha: 0.95,
+                label: {size: 10, font: sansm, halo: 2.5, dx: 6, dy: 4, alpha: 0.95}}   # 지도 안 요소(모서리 아님) — 길이 = 카메라 축척에서 계산
+    terrain3d:                 # 구상 컷 B(D-0604 §1-B, 사용자 UF-250·251) — proposed 무대. 카메라 = 감독 제안(고도각 40°, 반경 = 전장 폭 ×1.6, 한 바퀴 60초)
+      theme: relief
+      dem_tier: K
+      texture_res: 720p
+      region_w_deg: 0.16
+      grid: 320
+      exaggeration: 4.0
+      width: 1280
+      height: 720
+      fps: 30
+      orbit_sec: 8
+      camera: {fov_deg: 35, elev_deg: 40, radius_factor: 1.6, period_sec: 60, start_az_deg: 205}
+      light: {ambient: 0.55, sun: 0.85, az: 315, el: 40}
+      sky: "#0d1218"
+      fog: [1.8, 3.2]
+      lift_m: 4
+      label_lift_m: 90
+      unit_opacity: 0.88
+      # v2(D-0605 ①③) — 부대 = 높이 있는 박스(고대 부호 윤곽 그대로: 블록·쐐기·점열) + 바닥 그림자 + 윗면 대열 기둥(고정 간격, 병력 비례 아님) + 병종 빌보드
+      unit_height_m: 110         # 박스 높이(개략 표현 — 실제 대열 높이가 아니다)
+      shadow_offset_m: 70        # 바닥 그림자 = 해 반대쪽으로 이만큼
+      dot_r_m: 28                # 점열(투석병·코끼리 = ×2) 기둥 반지름
+      rank: {gap_m: 70, post_h_m: 22, post_w_m: 12, max_posts: 600}
+      glyph_px: 30               # 병종 빌보드 높이(화면 px, 1280×720)
+      river_w_m: 14
+      text: {unit: 19, place: 20}
+      halo: "rgba(10,12,16,0.85)"   # v2(D-0602 ④) — 전술 축척(화면 ppd ≥ from)에서 평탄한 땅이 검게 묻히지 않게 바탕을 더한다(OPERATOR_ADD)
+      # v7.4.0 back_and_forth D-0630 §1(사용자 의견 UF-260 "진형에 대한 렌더링은 본 편에서는 더 고급지게") — 마감. 과장 금지(장난감 광택·과장 그림자·움직이는 장식 없음, C0).
+      # 빛 방향 = light.az(315°, relief 지형 음영과 같은 쪽). 값 = 감독 방향 구현값(사용자 합격 값 아님). 스케치·본편 같은 키(view.html)
+      finish:
+        supersample: 2            # 3D 화면을 이 배로 그려 LANCZOS 로 줄인다(가장자리 계단 없앰) — supersample_min 아래면 규칙 오류·시험 실패
+        supersample_min: 2
+        bevel_m: 8                # 블록 윗변 경사(빛 받는 모서리) — 바닥 윤곽은 그대로(bevelOffset)
+        bevel_segments: 2
+        rim_alpha: 0.32           # 해를 보는 변만 은은한 모서리 빛(옛 rim = 모든 변 0.5)
+        shadow_layers: 8          # 접지 그림자 = 둥글게 퍼진 여러 겹(부드러운 가장자리)
+        shadow_spread_m: 22
+        shadow_alpha: 0.38        # 겹 합 알파(옛 한 겹 0.35)
+        color_sat: 0.86           # 진영색 채도 × — relief 바탕과 어울리게(붉음·푸름 구분 유지, 대비 검사)
+        color_value: 0.96         # 진영색 명도 ×
+    place_now: {size: 9, font: sans, halo: 2.5, dy: 29, alpha: 0.75}
+    legend: {x: 18, y: 396, row_dy: 18, chip: [12, 8], chip_dy: -7, label_dx: 18, bg: [-8, -16, 170, 8], radius: 5, alpha: 0.78,
+             label: {size: 11, font: sansm, halo: 0}}
+    card:                       # 증거 층 카드(작품·사진·기록) — 지도 위 한쪽 자리, 문장 앵커마다 하나
+      w: 300
+      clip_px_w: 320            # 기록 영상 카드 — 구간 프레임을 이 폭으로 풀어 둔다(archive.org 512kb 파생본 원폭 320 — 키워 지어내지 않는다)
+      y: 66
+      x_left: 26
+      x_right_margin: 26
+      in_sec: 0.9
+      out_sec: 0.9
+      rise_px: 10
+      max_img_h: 250
+      dim_alpha: 0.35           # 카드가 떠 있을 때 지도 누름
+      art: {size: 10, font: sans, halo: 0, dy: 14, alpha: 0.92}   # 미술사 한 문장(레코드 art_history) — 캡션 바 아래
+      art_lines: 2
+      art_pad: 8
+      art_bg_alpha: 0.86
+    quote:                      # 사료 인용 카드(저자·작품·권·절)
+      w: 560
+      y: 300
+      pad: 16
+      in_sec: 1.0
+      out_sec: 1.0
+      bg_alpha: 0.86
+      bar_w: 3
+      text: {size: 15, font: serifb, halo: 0, dy: 26}
+      text_lines: 3
+      original: {size: 9.5, font: serif, halo: 0, dy: 18, alpha: 0.75}
+      locator: {size: 10, font: sansm, halo: 0, dy: 20, alpha: 0.9}   # 『』 글리프가 있는 글꼴
+    end: {x: 50, line_size: 10, note_y: 330}   # 엔딩 자료 6줄까지(작품·가도 출처가 늘었다)
+    date_delay: 0.2
+    source_alpha: 0.85
   checks:                  # 스케치 결정적 검사(sketch/common/checks.py, D-0140 §4) — 값 결정 D-0141(R-0174 실측)
     max_dlogw_per_frame: 0.07    # SK-C1 연속 프레임 |Δ ln w| — 하드 컷·대점프(검토본 최대 0.0623)
     max_d2logw_per_frame: 0.01   # SK-C1 |Δ² ln w|, |Δ² x|/w, |Δ² y|/w — 멈칫(0.03 대) 차단, 검토본 ≤ 0.004
@@ -3743,7 +4014,88 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
     georef_city_deg: 0.07        # SK-G1 도시 검산 — spec fronts.city_check 도시와 가장 가까운 참고 SVG 원 기호(정합 변환) 거리 상한(천왕성 스탈린그라드 0.0645 = 지도 기호 배치 차·칼라치 0.0348, D-0147 A)
     horizon_tol_km: 0.5          # SK-H6 패널 값(정수 km 반올림) 허용 폭
     label_overlap_px: 0          # SK-C2 새 라벨 예약 상자 겹침(warning)
+    c2_exclude_unnamed_units: true   # v7.4.0 D-0610 ③ — 이름 없는 부대 블록끼리 맞닿은 것은 SK-C2 에서 뺀다(진형이 붙은 것은 사실, 결함 아님). 제외 프레임 수는 provenance approximations 에. SK-W6 입력은 그대로
     seam_px: 12.5                # 2D → 3D 이음새 회귀 임계(설계 px) — 첫 3D 프레임과 2D 마지막 프레임의 발사점·착탄점 화면 좌표 차. 검토본 실측 11.7 + 여유(D-0144: 메르카토르 대 방위 등거리 본질 차, 근본 해결은 본편 globe 무대의 투영 혼합)
     pocket_sliver_ratio: 1.0e-3    # SK-G2 — make_valid 뒤 가장 큰 다각형 밖 조각 면적 ÷ 전체 ≤ 이 값이면 통과 + warning(검토본 시가 점 맞물림 조각 2.6e-5·5.2e-5, D-0146)
     approx_note_end_gap_sec: 1.0   # SK-H5(전황) — '개략' 출처 줄이 엔딩 카드 시작보다 이만큼 먼저 끝나도 된다(검토본 52.0 / 엔딩 53.0)
     approx_word: "개략"          # SK-H5 approx 층이 설명되는 동안 출처 줄·엔딩 자료 카드에 있어야 하는 낱말
+
+war_history:               # v7.4.0 전쟁사 트랙 W2(back_and_forth D-0600 §2·§4, D-0337 사용자 결정 UF-206, D-0307 §2·§3, UF-150). 값 = 감독 제안(사용자 합격 값 아님, D701)
+  # 시대 부호 세트 — 영상 날짜(원고 문장 날짜의 첫 해)가 세트를 정하고 한 영상에 한 세트([symbol-set-mixed] hard)
+  symbol_sets:
+    # v2(D-0605 ③, UF-252) — 고대 세트 = 병종 분류. shapes = 지도 위 모양(block 사각·wedge 쐐기·triangle·dots 점열·big_dots·app6),
+    # glyphs = 병종 픽토그램 이름(engine.glyphs.arms.GLYPHS, 레지스트리 — 없는 이름 = 오류 P10). 분류 근거(사료 절)는 spec 주석에
+    ancient:
+      units: [heavy_inf, light_inf, heavy_cav, light_cav, skirmisher, elephant]   # 중무장보병·경무장보병·중기병·경기병·투석·투창병·코끼리
+      shapes: {heavy_inf: block, light_inf: block, heavy_cav: wedge, light_cav: wedge, skirmisher: dots, elephant: big_dots}
+      glyphs: {heavy_inf: heavy_inf, light_inf: light_inf, heavy_cav: heavy_cav, light_cav: light_cav, skirmisher: skirmisher, elephant: elephant}
+      faction_tokens: 2
+    early_modern:
+      units: [regiment_block, artillery_triangle, cavalry_wedge]
+      shapes: {regiment_block: block, artillery_triangle: triangle, cavalry_wedge: wedge}
+      faction_tokens: 2
+    modern:
+      units: [app6_inf, app6_arm, app6_cav]   # APP-6 약식 = sketch.campaign 부호(echelon·arm)
+      shapes: {app6_inf: app6, app6_arm: app6, app6_cav: app6}
+      faction_tokens: 2
+    # 입체감(D-0605 ①) — 2D 블록 = 아래·오른쪽 단면 + 바닥 그림자 + 위 모서리 밝은 선. 설계 px 480p. 값 = 감독 제안
+    depth:
+      side_ratio: 0.12          # 단면 두께 = 블록 화면 높이(정면 폭·종심 중 짧은 쪽) × 이 값
+      side_min_px: 1.5          # 단면 두께 하한(작전 지도 축척 블록)
+      side_dark: 0.55           # 단면 색 = 진영색 × 이 값
+      top_alpha: 1.0            # 윗면 불투명(단면이 비치지 않게)
+      shadow_alpha: 0.35
+      shadow_px: [3, 3]         # 바닥 그림자 오프셋(오른쪽·아래)
+      rim_alpha: 0.5            # 위 모서리(빛 쪽 = 왼쪽·위를 보는 변) 밝은 선
+      rim_w: 0.9
+    # 대열 격자(D-0605 ① 권고) — 블록당 고정 밀도. 병력 수에 비례하지 않는다(숫자를 암시하지 않는다, 수치 정직성 G4)
+    rank_grid:
+      shapes: [block, wedge]
+      gap_px: 3.2               # 줄 간격(화면 px 고정 — 블록 크기가 커져도 줄 수 = 크기 ÷ 간격, 병력과 무관)
+      max_lines: 6
+      w: 0.6
+      alpha: 0.4
+      inset: 0.18               # 블록 가장자리에서 들인 비율
+    glyph: {size_px: 15, halo_px: 1.4, halo_rgb: [0.05, 0.06, 0.08], alpha: 0.95, dy: -4}   # 병종 픽토그램(블록 가운데에서 dy 위 — 이름 줄과 안 겹치게, 단색 흰 + 어두운 테두리)
+  symbol_set_by_year: {ancient_max: 1500, early_modern_max: 1850}   # ≤1500 ancient, 1501~1850 early_modern, ≥1851 modern(역사 표기 연도, 기원전은 ancient)
+  faction_badge:
+    tokens: [ru, us]
+    name_from: spec   # 현대 국기 대신 코드 조판 진영명 + 색 토큰(registries.accents). 휘장을 지어내지 않는다
+    # v2(D-0605 ②·D-0606 A) — 진영 휘장 = 유물 근거 재작도만(assets/emblems/registry.json reconstructions, engine.glyphs.emblems).
+    # 휘장 없는 진영은 spec emblem_absent_reason 필수(비대칭 사유 기록). 범례 칩 옆 + 블록 위 작게(픽토그램보다 작게). 설계 px 480p
+    emblem: {legend_px: 13, legend_dx: 16, legend_dy: -4, block_px: 9, block_dx: 11, block_dy: -9, alpha: 0.95, halo_px: 1.0,
+             note: {size: 8.5, font: sans, halo: 0, alpha: 0.75, dy: 13},   # note = 범례 아래 "…재현" 라벨 줄(코드 조판)
+             badge_frac: 1.3, badge_ink: [0.13, 0.12, 0.11]}   # D-0608 §1-3 — 본편 지도 뱃지(kind emblem + emblem 재작도): 밝은 원 안 짙은 잉크, 높이 = R × badge_frac
+  period_art:
+    contemporary_gap_years: 150   # |제작 연대 − 사건 연대| ≤ 이 값 = 당대 묘사, 넘으면 후대의 묘사(제작 연대)
+    art_history_line: true        # 작품마다 작가·연대·소장처·제작 의도 한 문장(레코드 art_history + art_history_source)
+    labels:                       # 캡션 바 라벨 줄 문구(코드 조판). {created} = 제작 연대 뱃지 문구(schemas.era_date.badge_text)
+      contemporary: "당대 묘사"
+      later: "후대의 묘사({created})"
+      probable_template: "{subject}{ro} 추정되는 {caption}"   # identification probable·disputed 면 캡션을 이 꼴로(예: "한니발로 추정되는 대리석 흉상"). {ro} = 로/으로(받침)
+      sep: " · "
+  evidence:
+    # 증거 층(UF-150 필수) — 시대별 필수 층. 한 층은 대안(|)의 하나 이상이 영상에 쓰여야 한다([evidence-layer-missing] hard)
+    required_layers:
+      ancient:      [period_art, site, toponymy]
+      early_modern: [period_art, "site|document", toponymy]
+      modern:       ["photo|clip", document, toponymy]
+    by_era:       # 화면 재료(D-0337 §1) — 장르 프롬프트 줄
+      ancient: "회화·조각·모자이크·도기·주화·부조·사본 삽화 + 사료 인용(저자·권·절, PD 영역본)"
+      early_modern: "회화·판화·사본 삽화·당시 지도 + 사료·명령서 인용"
+      modern: "당시 사진·필름·보도 영상·공문서 스캔·당시 지도 원본 + 기록(부대 일지·명령서·결의문)"
+    toponymy_confidence: [통설, 이설, 미상]
+    toponymy_label_max_chars: 24   # v7.4.0 D-0619 ③ — 지도 핀 아래 지명 유래 줄 글자 수 상한. 넘으면 레코드 label(짧은 줄) 필수, 긴 뜻풀이는 내레이션 몫. 확신도 꼬리말은 화면에 쓰지 않는다(D85)
+  casualty:
+    band_required: true           # 병력·사상자 = 사료 귀속(ancient_text) + 범위 띠. 현대 추정(modern_estimate)을 열람할 수 없으면 사료 간 범위(ancient_range) 허용 — provenance 에 kind 기록(D-0610 ①)
+    band_labels:                  # 띠 라벨 문구(코드가 kind 로 고른다). ancient_range 에 "현대 추정" 이라는 말을 쓰지 않는다
+      ancient_range: "사료마다 다르다 — {low_label} {low}~{high_label} {high}"
+      modern_estimate: "현대 추정 {low}~{high}"
+    trigger_words: [병력, 전사, 사망, 사상자, 포로, 전사자, 군사]   # 이 낱말 + 숫자가 든 문장은 force 레코드를 sources 에 인용([casualty-unsourced] hard)
+  media_tags: {period_art: ARTWORK, document: DOCUMENT}   # 사진 비트 왼쪽 위 태그(사진은 PHOTO 그대로)
+  rights:
+    allowed_licenses: [Public domain, Public Domain Mark, PD-Art, United States Government Work, CC0, CC BY 2.0, CC BY 2.5, CC BY 3.0, CC BY 4.0]   # 화면에 쓰는 작품·사진·기록(D-0600 §2-5). CC BY-SA 는 참고 작전도 정합(저장 안 함)에만
+    # v2(D-0606 §2, RIGHTS-AP-001) — 사진 라이선스 ≠ 유물 라이선스. 레코드 photo_license(화면 판정) 와 Commons 파일 페이지 라이선스 분류(license_tags,
+    # sketch.war.fetch 가 자동 기록)를 대조해 다르면 [license-mismatch] hard. work_age_tags = 유물(작품)의 나이로 붙는 PD 분류(사진 라이선스 아님)
+    work_age_tags: [PD-old, PD Old, PD-Art, CC-PD-Mark, PD-US-expired, PD France]
+    disallowed_tags: [CC-BY-SA, GFDL, CC-BY-NC, CC-BY-ND]

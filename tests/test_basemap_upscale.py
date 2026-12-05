@@ -2,7 +2,7 @@
 
 - 판정 함수 basemap_upscale_runs: 늘림 배율 > max_ratio 가 max_sec 넘게 이어질 때만 실패(줌 이동 중 잠깐은 허용).
 - MercatorStage.tier_plan·upscale_ratio: 그리기와 검사가 같은 함수. 실효 원천 ppd = 고른 레벨과 타일 줌 고유 해상도(256·2^z/360) 중 작은 값.
-- 콘티 판 v2 칸나이 실측: 3도 폭 6.8배·1.75도 12배(W 40ppd) — 실패. 기본(v3) 블렌딩은 그대로(골든 불변). 전파 묶음(D-0634 D755) — 겹친 티어 relative 블렌딩은 담지 않는다.
+- 콘티 판 v2 칸나이 실측: 3도 폭 6.8배·1.75도 12배(W 40ppd) — 실패. 기본(v3) 블렌딩은 그대로(골든 불변), blend: relative 는 아래 층 대비 비율로 이음.
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from engine.checks import QA, basemap_upscale_runs
 from engine.stage import MercatorStage
 
 W = {"lon0": -10.0, "lon1": 30.0, "lat0": 28.0, "lat1": 49.0, "ppd": 40, "z": 6, "levels": [40, 20, 10]}
-I = {"lon0": -1.6, "lon1": 23.5, "lat0": 36.1, "lat1": 46.6, "ppd": 120, "z": 8, "levels": [120, 60, 30]}
-A = {"lon0": 11.6, "lon1": 19.7, "lat0": 39.6, "lat1": 43.2, "ppd": 360, "z": 10, "levels": [360, 180, 90]}
+I = {"lon0": -1.6, "lon1": 23.5, "lat0": 36.1, "lat1": 46.6, "ppd": 120, "z": 8, "levels": [120, 60, 30], "blend": "relative"}
+A = {"lon0": 11.6, "lon1": 19.7, "lat0": 39.6, "lat1": 43.2, "ppd": 360, "z": 10, "levels": [360, 180, 90], "blend": "relative"}
 G = {"lon0": 15.5, "lon1": 16.7, "lat0": 40.9, "lat1": 41.75, "ppd": 1200, "z": 11, "levels": [1200, 600, 300]}
 
 
@@ -56,6 +56,13 @@ class StageRatioTest(unittest.TestCase):
         low_z = dict(A, z=7)   # 레벨 360 이어도 z7 타일 고유 해상도 91 px/도 — 늘림
         st2 = _stage({"W": W, "A": low_z})
         self.assertGreater(st2.upscale_ratio(_view(st2, 15.6, 41.4, 3.1))[0], QA.basemap_upscale.max_ratio)
+
+    def test_relative_blend_is_gradual(self) -> None:
+        """겹친 티어 사슬(W 40 → I 120 → A 360): 아래 층이 모자라기 전(비율 0.8)에 안에 들고 1.2 까지 천천히 섞인다."""
+        st = _stage({"W": W, "I": I, "A": A})
+        alphas = [dict((n, a) for n, a, _ in st.tier_plan(_view(st, 15.6, 41.4, w))).get("A", 0.0) for w in (8.0, 7.4, 6.8, 6.2, 5.6, 5.0)]
+        self.assertEqual(alphas, sorted(alphas))   # 확대할수록 커진다
+        self.assertTrue(any(0.05 < a < 0.95 for a in alphas))   # 한 프레임에 0 → 1 로 튀지 않는다
 
     def test_v3_blend_unchanged(self) -> None:
         """기본 티어는 옛 규칙 smooth((설계 ppd − 26)/18) 그대로(골든 불변)."""

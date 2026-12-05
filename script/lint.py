@@ -39,6 +39,8 @@ import cairo
 from pydantic import BaseModel, ConfigDict
 
 from rules import load_rules
+from schemas.era_date import EraDate, is_era_date, parse_era_date
+from schemas.war_history import FORCE_PREFIX
 from script.schema import Scene, Script
 
 Severity = Literal["error", "warning"]
@@ -412,15 +414,13 @@ def ends_present(text: str) -> bool:
     return True
 
 
-def badge_day(d: str) -> "datetime.date":
-    """날짜 배지 문자열(YYYY / YYYY.MM / YYYY.MM.DD) → 날짜(빠진 월·일 = 1)."""
-    import datetime  # noqa: PLC0415
-
-    p = [int(x) for x in d.split(".")]
-    return datetime.date(p[0], p[1] if len(p) > 1 else 1, p[2] if len(p) > 2 else 1)
+def badge_day(d: str) -> "EraDate":
+    """날짜 배지 문자열(rules script_schema.date_formats) → EraDate(정렬·간격은 연속 일수, 빠진 월·일 = 1, 기간은 시작점).
+    v7.4.0 전쟁사 W1 — 기원전 날짜는 datetime.date 로 못 담으므로 파서는 schemas.era_date 하나."""
+    return parse_era_date(d)
 
 
-def scene_day(sc: "Scene") -> "datetime.date":
+def scene_day(sc: "Scene") -> "EraDate":
     """장면 대표 날짜 — 문장 날짜 중앙값(짝수면 앞쪽 가운데)."""
     ds = sorted(badge_day(s.date) for s in sc.sentences)
     return ds[(len(ds) - 1) // 2]
@@ -437,12 +437,35 @@ def transition_points(script: Script) -> list[tuple[int, list[str], str]]:
         if pa.stage and pb.stage and pa.stage != pb.stage:
             kind.append("stage")
             why.append(f"무대 {pa.stage}→{pb.stage}")
-        days = abs((scene_day(pb) - scene_day(pa)).days)
+        days = abs(scene_day(pa).days_to(scene_day(pb)))
         if days >= jd:
             kind.append("date_jump")
-            why.append(f"장면 날짜 {scene_day(pa)}→{scene_day(pb)}({days}일)")
+            why.append(f"장면 날짜 {scene_day(pa).iso()}→{scene_day(pb).iso()}({days}일)")
         if kind:
             out.append((i, kind, ", ".join(why)))
+    return out
+
+
+def repeat_issues(script: Script) -> list[LintIssue]:
+    """v7.4.0 D-0608(D-0609 §1-2) — 흐름 반복 경고.
+    [attribution-repeat] 귀속 표지(script_schema.attribution_markers) 문장이 1분 창(글자 수 추정, script.media_table.CHARS_PER_MIN)에
+    attribution_repeat_max_per_min 을 넘는다(가장 붐비는 창 하나만).
+    (전쟁사 브랜치의 [connective-repeat] 경고 — 연달아 connective_repeat_max — 는 2026-12-05 병합 때 뺐다. main 의 D-1007(UF-303)
+    connective_issues 가 같은 이름의 오류[재등장 간격 connective_repeat_gap]로 정본이다.)"""
+    from script.media_table import CHARS_PER_MIN  # noqa: PLC0415 — media_table 이 lint 를 쓰지 않아 순환 없음
+
+    r = load_rules()
+    sg, markers = r.script_grammar, r.script_schema.attribution_markers
+    flat = [(f"{sc.id}_{k}", s) for sc in script.scenes for k, s in enumerate(sc.sentences)]
+    out: list[LintIssue] = []
+    t, starts = 0.0, []
+    for sid, s in flat:
+        starts.append((t, sid, any(m.lower() in s.text.lower() for m in markers)))
+        t += len(s.tts or s.text) / CHARS_PER_MIN * 60
+    worst = max(((sum(1 for u, _, a in starts if a and t0 <= u < t0 + 60), sid) for t0, sid, _ in starts), default=(0, "-"))
+    if worst[0] > sg.attribution_repeat_max_per_min:
+        out.append(LintIssue(kind="attribution-repeat", severity="warning", sid=worst[1], text="",
+                             detail=f"귀속 문장이 1분 안에 {worst[0]}개 > {sg.attribution_repeat_max_per_min} — 귀속을 묶거나 평서로(script_grammar)"))
     return out
 
 
@@ -460,10 +483,10 @@ def transition_issues(script: Script) -> list[LintIssue]:
     for sc in script.scenes:
         mid = scene_day(sc)
         for k, s in enumerate(sc.sentences):
-            gap = abs((badge_day(s.date) - mid).days)
+            gap = abs(mid.days_to(badge_day(s.date)))
             if gap >= T.in_scene_jump_days and s.role != "background":
                 out.append(LintIssue(kind="transition-in-scene", severity="warning", sid=f"{sc.id}_{k}", text=s.text,
-                                     detail=f"장면 {sc.id} 날짜 {mid} 와 {gap}일 떨어진 문장 — 회고·배경이면 role: background, 아니면 장면을 나누고 bridge 로(D-0230 §2)"))
+                                     detail=f"장면 {sc.id} 날짜 {mid.iso()} 와 {gap}일 떨어진 문장 — 회고·배경이면 role: background, 아니면 장면을 나누고 bridge 로(D-0230 §2)"))
     return out
 
 
@@ -637,7 +660,8 @@ def lint(script: Script, claims: "dict[str, str] | None" = None, *, check_source
                 elif refs:
                     for msg in check_series_sentence(s.text, s.date, refs):
                         add("series-value-mismatch", "error", msg)
-                unknown = [c for c in s.sources if not is_series_ref(c) and (claims is None or c not in claims)]
+                unknown = [c for c in s.sources if not is_series_ref(c) and not c.startswith(FORCE_PREFIX)   # force:<id> = 병력·사상자 레코드(v7.4.0 전쟁사 W2, 검사는 war_history_issues)
+                           and (claims is None or c not in claims)]
                 if unknown:
                     add("source-unknown", "error", f"claims.json 밖 id {unknown}" if claims is not None else
                         f"claims.json 이 없다 — sources {unknown} 를 확인할 수 없다(18 §3-6)")
@@ -677,15 +701,36 @@ def lint(script: Script, claims: "dict[str, str] | None" = None, *, check_source
             spoken_ref = next((n for n in r.source_note.spoken_names if n in s.text), None)
             if spoken_ref:   # v5.6.0 — 참조 출처는 화면 아래 링크로(rules source_note), 내레이션에서 말하지 않는다
                 add("reference-in-narration", "error", f"'{spoken_ref}' — 참조 출처는 내레이션에서 말하지 않는다(화면 출처 표기 source_note)")
-            if s.date[:4].isdigit() and script.date[:4].isdigit() and int(s.date[:4]) < int(script.date[:4]) and ends_present(s.text):
+            if is_era_date(script.date) and badge_day(s.date).astronomical_year < badge_day(script.date).astronomical_year \
+                    and ends_present(s.text):
                 add("tense-present", "warning", f"{s.date} 의 일인데 현재형으로 끝남 — 과거의 사건·상태는 과거형으로(script_grammar)")
     out += transition_issues(script)   # v7.4.0 D-0229 §2.2(UF-105)·D-0230
+    out += repeat_issues(script)       # v7.4.0 D-0608(D-0609 §1-2) — [attribution-repeat] 경고
     out += vocab_issues(script)        # v7.4.0 D-0229 §2.8(UF-108·114)
     out += act_frame_issues(script)    # v7.4.0 D-0229 §2.9(UF-104·115)
     out += tensification_issues(script)   # v7.4.0 D-0246(UF-127)
     out += homograph_issues(script)       # v7.4.0 UF-176(UF-127 재발) — 명사 + 조사 '가' 가 다른 낱말과 글자가 같은 자리
     out += connective_issues(script)   # v7.4.0 D-1007 §2(UF-303) — 첫머리 접속어 상한·반복 간격
     return LintReport(issues=out)
+
+
+def war_history_issues(proj: Path, script: Script) -> list[LintIssue]:
+    """v7.4.0 전쟁사 W2(D-0600 §2-6) — 장르 war_history 원고의 [casualty-unsourced] 오류(병력·사상자 수치 = force 레코드 인용).
+    엔진 검사 casualty_unsourced 와 같은 함수(schemas.war_history.casualty_unsourced)."""
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    import yaml  # noqa: PLC0415
+
+    from genres.load import project_genre  # noqa: PLC0415
+    from schemas.data_models import ForceFiguresFile  # noqa: PLC0415
+    from schemas.war_history import casualty_unsourced  # noqa: PLC0415
+
+    if project_genre(proj)[0].genre != "war_history":
+        return []
+    fp = proj / "forces.yaml"
+    forces = ForceFiguresFile.model_validate(yaml.safe_load(fp.read_text(encoding="utf-8"))) if fp.exists() else None
+    rows = [SimpleNamespace(sid=f"{sc.id}_{k}", text=s.text, sources=s.sources) for sc in script.scenes for k, s in enumerate(sc.sentences)]
+    return [LintIssue(kind="casualty-unsourced", severity="error", sid=m.split()[1], text="", detail=m) for m in casualty_unsourced(rows, forces)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -710,6 +755,7 @@ def main(argv: list[str] | None = None) -> int:
         from script.slop import project_slop  # noqa: PLC0415 — v7.4.0 D-0281(UF-145) 원고 밖 화면 문자열·검토 문서도 같은 패턴, 면제 없음
 
         rep.issues += [LintIssue(kind="slop", severity="error", sid=where, detail=pat, text=txt) for where, txt, pat in project_slop(path.parent)]
+        rep.issues += war_history_issues(path.parent, script)   # v7.4.0 전쟁사 W2 — [casualty-unsourced](면제 없음)
         labels = check_project_labels(path.parent, script)   # 도시어가 있으면 라벨 재계산·대조(D-0043 §3)
         arts = {"script": str(path)}
         if labels is not None:

@@ -64,7 +64,8 @@ class FloorTest(unittest.TestCase):
         for k, t in av.items():
             self.assertIsNotNone(t.measured, k)
             if t.floor_waiver is None:   # 면제 곡(사용자 결정, UF-910)은 test_user_track_registered 가 본다
-                self.assertEqual(floor_failures(t.measured), [], k)
+                for g in (t.genres or [None]):   # v7.4.0 D-0626 — 장르 몫 곡(genres)은 그 장르 하한(UF-256, 전쟁사 트랙 병합 2026-12-05)
+                    self.assertEqual(floor_failures(t.measured, g), [], k)
 
     def test_rejected_candidates_fail_floor(self) -> None:
         """불합격 2~4위 실측(조사 세션 0~360초) — 박 명확도·온셋에서 걸린다."""

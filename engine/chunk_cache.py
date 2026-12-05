@@ -183,9 +183,32 @@ def slice_key(P: "Project", s: int, e: int, fps: int) -> str:  # noqa: N803
     cards = [c.model_dump() for c in P.plan.cards if c.t0 <= b and c.t1 >= a]
     cams = np.ascontiguousarray(np.asarray(P.cams[s:e]))
     body = json.dumps({"events": evs, "sentences": [x.model_dump() for x in sents], "align": align, "cards": cards,
-                       "labels": label_plan_slice(P, a, b)},
+                       "labels": label_plan_slice(P, a, b), "terrain3d": terrain3d_slice(P, s, e)},
                       sort_keys=True, default=_jsonable).encode()
     return _sha(body + cams.tobytes())
+
+
+def terrain3d_slice(P: "Project", s: int, e: int) -> "list | None":  # noqa: N803
+    """조각 [s, e) 에 걸치는 terrain3d 미리 렌더 구간(v7.4.0 D-0615)의 지문 — manifest 바이트 + 프레임 파일 크기·mtime.
+    프레임은 프로젝트 prev/ 아래라 assets_manifest 밖이고, 같은 입력 지문으로 다시 그려도(렌더러·마감 변경) 화소가 바뀔 수 있다
+    → 걸치는 구간의 실물 지문을 키에 넣는다(main 병합 2026-12-05). 구간 없음 = None."""
+    segs = (getattr(getattr(P, "R", None), "cache", None) or {}).get("terrain3d_frames")
+    if not segs:
+        return None
+    out = []
+    for sg in segs:
+        if sg.i1 <= s or sg.i0 >= e:
+            continue
+        h = hashlib.sha1()
+        man = sg.dir / "manifest.json"
+        if man.is_file():
+            h.update(man.read_bytes())
+        for f in sorted((sg.dir / "frames").glob("*")):
+            if f.is_file():
+                st = f.stat()
+                h.update(f"{f.name}|{st.st_size}|{st.st_mtime_ns}\n".encode())
+        out.append([sg.sid, sg.i0, sg.i1, h.hexdigest()])
+    return out or None
 
 
 def label_plan_slice(P: "Project", a: float, b: float) -> "dict | None":  # noqa: N803

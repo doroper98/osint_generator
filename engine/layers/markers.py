@@ -348,7 +348,13 @@ def draw_marker(ctx: cairo.Context, R: RenderCtx, view: View, t: float, e: dict)
         ctx.set_source_rgba(*col, (SKIN.marker.pulse_alpha if sk else 0.5) * (1 - f) * a)
         ctx.set_line_width(1.3)
         ctx.stroke()
-    if sk:
+    if e.get("glyph"):   # v7.4.0 D-0608 §1-3 — 병종 픽토그램(전쟁사). 크기·테두리 = rules war_history.symbol_sets.glyph, 색 = 마커 글자색, 테두리 = 지도 글자 halo
+        from engine.glyphs.arms import draw_glyph  # noqa: PLC0415
+
+        G = load_rules().war_history.symbol_sets.glyph  # noqa: N806
+        draw_glyph(ctx, e["glyph"], x, y, G.size_px, col, G.alpha * a * ease_out(lt / MOTION["marker_icon_pop_sec"]),
+                   halo if halo is not None else G.halo_rgb, G.halo_px)
+    elif sk:
         skin_pin(ctx, x, y, lt, a, bool(e.get("hl")), e.get("icon") or "dot")
     else:
         icon(ctx, e.get("icon") or "dot", x, y, col, a * ease_out(lt / MOTION["marker_icon_pop_sec"]))

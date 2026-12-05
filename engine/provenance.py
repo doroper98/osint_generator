@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from engine.camera import CamKey
-from engine.refs import emblem_ids
+from engine.refs import emblem_ids, recon_emblem_ids, walk_dicts
 from rules import load_rules, rules_hash
 from script.schema import Plan
 
@@ -227,7 +227,14 @@ def emblem_usage(events: list[dict], emblem_flag: Callable[[str], str | None]) -
     reg = load_emblem_registry().emblems
     exc = {i: {"user_exception": reg[i].user_exception, "scope": reg[i].exception_scope} for i in sorted(used)
            if i in reg and reg[i].user_exception is not None}
-    return {"used": sorted(used), "flag_fallback": dict(sorted(fallback.items())), **({"rights_exceptions": exc} if exc else {})}
+    out = {"used": sorted(used), "flag_fallback": dict(sorted(fallback.items())), **({"rights_exceptions": exc} if exc else {})}
+    recon = sorted({k for e in events for k in recon_emblem_ids(e)})   # v7.4.0 D-0608 §1-3 — 재작도 휘장(쓴 영상만 키가 생긴다, P5)
+    glyphs = sorted({d["glyph"] for e in events for d in walk_dicts(e) if d.get("type") == "marker" and d.get("glyph")})
+    if recon:
+        out["reconstructed"] = recon
+    if glyphs:
+        out["marker_glyphs"] = glyphs
+    return out
 
 
 def build(plan: Plan, keys: list[CamKey], events: list[dict], repo_version: str, stages: dict[str, bool],

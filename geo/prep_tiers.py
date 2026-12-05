@@ -84,7 +84,7 @@ def tile_path(tiles_dir: Path, z: int, x: int, y: int) -> Path:
 
 
 def sea_spec(T: TierSpec) -> "TierSpec | None":  # noqa: N803
-    """바다 수심 원천 티어(v7.4.0 D-0634 §2, RENDER-AP-040) — T.z 가 rules geo.sea_bathymetry_max_z 보다 높으면 같은 상자·그 줌. 아니면 None."""
+    """바다 수심 원천 티어(v7.4.0 D-0634 §2, RENDER-AP-048) — T.z 가 rules geo.sea_bathymetry_max_z 보다 높으면 같은 상자·그 줌. 아니면 None."""
     mz = load_rules().geo.sea_bathymetry_max_z
     if mz is None or T.z <= mz:
         return None
