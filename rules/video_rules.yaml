@@ -504,6 +504,12 @@ camera:                    # v3.3.0 D-0056 — 카메라 자동화 보조(05 §7
   static_max_sec: 20
   static_eps: {w_rel: 0.01, center_rel: 0.005}
   drift_speed_max: {pan_w_per_sec: 0.02, zoom_per_sec: 0.01}
+  # v7.4.0 사용자 의견 UF-920(D936 — "지도가 멈춰있으면 안된다고 했잖아. 계속 천천히 움직여야해. 지루함이 없어야 한다는거지") — 지도의 느린 연속 흐름.
+  # 카메라 키(이동·컷) 위에 영상 전역 시각 t 만의 함수로 더한다(무작위 없음 — 같은 t = 같은 화면, 스튜디오 무대 drift 와 같은 원리 UF-904):
+  # 중심이 화면 폭 × pan_ratio 반지름의 원 궤도를 pan_period_sec 에 한 바퀴(속도가 0 이 되는 순간이 없다), 폭이 ± zoom_ratio 로 zoom_period_sec 주기의 느린 숨.
+  # themes = 이 흐름을 거는 지도 테마(새 영상의 테마 porcelain — 옛 테마는 회귀 기준 재현이라 화소 그대로).
+  # 검사 [map-still] hard: 그 테마의 지도가 보이는 동안 화면 이동 속도(설계 px/초)가 min_speed_px_s 아래로 still_max_sec 넘게 이어지면 실패.
+  ambient: {themes: [porcelain], pan_ratio: 0.022, pan_period_sec: 24.0, zoom_ratio: 0.018, zoom_period_sec: 34.0, min_speed_px_s: 1.5, still_max_sec: 1.0}
   # v7.4.0 D-0242(UF-125 "동해 바다 지나가면서 바다만 보이는 형태면 곤란") — 지도 프레임의 육지 비율 하한. 미만 = [sea-only-frame] hard(숏 allow_sea 사유 구간만 예외)
   land_min_ratio: 0.35
   land_sample_sec: 1.0
@@ -1225,6 +1231,13 @@ labels:                    # 04 §6·§7
   city_rank_thr: {60: 1, 25: 2, 12: 4, 5: 6, 0: 8}
   capital_always: true        # v7.4.0 D-0229 §2.1(UF-106) — 수도는 폭 LOD 와 무관하게 도시 후보(화면당 상한 city_labels_max 는 그대로)
   capital_always_max_w: null  # 상시 표기 폭 상한(도). null = 폭 무관
+  # v7.4.0 사용자 의견 UF-918(D936 — "확대 되는 과정 혹은 축소 되는 씬에서 자꾸 도시 이름이 스케일에 따라 … 나왔다가 사라져. … 그냥 수도만 나오게 하고,
+  # 행정구역 표기가 필요하면 옅은 얇은 선으로만 보이게 해") — 디자인 시스템 지도(skin 지도 — 새 영상의 지도 테마 porcelain)의 배경 지명.
+  # capitals_only: 배경 도시 이름은 나라 수도만(폭 LOD·도시 등급과 무관 — 확대·축소해도 후보가 바뀌지 않는다). 연출이 찍은 마커(marker)는 배경 지명이 아니다.
+  # admin_names: false = 1급 행정구역 이름을 쓰지 않는다(행정구역은 테마의 옅고 가는 선으로만). 옛 테마(dark·light·slate — 회귀 기준 재현)는 종전 그대로
+  capitals_only: true
+  admin_names: false
+  capital_exclude_ko: [양곤]    # Natural Earth 가 수도로 함께 표기한 옛 수도(미얀마 수도는 2006년부터 네피도) — 수도 표기에서 뺀다
 
 geo:                       # D29(back_and_forth D-0019) — 지오 자산 단계(geo.prep)
   # v7.4.0 D-0634 §2(RENDER-AP-040) — AWS terrarium z9 이상은 해안을 낀 타일의 바다가 0 m(수심 없음)이고 옆 먼바다 타일은 수심이 있어
@@ -1408,13 +1421,17 @@ audio:                     # 10
   # v5.17.0 D-0169(DECISIONS D163) — Supertonic M3 ×0.95 기준 재보정. 옛 0.47 = edge InJoon 피크 정규화 기준(사용자 합격 균형).
   # Supertonic 은 같은 피크에서 내레이션 RMS 가 0.84 dB 낮아 음악−내레이션이 −9.83 → −9.00(범위 밖)이 됐다. 0.43(−0.77 dB)로
   # 목표 ≈ −9.8 dB(D103 범위 [−13, −9] 유지) 복원. 측정 = reports/phaseV3/run_log §4. 목소리가 또 바뀌면 RMS 정규화 믹서 트랙(R-0198 B)
-  bed_gain: 0.43
+  # v7.4.0 사용자 의견 UF-922(D937 — "배경음악이 나레이션을 방해하는 수준이야. 아예 아주 낮게 죽여놔. 나레이션의 사이사이에 볼륨을 키우는 노력을 기울일 필요 없어").
+  # 음악 베드는 아주 낮게, 처음부터 끝까지 같은 높이로 깐다. 옛 값 = bed_gain 0.43 × 내레이션 구간 덕킹 0.5(= 0.215, 음악 − 내레이션 ≈ −9.8 dB),
+  # 문장 사이에서는 덕킹이 풀려 +6 dB 올라갔다. 새 값 0.057 = 내레이션 구간 기준 −11.5 dB(문장 사이 기준 −17.5 dB), 음악 − 내레이션 ≈ −21.3 dB.
+  # 음량을 낮춰 쓰는 곡(audio.registry bed_gain_scale 0.56)은 ≈ −28 dB. 옛 결정 D163·D169(0.43)·D-0060 §3(duck 0.5)은 이 결정으로 대체됐다(CLAUDE.md C0.2).
+  bed_gain: 0.057
   # v7.2.0 UF-100 D-0222 — BGM 등록 실측 하한(잠정 — 사용자 청취 합격 1곡 근거: "1번만 합격. 약간 박진감이 느껴지는 부분에서 점수를 줬어.").
   # 측정 = audio.bgm_measure(librosa, 모노 sr·n_fft 아래 값, 0~window_sec). 레지스트리 available 곡이 못 넘으면 실패(audio.registry.bgm_path·시험).
   # 실측(2026-10-12): Mario Bava 명확도 6.55·온셋 분당 473.5·300~3000 Hz 8.8 % / Patriarch(기준 곡) 7.12·328.7·2.9 % / 불합격 후보 명확도 3.2~4.3·온셋 25~302.
   bgm_floor: {beat_clarity_min: 6.0, onsets_per_min_min: 300.0, voice_band_max: 0.10, voice_band_hz: [300, 3000], window_sec: 360, sr: 22050, n_fft: 4096}
   bgm_default: [music.zabriskie_mario_bava, music.zabriskie_patriarch]   # v7.2.0 D-0222 — 새 영상 sound.bgm 권장 순서(첫째 = 사용자 합격곡 UF-100)
-  duck_depth: 0.5
+  duck_depth: 0.0             # v7.4.0 UF-922(D937) — 음악 베드를 내레이션 사이에서 올리지 않는다(0 = 문장 안팎 같은 높이). duck_pre/post/smooth 는 효과음·클립 원음 덕킹 포락선에 그대로 쓴다
   duck_pre_sec: 0.25
   duck_post_sec: 0.3
   duck_smooth_sec: 0.35
@@ -1434,7 +1451,7 @@ audio:                     # 10
   fade_out_sec: 4.0
   # v7.4.0 back_and_forth D-0274 §2③·D-0276(사용자 의견 UF-141 "영상에 대한 목소리도 들리도록 해") — 클립 원음 트랙(audio.mix). 원음은 가공 단계에서
   # 레지스트리 segment 그대로 media/<file>_clip.wav(44.1kHz 스테레오)로 뽑고, 피크를 narration_peak 에 맞춘 뒤 이 이득. main(발언·현장, 액자) 구간은
-  # 음악 베드를 bed_duck_db 만큼 낮춘다(bed_gain 0.43 불변). 내레이션이 겹치는 동안 클립은 narration_duck_db 만큼 더 낮춘다(broll 은 내레이션 아래).
+  # 음악 베드를 bed_duck_db 만큼 낮춘다(bed_gain 불변). 내레이션이 겹치는 동안 클립은 narration_duck_db 만큼 더 낮춘다(broll 은 내레이션 아래).
   clip: {main_gain_db: 0, broll_gain_db: -18, narration_duck_db: -18, bed_duck_db: -18, duck_fade_sec: 0.3}
   fx_duck: 0.25             # 효과음 덕킹 깊이
   qa:                       # v3.4.0 D-0060 작업 6 — 오디오 QA(audio/qa.py, 검사기 하나). 13 Phase 8·10 §7-5
@@ -1442,7 +1459,8 @@ audio:                     # 10
     # D-0061 쟁점 1 A — 사용자 합격본 기준(13 권장 −18~−14 대신): v2 −17.8dB 사용자 거절("너무너무 작다", 10 §3.3), v3 −12.7dB 합격.
     # 실측(v3.4.0): hormuz mix −12.67 · 2패스 final 디코드 −12.55. hard.
     # v4.11.0 back_and_forth D-0118 §2(사용자 위임 D103, G6 청감 판정 대신) — v3 값 [-15, -11] 에서 2 dB 위. 원복은 이 한 줄(+ 아래 norm_ref 0.7)
-    music_under_narration_db: [-13, -9]    # 내레이션 구간 음악(+효과음) RMS − 내레이션 RMS
+    # v7.4.0 UF-922(D937) — 옛 범위 [-13, -9] 를 베드 인하폭(20·log10(0.057 ÷ 0.215) = −11.5 dB)만큼 옮긴 값. 위 끝 −20.5 를 넘으면(음악이 크면) hard — mux 가 멈춘다
+    music_under_narration_db: [-24.5, -20.5]    # 내레이션 구간 음악(+효과음) RMS − 내레이션 RMS
     # D-0061 — 2패스 loudnorm 뒤 남는 AAC 인코딩 트루 피크 오차만 여유로 둔다(먼저 mux 를 고쳤다).
     # 실측: hormuz 2패스(dynamic) 전 −1.50 → final −1.47(+0.03), taiwan_f1_music 전 −1.50 → −1.35(+0.15), 무음악 linear −2.27. 최대 0.15
     tp_codec_margin_db: 0.15
@@ -2007,7 +2025,7 @@ skin:                      # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 1
     title: {size: 19, font: sansb}          # 기준선 = layout panel.title_y, 잉크 primary, 왼쪽 정렬
     sub: {size: 11.5, font: sansm}          # 기준선 = layout panel.subtitle_y, 잉크 secondary
     rule: {dy: 14, alpha: 0.12, w: 0.6}     # 제목 덩어리(마지막 기준선) + dy 의 가는 선(x0~x1)
-    tag: {size: 8.5, font: sansm, h: 16, pad: 8, baseline_k: 0.36}   # 추정 태그 — 제목 줄 오른쪽 끝(x1) well 알약 + 잉크 secondary(tag_boxes 가 이 상자를 보고)
+    tag: {size: 9.5, font: sansm, h: 16, pad: 8, baseline_k: 0.36}   # v7.4.0 D935 8.5 → 9.5(layout_480p.min_font_px — [glyph-size] hard)   # 추정 태그 — 제목 줄 오른쪽 끝(x1) well 알약 + 잉크 secondary(tag_boxes 가 이 상자를 보고)
     hair: {alpha: 0.10, w: 0.5}             # 목록 줄·기둥 나눔 가는 선(잉크 primary)
     line: {alpha: 0.5, w: 1.1}              # 관계선·갈래선(잉크 secondary)
     axis: {alpha: 0.28, w: 0.6}             # 축선·눈금(잉크 primary)
@@ -2026,7 +2044,7 @@ skin:                      # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 1
         title: {size: 17, font: sansb, ink: secondary, y: 82}          # 가운데 정렬 제목(꼬리말 영어 라벨 없음)
         line: {top: 104, alpha: 0.22, w: 0.6, tail: 6}                  # 축 = W_OUT/2, top ~ 마지막 줄 기준선 + tail
         head: {gap: 34, size: 32, min_size: 20, font: disp, y: 148, x_margin: 66}   # 옆 제목 = 축 ∓ gap(왼쪽 오른쪽 맞춤). 반쪽(축 − gap − x_margin)에 맞춰 1px 씩 줄임, min 밑 = 오류
-        src: {size: 8.5, font: sansm, track: 0.02, dy: 22}               # 옆 제목 기준선 + dy, 자간 = track × size, 잉크 tertiary. 출처는 한글이 섞이므로 고정폭이 아니라 sansm(skin.panel.label 과 같은 글꼴 — 고정폭은 한글·가운뎃점 간격이 들쭉날쭉)
+        src: {size: 9.5, font: sansm, track: 0.02, dy: 22}               # v7.4.0 D935 8.5 → 9.5(min_font_px)   # 옆 제목 기준선 + dy, 자간 = track × size, 잉크 tertiary. 출처는 한글이 섞이므로 고정폭이 아니라 sansm(skin.panel.label 과 같은 글꼴 — 고정폭은 한글·가운뎃점 간격이 들쭉날쭉)
         row: {y0: 214, pitch: 40, min_pitch: 28, max_y: 384}           # 항목 줄 기준선(두 줄 항목은 item.line_gap 만큼 더). 넘치면 pitch 를 1px 씩 줄임(min_pitch), 그래도 max_y 밖 = 오류
         dot: {r: 2.6, r_hot: 3.6, dy: -5}                               # 축 위 점(잉크 secondary / 지금 항목 = 강조색), 기준선 + dy
         tick: {len: 22, gap: 6, w: 0.7, w_hot: 1.2, alpha: 0.35}        # 축 ± gap 에서 그쪽으로 len(잉크 secondary × alpha / 지금 항목 = 강조색 w_hot)
@@ -2041,10 +2059,10 @@ skin:                      # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 1
         left: {x: 112, y: 104, rot: -2.2}                               # 왼쪽 위 모서리·기울기(도, 종이 가운데 기준)
         right: {x: 430, y: 112, rot: 2.0}
         head: {size: 24, font: sansbb, dy: 58, rule_dy: 70, rule_w: 1.2}   # 옆 제목·그 아래 잉크 선(폭 = 종이 − 2 pad)
-        index: {size: 8, font: mono, track: 0.06}                       # 01·02… (지금 항목 = 강조 잉크, 아니면 tertiary)
+        index: {size: 9.5, font: mono, track: 0.06}                     # v7.4.0 D935 8 → 9.5(min_font_px)   # 01·02… (지금 항목 = 강조 잉크, 아니면 tertiary)
         item: {size: 13.5, font: sansb, dx: 30, y0: 98, line_gap: 18, max_lines: 2, rule_dy: 24, next_dy: 18, min_scale: 0.6, max: 4}   # 접음 max_lines 넘침 = 오류. 마지막 줄 + rule_dy = 가는 선, + next_dy = 다음 항목. 안 들어가면 두 간격을 min_scale 까지 줄임
         rule: {alpha: 0.08, w: 0.5}
-        src: {size: 8.5, font: sansm, track: 0.02, dy: 20, clear: 12}   # 종이 아래 끝 − dy 기준선. 마지막 가는 선 ≤ 그 기준선 − clear
+        src: {size: 9.5, font: sansm, track: 0.02, dy: 20, clear: 12}   # v7.4.0 D935 8.5 → 9.5(min_font_px)   # 종이 아래 끝 − dy 기준선. 마지막 가는 선 ≤ 그 기준선 − clear
         vs: {x: 427, y: 240, d: 36, text: VS, size: 9.5, font: mono, track: 0.06, baseline_k: 0.38, level: chip}   # 잉크 primary 원 + 흰 글자
         rise: 10
         map_veil: 0.82                                                  # skin 지도 위 흰 장막 — 제목 글씨가 지도 위에 뜬다(종이는 자기 면)
@@ -2054,15 +2072,32 @@ skin:                      # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 1
         head: {size: 15, font: sansbb, y: 124, x_left: 150, x_right: 704, count_size: 11, count_font: mono, count_gap: 8}   # 옆 제목 + 항목 수(잉크 tertiary)
         rule: {y: 132, w: 250, h: 1.2, alpha: 0.9}
         card: {w: 250, h: 52, y0: 152, pitch: 62, min_pitch: 46, shift: 9, rot0: -1.2, rot_step: 1.1, max: 4}   # 다음 카드 = 바깥에서 안으로 shift, 기울기 rot0 + rot_step·i(오른쪽 거울). 출처 위에 안 들어가면 pitch 를 min_pitch 까지(겹쳐 쌓임)
-        index: {size: 8, font: mono, track: 0.06, dx: 14, dy: 21}
+        index: {size: 9.5, font: mono, track: 0.06, dx: 14, dy: 21}   # v7.4.0 D935 8 → 9.5(min_font_px)
         item: {size: 13.5, font: sansb, dx: 40, pad_r: 14, dy1: 31, dy2: 23, line_gap: 17}   # 한 줄 기준선 dy1, 두 줄 dy2 + line_gap(세 줄 = 오류)
         bar_w: 3                                                        # 지금 카드 왼쪽 강조 막대
-        src: {size: 8.5, font: sansm, track: 0.02, y: 372, gap: 14}     # 더미 아래 출처(마지막 카드 아래 끝 + gap ≤ y)
+        src: {size: 9.5, font: sansm, track: 0.02, y: 372, gap: 14}     # v7.4.0 D935 8.5 → 9.5(min_font_px)   # 더미 아래 출처(마지막 카드 아래 끝 + gap ≤ y)
         drop: 12                                                        # 카드가 위에서 내려앉는 거리
         rise: 10
         map_veil: 0.82
     precedent: {top: 150, rise: 16, year_dy: 42, title_dy: 68, line_dy: 96, line_step: 20, caption_dy: 196, badge_dx: 136, badge_dy: 172, bottom: 362, caption_delay: 0.6, badge_delay: 0.3}   # 연도 기둥 — 윗선(강조 연도 = 강조색) + 기둥 사이 가는 선
-    check: {w: 1.8, box_alpha: 0.35}        # checklist — 체크 획 굵기(잉크 primary)·칸 윤곽 알파
+    # v7.4.0 사용자 의견 UF-919(D936 — "저 조판이 그냥 마음에 안들기도 해. 저 표현 방식만 리팩터링 해. 디자인적으로 우수하게") — 목록 패널(checklist) 새 조판.
+    # 번호 칸 상자 없음: 두 자리 번호(mono, 잉크 3단) · 굵은 항목 · 오른쪽 맞춤 덧말(" — " 뒤) · 줄 사이 가는 선. 지금 막 나타난 줄만 강조색(번호·왼쪽 막대 — 한 화면 강조 하나).
+    # 줄은 제 시각에 통째로 떠오른다(빈 번호 칸을 미리 깔지 않는다). 줄 묶음은 종이 가운데(cy)에 맞춘다. 꼬리말은 패널과 함께 일찍 뜬다(UF-917 — 옛 4.2초 뒤).
+    list:
+      x0: 104                                   # 번호 왼쪽 끝
+      x1: 750                                   # 덧말 오른쪽 끝·가는 선 끝
+      cy: 232                                   # 줄 묶음 가운데(첫 줄 ~ 끝 줄 기준선의 중점)
+      pitch: 56                                 # 줄 간격
+      num: {size: 12.5, font: mono, track: 0.06}      # 01·02 …
+      head: {size: 19.5, font: sansb, dx: 50}         # 항목(" — " 앞) — 잉크 primary, x0 + dx
+      note: {size: 13.5, font: sansm, gap: 22, dy: 19}   # 덧말(" — " 뒤) — 잉크 secondary, x1 오른쪽 맞춤. 항목과 gap 미만으로 붙으면 항목 아래(dy)로
+      rule_dy: 21                               # 기준선 + rule_dy 의 가는 선(마지막 줄 아래는 없음)
+      bar: {w: 3, h: 20, dx: -16, dy: -17}      # 지금 줄 왼쪽 강조 막대(accent.shape) — x0 + dx, 기준선 + dy 에서 아래로 h
+      check: {w: 1.8, pts: [[1, -7], [5.5, -2.5], [14, -12]]}   # 기본(확인) 양식 — 번호 자리의 체크 두 획(x0·기준선 기준)
+      in_sec: 0.75                              # 줄 등장(transition.element_fade_min_sec 이상)
+      rise: 9                                   # 아래에서 떠오르는 거리
+      footer: {size: 11.5, font: sansm, y: 366, delay_sec: 0.9, fade_sec: 0.75}   # 꼬리말 — 잉크 3단, x0 + head.dx. 추정 태그가 있으면 본문이 18px 내려간다(panels.tag body_top) → 366 + 18 = 384 < 종이 아래 끝 402
+    relation: {y_min: 110, y_max: 386, gap_min: 6}   # v7.4.0 D935(RENDER-AP-040) — 노드 원이 머무는 세로 범위(제목 선 아래 ~ 종이 아래 끝 402 위). 열이 넘치면 가운데를 옮기고, 그래도 넘치면 간격(panels.relation.*.dy)을 줄인다. 원 사이 gap_min 미만 = 오류
     gantt_bar_h: 10                         # 막대 두께(가운데 = 옛 막대 가운데) — 회색 직각 막대, accent_cols 막대만 강조색
     gantt_year_dy: -7                       # 연도 기준선 = 축 + 이 값(축 위 — 옛 축 아래 +20 은 태그 줄 이동 때 카드 아래 끝 402 밖)
     dual: {line_w: 1.8, ring: 1.4, x_label_dy: 14}   # 계열 선 굵기·점 둘레 흰 고리·가로 라벨 기준선(축 + dy, 카드 아래 끝 안)
@@ -2141,7 +2176,7 @@ skin:                      # v7.4.0 C0.0·UF-906(D917) — 디자인 시스템 1
       span: {w: 0.8, alpha: 0.7}
       foot_rule: {w: 0.5, alpha: 0.08, dy: 14}
     doc_excerpt:             # 종이 카드(기사 카드와 같은 조판) — 제호 줄(기관 · 문서 세리프 + mono 날짜) · 굵은 선 · 원문 세리프 · 강조 구절 = 옅은 강조 띠 · 번역 왼쪽 강조 선 · 꼬리 선 · 출처
-      layout: {pad_top: 40, head_gap: 34, src_gap: 30, pad_bottom: 18, ghost_h: 5, ghost_gap: 10}
+      layout: {y: 56, pad_top: 40, head_gap: 34, src_gap: 30, pad_bottom: 18, ghost_h: 5, ghost_gap: 10}   # v7.4.0 D935 y 56 — 기본 40 은 종이 오른쪽 위가 모서리 날짜 상자에 닿았다([card-over-date] hard, RENDER-AP-039)
       back: {dx: 8, dy: 4, rot_deg: 1.8, fill: "#F8F9FA", level: sheet}
       level: lifted
       masthead: {size: 15, font: serifb, track: 0, ink: primary}
@@ -2767,6 +2802,7 @@ primitives:                # v4.2.0 D-0081 작업 4 — 프리미티브(engine/p
     ink_muted: "rgba(105,103,98,1)"
     ghost: "rgba(30,30,32,0.12)"   # 읽을 수 없는 문맥 막대(지어낸 글자 대신)
     head_size: 10
+    head_date_gap: 12      # v7.4.0 D935 — 머리 줄(기관 · 문서)과 오른쪽 날짜 사이 최소 간격. 넘치면 오류(RENDER-AP-039)
     head_gap: 18           # 머리 줄 기준선 → 앞 문맥 막대 위 끝
     ghost_before: 2
     ghost_after: 2
@@ -2868,6 +2904,15 @@ golden:                    # v3.6.0 D-0066 작업 4 · D-0067 요건 4 — 1080p
   # 실측(hormuz 25컷, 1080p 티어 ppd×2.25): 평균 0.0107 · 최대 0.0181(p_0214.46). 설계 좌표가 같아 위치 차이는 0(frames·place_over 동일)이고,
   # 남는 차이는 래스터 선명도(지형 ppd 216 vs 96, 사진 원본 해상도)와 글자 힌팅·안티에일리어싱뿐 → 최대 실측 + 여유 약 10%
   res_compare_mad_max: 0.02
+
+thumbnail:                 # v7.4.0 사용자 의견 UF-923·UF-924(D938 — "썸네일 이미지도 같이 줘. 제목이 표시 되는 이미지있지? 그거면 될거 같아. 그리고 내가 옅은 테두리를 썸네일로 하기로 규약을 정한거 같은데."
+  # · "저 이미지 외곽 테두리가 아니라 이미지 외곽에서 몇 px 들어와서 그려지는 고급진 테두리를 말하느거잖아")
+  # 썸네일 = 제목 카드 프레임(완성 영상과 같은 렌더러) + 안쪽 액자선. engine.mux 가 완성본과 함께 out/thumbnail.png 로 쓴다(engine.thumbnail).
+  # 액자선은 이미지 맨 가장자리에 붙이지 않는다 — 가장자리에서 inset 만큼 안으로 들어와 가는 선 한 줄로 그린다(inset 0 = 스키마 오류).
+  profile: final             # 출력 프로파일(config engine.final — 1280×720)
+  title_at: 0.6              # 제목 카드 구간의 이 비율 시각(등장이 끝나고 퇴장 전 — 제목·부제·날짜가 다 보일 때)
+  # 길이 = 설계 px(854×480). 720p 에서 inset 24px · 선 1.5px. rgb = skin.hairline 과 같은 잉크, alpha = 옅게
+  border: {inset: 16, w: 1.0, rgb: "#141820", alpha: 0.32}
 
 preview:                   # v3.3.0 D-0056 F6 — `--preview auto` 샘플. 짧은 영상에서 전면 카드만 뽑히지 않게 본편(문장 읽는 중) 컷 최소 수. golden 모드 무관
   min_body_cuts: 4
@@ -3023,6 +3068,9 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
   # UF-172 "사진 템플릿이 … 제목에 묻혀 사라졌어") — 요소 종류별 완전 노출(페이드 뺀 구간) 하한. 기준 = cold_1 아라그치 인용(초상) 완전 노출 4.21초 이상,
   # 값 = 감독 제안 6초(D-0462 §2-1). 미만 = [element-hold] hard. 짧게 보이느니 빼고 media_notes 에 사유
   element_hold: {min_full_sec: 6.0, types: [badge, photo, clip, cutout, article, quote]}
+  # v7.4.0 사용자 의견 UF-917·UF-919(D936 — "글씨가 나오자 마자 다음 씬으로 넘어가 사라짐"·"네번째 항목이 나오자 마자 다음 씬으로 넘어가") —
+  # [panel-part-hold] hard: 패널·프리미티브 안에서 따로 나타나는 부분(항목·꼬리말·갈래·관계선·사건 핀·연도)이 완전히 보인 뒤 패널이 사라지기 시작할 때까지 min_sec 이상(engine.panel_parts). 값 = card_full_exposure_min_sec 와 같은 하한(감독 제안)
+  panel_part_hold: {min_sec: 2.5}
   # UF-172 — 앞 요소(cover_types)가 완전 노출 min_full_sec 를 채우기 전에 뒤 요소가 덮으면 [media-overlap] hard.
   # 전면(full_types — 기사·인용은 화면 전체를 어둡게 덮는다)은 무조건 덮고, 상자(box_types)는 상자가 겹칠 때만 덮는다(상자 높이 = 폭 × box_aspect)
   # full_types 에서 backdrop 제외 — backdrop 은 무대 바닥 층(engine/render.py 층 순서: backdrop 을 지도·사진·기사보다 먼저 그린다) — 덮개가 아니다(D-0348)
@@ -3066,7 +3114,7 @@ qa_checks:                 # 17 §3 — 결정적 사전 검사 임계
   # v7.4.0 D-0630 §2(UF-261 "지도가 확대될때 해상도가 크게 낮아지네") — [basemap-upscale] hard. 화면 장치 px/도 ÷ 지형 원천 실효 px/도(레벨·타일 줌 256·2^z/360 중 작은 값)가 max_ratio 넘게 max_sec 넘게 이어지면 실패. step_sec 표본
   basemap_upscale: {max_ratio: 1.5, max_sec: 0.75, step_sec: 0.25}
   sea_tile_step: {step_sec: 1.0, band_px: 2, gap_px: 1, min_run_px: 30, max_step: 8.0, sea_blue_minus_red: 25, sea_erode_px: 4, ctrl_px: 6}
-  regression_ref_checks: [basemap_upscale, media_density, chart_only_run, plot_height, axis_empty_band, text_restates_narration, photo_subject_unmatched, photo_subject_background, chart_overload, element_hold, media_overlap, media_sentence_span, map_opening, map_cover_share, map_event_covered, spoken_number_visible, element_gap, badge_hold]   # spoken_number_visible = v7.4.0 UF-304·R-0611(감독 수용) — 검사는 약화하지 않고 데모 고정물만 예외. 합성 fed 데모(음성 없음, 합성 시각)에서 핀 3개가 단 없이 점만(pin_labels.dropped)·카메라가 다른 해를 비춰 8.98%·5.33%·3.35% 가 라벨에 없음(데모 연출 불변, 기록만). map_event_covered = v7.4.0 D-1000 S3 — 골든 route teal 142.8초·marker 아덴만 147.1초가 사진 밑(골든 연출 불변, 기록만). media_sentence_span·map_opening·map_cover_share = v7.4.0 D-0470(UF-173) 골든 연출 불변. element_hold·media_overlap = v7.4.0 D-0462(UF-171·172) 골든 연출 불변(회귀 기준). text_restates_narration = v7.4.0 D-0316 ② 조사 떼기 뒤 골든 핀 '9월 8일 파병 반대 집회' 60%(골든 연출 불변)   # chart_overload = v7.4.0 D-0344 — fed 데모 두 층 0.30초 동시(데모 연출 불변, 기록만) element_gap = v7.4.0 UF-160(main 병합 — 옛 element_gap.exempt_projects, D-0311 한 곳 원칙). badge_hold = v7.4.0 UF-162, 감독 결정 D516(back_and_forth D-0293 §1, 미국 중간선거 트랙) — 골든 뱃지 '울산' 42.6~44.2초(1.6초), 뱃지 t1 을 늘리면 골든이 바뀐다(골든 연출 불변, 기록만).
+  regression_ref_checks: [basemap_upscale, media_density, chart_only_run, plot_height, axis_empty_band, text_restates_narration, photo_subject_unmatched, photo_subject_background, chart_overload, element_hold, media_overlap, media_sentence_span, map_opening, map_cover_share, map_event_covered, spoken_number_visible, element_gap, badge_hold, panel_part_hold, map_still]   # spoken_number_visible = v7.4.0 UF-304·R-0611(감독 수용) — 검사는 약화하지 않고 데모 고정물만 예외. 합성 fed 데모(음성 없음, 합성 시각)에서 핀 3개가 단 없이 점만(pin_labels.dropped)·카메라가 다른 해를 비춰 8.98%·5.33%·3.35% 가 라벨에 없음(데모 연출 불변, 기록만). map_event_covered = v7.4.0 D-1000 S3 — 골든 route teal 142.8초·marker 아덴만 147.1초가 사진 밑(골든 연출 불변, 기록만). media_sentence_span·map_opening·map_cover_share = v7.4.0 D-0470(UF-173) 골든 연출 불변. element_hold·media_overlap = v7.4.0 D-0462(UF-171·172) 골든 연출 불변(회귀 기준). text_restates_narration = v7.4.0 D-0316 ② 조사 떼기 뒤 골든 핀 '9월 8일 파병 반대 집회' 60%(골든 연출 불변)   # chart_overload = v7.4.0 D-0344 — fed 데모 두 층 0.30초 동시(데모 연출 불변, 기록만) element_gap = v7.4.0 UF-160(main 병합 — 옛 element_gap.exempt_projects, D-0311 한 곳 원칙). badge_hold = v7.4.0 UF-162, 감독 결정 D516(back_and_forth D-0293 §1, 미국 중간선거 트랙) — 골든 뱃지 '울산' 42.6~44.2초(1.6초), 뱃지 t1 을 늘리면 골든이 바뀐다(골든 연출 불변, 기록만).
   # v7.4.0 D-0229 §2.6(UF-113 "몇 척중 몇척은 제재 대상임을 그래픽으로") — 문장에 "N 척 중·가운데 M" 문형이 있는데 그 문장 구간에 dots·versus 패널·series 가 없으면 warning ratio_graphic
   ratio_patterns:
     - '(\d+|[일이삼사오육칠팔구십백천만]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|스물)\s*(척|곳|건|명|개|대|기)\s*(중|가운데)'

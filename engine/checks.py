@@ -100,6 +100,8 @@ hard 실패가 하나라도 있으면 시각 검수 LLM 을 부르지 않고 연
 | grid_text_cross | hard | 세로 격자선이 시간축 세계 글자 상자를 지난다 `[grid-text-cross]`(v7.4.0 D-0339, UF-155) |
 | bar_border | hard | 그린 막대 가장자리 안쪽 색 ≠ 가운데 색(테두리) `[bar-border]`(v7.4.0 D-0339, UF-202) |
 | element_hold | hard | rules qa_checks.element_hold.types 요소의 완전 노출(페이드 뺀 구간) < min_full_sec `[element-hold]`(v7.4.0 D-0462, UF-171) |
+| panel_part_hold | hard | 패널·프리미티브 안에서 따로 나타나는 부분(항목·꼬리말·갈래·관계선·핀·연도)이 완전히 보인 뒤 패널이 사라지기 시작할 때까지 < rules qa_checks.panel_part_hold.min_sec `[panel-part-hold]`(v7.4.0 UF-917·UF-919, engine.panel_parts) |
+| map_still | hard | 느린 연속 흐름을 거는 테마(rules camera.ambient.themes)의 지도가 보이는 동안 화면 이동 속도 < min_speed_px_s 가 still_max_sec 넘게 이어짐 `[map-still]`(v7.4.0 UF-920 — 지도는 멈춰 있지 않는다) |
 | media_overlap | hard | 앞 요소(media_overlap.cover_types)가 완전 노출 element_hold.min_full_sec 전에 전면(full_types) 또는 겹치는 상자(box_types)에 덮임 `[media-overlap]`(v7.4.0 D-0462, UF-172) |
 | media_sentence_span | hard | 덮는 요소가 앵커 문장(완전 노출 가운데)과 날짜가 다른 문장과 media_sentence_span.tol_sec 넘게 겹침 `[media-sentence-span]`(v7.4.0 D-0470, UF-173) |
 | map_opening | hard | 지도 주 무대에서 첫 문장 끝(+ after_first_sentence_sec) 전에 덮는 요소 `[map-opening]`(v7.4.0 D-0470, UF-173) |
@@ -159,7 +161,7 @@ HARD = ("basemap_upscale",     # v7.4.0 D-0630 §2(UF-261) — 지도 확대 때
         "map_contrast", "overlap", "offscreen", "glyphs", "glyph_size", "labels", "date", "subtitles", "rights", "forbidden", "stage_continuity",
         "genre_elements", "chart_honesty", "series_limit_3", "units_visible", "as_of_visible", "boundary_as_route",
         "geo_mismatch", "timeline_rescale", "backdrop_rights", "backdrop_repeat", "island_overlap",
-        "backdrop_main_missing", "island_label_clip", "cascade", "subtitle_overlap", "label_collision", "timeline_span", "route_frame", "panel_overflow", "flag_territory", "badge_over_panel", "opening_establish", "camera_continuity", "card_exposure", "route_label_cross", "route_label_overlap", "article_backdrop", "quote_in_script", "route_missing_other", "frame_missing_target", "route_missing", "frame_missing", "bgm_decision", "endcard_black", "camera_per_sentence", "label_jump", "camera_speed", "title_backdrop", "camera_bounds", "cutaway_churn", "unit_glyph_font", "transition_camera", "media_unused", "inset_clipped", "press_credit", "static_camera", "route_speed", "sea_only_frame", "unit_ton_glyph", "badge_clipped", "series_unused", "panel_dropped", "card_over_panel", "article_outlet", "catalog_label_overlap", "chart_only_run", "chart_world_split", "series_label_overlap", "chart_edge_bleed", "media_density", "flat_lane", "island_pin_collision", "plot_height", "clip_frame", "axis_empty_band", "element_gap", "label_banned_terms", "badge_hold", "clip_date_mismatch", "inset_jump", "text_restates_narration", "scene_visual_void", "flight_unsourced", "template_label", "invest_notice", "badge_covered", "band_line_outside", "photo_subject_background", "photo_subject_unmatched", "label_under_media", "caption_overflow", "chart_overload", "chart_layers_min", "secondary_axis_single", "bars_from_zero", "estimate_actual_pair", "grid_text_cross", "bar_border", "element_hold", "media_overlap", "media_sentence_span", "map_opening", "map_cover_share", "credit_garbled", "map_event_covered", "spoken_number_visible", "sa_obligation", "structure_text_offscreen", "data_stage_bare_on_backdrop", "island_inner_pad", "lane_empty", "backdrop_subject", "island_text_contrast", "map_theme_legacy", "versus_layout_repeat")   # media_sentence_span·map_opening·map_cover_share·credit_garbled v7.4.0 D-0470(UF-173·RIGHTS-AP-002), chart_overload…bar_border v7.4.0 D-0339(UF-151·152·154·155·202, T3), element_gap·label_banned_terms·badge_hold v7.4.0 UF-160~162, cutaway_churn v7.4.0 D-0229 §2.3, island_label_clip v5.2.0 D-0133 §2, backdrop_main_missing v5.2.0 D-0129 §B, island_overlap v5.1.0 D-0126 Q3, geo_mismatch v4.10.0 D-0116, timeline_rescale v5.1.0 D-0121 §A, backdrop_* v5.1.0 D-0123
+        "backdrop_main_missing", "island_label_clip", "cascade", "subtitle_overlap", "label_collision", "timeline_span", "route_frame", "panel_overflow", "flag_territory", "badge_over_panel", "opening_establish", "camera_continuity", "card_exposure", "route_label_cross", "route_label_overlap", "article_backdrop", "quote_in_script", "route_missing_other", "frame_missing_target", "route_missing", "frame_missing", "bgm_decision", "endcard_black", "camera_per_sentence", "label_jump", "camera_speed", "title_backdrop", "camera_bounds", "cutaway_churn", "unit_glyph_font", "transition_camera", "media_unused", "inset_clipped", "press_credit", "static_camera", "route_speed", "sea_only_frame", "unit_ton_glyph", "badge_clipped", "series_unused", "panel_dropped", "card_over_panel", "article_outlet", "catalog_label_overlap", "chart_only_run", "chart_world_split", "series_label_overlap", "chart_edge_bleed", "media_density", "flat_lane", "island_pin_collision", "plot_height", "clip_frame", "axis_empty_band", "element_gap", "label_banned_terms", "badge_hold", "clip_date_mismatch", "inset_jump", "text_restates_narration", "scene_visual_void", "flight_unsourced", "template_label", "invest_notice", "badge_covered", "band_line_outside", "photo_subject_background", "photo_subject_unmatched", "label_under_media", "caption_overflow", "chart_overload", "chart_layers_min", "secondary_axis_single", "bars_from_zero", "estimate_actual_pair", "grid_text_cross", "bar_border", "element_hold", "panel_part_hold", "map_still", "media_overlap", "media_sentence_span", "map_opening", "map_cover_share", "credit_garbled", "map_event_covered", "spoken_number_visible", "sa_obligation", "structure_text_offscreen", "data_stage_bare_on_backdrop", "island_inner_pad", "lane_empty", "backdrop_subject", "island_text_contrast", "map_theme_legacy", "versus_layout_repeat")   # media_sentence_span·map_opening·map_cover_share·credit_garbled v7.4.0 D-0470(UF-173·RIGHTS-AP-002), chart_overload…bar_border v7.4.0 D-0339(UF-151·152·154·155·202, T3), element_gap·label_banned_terms·badge_hold v7.4.0 UF-160~162, cutaway_churn v7.4.0 D-0229 §2.3, island_label_clip v5.2.0 D-0133 §2, backdrop_main_missing v5.2.0 D-0129 §B, island_overlap v5.1.0 D-0126 Q3, geo_mismatch v4.10.0 D-0116, timeline_rescale v5.1.0 D-0121 §A, backdrop_* v5.1.0 D-0123
 WARN = ("shots", "media_beats", "media_upscaled", "endcard_roll", "geo_unsourced",   # endcard_roll v4.7.0 D-0106, geo_unsourced D-0107
         "static_window", "stage_choice", "card_island", "island_label_overlap", "cascade_label_hidden",
         "map_contrast_shape", "battle_geo", "portrait_unused", "ratio_graphic", "inset_overlap", "tempo_density", "article_press_missing", "badge_orphan", "inset_side_change", "series_date_convention", "photo_age", "narration_clarity_note", "sentence_still")   # sentence_still v7.4.0 UF-400   # ratio_graphic v7.4.0 D-0229 §2.6   # v5.21.14 D-0195·D-0199. map_contrast_shape v5.18.0 D-0161 §4   # static_window v4.11.0 D-0118, stage_choice v5.1.0 D-0123, card_island v5.2.0 D-0129 §C, island_label_overlap D-0133 §3
@@ -1508,6 +1510,31 @@ def route_speeds(P) -> list[tuple[dict, float, float]]:  # noqa: ANN001, N803
     return out
 
 
+def check_map_still(P) -> list[str]:  # noqa: ANN001, N803
+    """[map-still] hard(v7.4.0 사용자 의견 UF-920 "지도가 멈춰있으면 안된다고 했잖아. 계속 천천히 움직여야해") — 느린 연속 흐름을 거는 테마
+    (rules camera.ambient.themes)의 지도가 보이는 동안, 화면에 실제로 그려진 카메라의 이동 속도(가운데 이동 + 가장자리 확대 흐름, 설계 px/초)가
+    min_speed_px_s 아래로 still_max_sec 넘게 이어지면 실패. 패널·전면 카드·암전으로 지도가 가려진 순간은 세지 않는다.
+    [static-camera](UF-120)는 20초 창에 새 요소가 하나라도 있으면 통과했다 — 그 사이 지도 자체는 멈춰 있었다."""
+    from engine.camera import ambient_spec, screen_track, speed, still_runs  # noqa: PLC0415
+
+    out = []
+    for a0, b0, name in stage_spans(P):
+        st, cams = stage_cams(P, name)
+        spec = ambient_spec(st)
+        if spec is None or cams is None:
+            continue
+        f0, f1 = max(0, int(a0 * FPS)), min(P.n_frames, int(b0 * FPS))
+        if f1 - f0 < 3:
+            continue
+        sp = speed(screen_track(st, cams[f0:f1]), (), FPS)
+        px = sp["pan"] * W_OUT + sp["zoom"] * W_OUT / 2
+        skip = [_covered(P, (f0 + i) / FPS) for i in range(len(px))]
+        for i0, i1 in still_runs(px, FPS, spec.min_speed_px_s, spec.still_max_sec, skip):
+            out.append(f"[map-still] {(f0 + i0) / FPS:.1f}~{(f0 + i1) / FPS:.1f}초 지도가 멈춰 있다(화면 이동 {float(px[i0:i1].max()):.2f} px/초 < {spec.min_speed_px_s:g}) — "
+                       "지도는 이동 사이에도 계속 천천히 움직인다(rules camera.ambient, UF-920)")
+    return out
+
+
 def check_route_speed(P) -> list[str]:  # noqa: ANN001, N803
     """v7.4.0 D-0241 §4(UF-123) — 경로 grow 평균 속도 > rules route_speed.grow_speed_max_px_s 면 hard.
     골든 기준 연출(story_geo_exempt — 사용자 합격본만, tests/test_story_geo 가 범위 강제)은 보지 않는다(합격 경로 75~217px/초, 바꾸면 골든 컷이 바뀐다)."""
@@ -2117,6 +2144,23 @@ def check_element_hold(P) -> list[str]:  # noqa: ANN001, N803
     return out
 
 
+def check_panel_part_hold(P) -> list[str]:  # noqa: ANN001, N803
+    """[panel-part-hold] hard(v7.4.0 사용자 의견 UF-917 "글씨가 나오자 마자 다음 씬으로 넘어가 사라짐"·UF-919 "네번째 항목이 나오자 마자 다음 씬으로 넘어가") —
+    패널·프리미티브 안에서 따로 나타나는 부분이 완전히 보인 뒤 패널이 사라지기 시작할 때까지 rules qa_checks.panel_part_hold.min_sec 미만이면 부분마다 한 줄.
+    [element-hold](UF-171)는 요소 전체만 본다 — 이 검사는 그 안에서 늦게 나타나는 부분을 본다. 모든 렌더 경로 같은 키(C12-3)."""
+    from engine.panel_parts import part_holds  # noqa: PLC0415
+
+    lo = QA.panel_part_hold.min_sec
+    out = []
+    for e in sorted(P.events, key=lambda e: e["t0"]):
+        for name, hold in part_holds(e):
+            if hold < lo:
+                what = e.get("title") or e.get("kind") or e.get("id") or e["type"]
+                out.append(f"[panel-part-hold] {e['type']} {what!r} 의 {name} — 완전히 보인 뒤 {max(0.0, hold):.2f}초 만에 사라지기 시작한다(하한 {lo:g}초, "
+                           f"t0 {e['t0']:.2f} ~ t1 {e['t1']:.2f}). 패널 끝을 늦추거나 그 부분을 앞당긴다(UF-917)")
+    return out
+
+
 def _box(e: dict, aspect: float) -> "tuple[float, float, float, float] | None":
     if not all(k in e for k in ("x", "y", "w")):
         return None
@@ -2270,8 +2314,21 @@ def check_credit_garbled(P) -> list[str]:  # noqa: ANN001, N803
     for sec in getattr(P.R.credits, "sections", []) or []:
         for it in getattr(sec, "items", None) or []:
             for r in (getattr(it, "rights", None) or [])[:1]:
-                fields.append((f"credits.yaml {r}", str(getattr(it, "license", "") or "").rsplit(" · ", 1)[0]))
+                lic = str(getattr(it, "license", "") or "")
+                if is_sa_notice_row(r, lic, P.R.assets.media):
+                    continue
+                fields.append((f"credits.yaml {r}", lic.rsplit(" · ", 1)[0]))
     return credit_garbled_hits(fields)
+
+
+def is_sa_notice_row(ref: str, license_cell: str, media: dict) -> bool:
+    """credits.yaml 손 행의 license 칸이 그 CC BY-SA 자산의 고지 줄(engine.credits.sa_line — 저작자·제목·라이선스·링크·변경 사항, D612)과 글자 그대로 같은가.
+    고지 줄은 링크가 의무라 [credit-garbled] 의 URL 패턴에서 뺀다(v7.4.0 D935, RIGHTS-AP-004). 한 글자라도 다르면 종전대로 오염 검사를 받는다."""
+    from engine.credits import is_sa_entry, sa_line  # noqa: PLC0415
+
+    kind, _, mid = ref.partition(".")
+    m = media.get(mid) if kind == "media" else None
+    return bool(m) and is_sa_entry(m) and license_cell == sa_line(m)
 
 
 def check_sa_obligation(P) -> list[str]:  # noqa: ANN001, N803
@@ -2347,7 +2404,7 @@ def _covered_ratio(box: tuple, covers: list[tuple]) -> float:
 def map_event_windows(P) -> list[tuple[str, str, float, float, "Callable[[float], tuple | None]"]]:  # noqa: ANN001, N803
     """지도 무대의 자라나는·나타나는 사건 — (종류, 이름, 창 시작, 창 끝, t → 화면 상자 또는 None).
     route = 성장 창(grow), marker·badge·boom = 등장 창(rules qa_checks.map_event_covered.appear_sec), 카메라 이동 = 키 이동 창(화면 전체)."""
-    from engine.layers.routes import DECLARED_SAMPLES, catmull  # noqa: PLC0415
+    from engine.layers.routes import DECLARED_SAMPLES, catmull, grown  # noqa: PLC0415
 
     cfg = QA.map_event_covered
     if layer_stage_name(P) != "mercator":   # v7.4.0 R9 — 지도가 보조 렌더 무대여도
@@ -2371,7 +2428,7 @@ def map_event_windows(P) -> list[tuple[str, str, float, float, "Callable[[float]
             def rbox(t: float, e=e, curve=curve, grow=grow) -> "tuple | None":  # noqa: ANN001
                 S = view(t).to_screen_arr(curve)  # noqa: N806
                 prog = min(1.0, max(0.0, (t - e["t0"]) / grow)) if grow > 0.05 else 1.0
-                sub = S[:max(2, int(len(S) * prog))]
+                sub = grown(S, prog)   # 그리기와 같은 자람(UF-921)
                 x0, y0 = float(sub[:, 0].min()), float(sub[:, 1].min())
                 x1, y1 = float(sub[:, 0].max()), float(sub[:, 1].max())
                 return (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
@@ -2471,6 +2528,22 @@ def _story_markers(P, s) -> tuple[list[dict], bool]:  # noqa: ANN001, N803
     return ms, verb
 
 
+def named_countries(flat: str, names: dict[str, tuple]) -> dict[str, tuple]:
+    """문장(공백을 뗀 글)이 부르는 나라 이름 → 라벨 점. 다른 나라 이름 안에 들어 있는 이름(인도 ⊂ 인도네시아)은 그 긴 이름을 지운 자리에
+    따로 나올 때만 센다 — v7.4.0 RENDER-AP-036: '인도네시아'를 말한 문장이 화면 밖 '인도' 로 [frame-missing] hard 가 됐다(nvidia-chips-china-2026)."""
+    hit = [nm for nm in names if len(nm) >= 2 and nm.replace(" ", "") in flat]
+    out: dict[str, tuple] = {}
+    for nm in hit:
+        key, rest = nm.replace(" ", ""), flat
+        for other in sorted(hit, key=len, reverse=True):
+            longer = other.replace(" ", "")
+            if other != nm and key in longer:
+                rest = rest.replace(longer, "\x00")
+        if key in rest:
+            out[nm] = tuple(names[nm])
+    return out
+
+
 def story_geo_report(P) -> dict[str, list[str]]:  # noqa: ANN001, N803
     """v5.21.14 D-0195·D-0197·D-0199 — 문장 단위 지리 정합.
     route_missing(warning)/route_missing_other(hard): 이동·공격 동사 + 문장이 부르는 마커가 있는데 그 마커에 끝점이 닿는 경로가 문장 구간에 없음
@@ -2523,7 +2596,7 @@ def story_geo_report(P) -> dict[str, list[str]]:  # noqa: ANN001, N803
             continue
         want = {m["label"]: tuple(m["world"]) for m in ms}
         flat = s.text.replace(" ", "")
-        want.update({nm: tuple(w) for nm, w in names.items() if len(nm) >= 2 and nm.replace(" ", "") in flat and nm not in want})
+        want.update({nm: w for nm, w in named_countries(flat, names).items() if nm not in want})
         flags = {str(e.get("flag")).lower() for e in P.events if e["type"] in ("badge", "quote") and e.get("flag") and e["t0"] < s.t1 and e["t1"] > s.t0}
         for nm, (wx, wy) in want.items():
             seen = codes.get(nm) in flags   # v5.22.1 D-0205 — 그 나라 국기 뱃지가 문장 구간에 보이면 표시로 인정
@@ -2557,16 +2630,28 @@ def check_battle_geo(P) -> list[str]:  # noqa: ANN001, N803
     return out
 
 
-def media_unused(pid: str, events: list[dict], registry: dict, drops: dict[str, str]) -> list[str]:
+def received_photos(proj: Path, registry: dict) -> set[str]:
+    """이 프로젝트가 실제로 받은 사진 — 프로젝트 `media/` 폴더에 원본(tool.params.source)이 있는 등재 사진(kind photo). id 머리말과 무관하다.
+    v7.4.0 UF-916(UF-118 재발, PIPELINE-AP-030): 장치가 `{pid}_` 머리말만 보아, 짧은 머리말(cn_·nv_)로 등재한 사진은 한 장도 검사 대상이 아니었다."""
+    media = proj / "media"
+    out: set[str] = set()
+    for mid, a in registry.items():
+        src = (a.tool.params or {}).get("source") if a.kind == "photo" else None
+        if src and (media / str(src)).exists():
+            out.add(mid)
+    return out
+
+
+def media_unused(pid: str, events: list[dict], registry: dict, drops: dict[str, str], received: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """v7.4.0 D-0238(UF-118 "사진을 고른거 같은데 그 사진들이 누락되지 않고 영상에 잘 쓰이게 챙겨") — 이 프로젝트가 등재한
-    권리 통과 사진(레지스트리 mid 가 `{pid}_` 로 시작하는 kind photo, rights_status rights_clear·restricted)이 어느 이벤트에도
-    없으면 hard. media_notes.yaml drop(mid·사유)만 예외."""
+    권리 통과 사진(레지스트리 mid 가 `{pid}_` 로 시작하거나 received 에 든 kind photo, rights_status rights_clear·restricted)이 어느 이벤트에도
+    없으면 hard. media_notes.yaml drop(mid·사유)만 예외. received = 프로젝트가 실제로 받은 사진(received_photos — UF-916)."""
     out = []
     for mid, a in registry.items():
-        if not mid.startswith(f"{pid}_") or a.kind != "photo" or a.rights_status == "unverified" or mid in drops:
+        if not (mid.startswith(f"{pid}_") or mid in received) or a.kind != "photo" or a.rights_status == "unverified" or mid in drops:
             continue
         if not any(f"'{mid}'" in repr(e) for e in events):   # photo mid·기사 카드 press 어디든
-            out.append(f"[media-unused] 등재한 사진 {mid}({a.caption}) 이 연출에 없다 — 배치하거나 media_notes.yaml drop 에 사유(UF-118)")
+            out.append(f"[media-unused] 등재한 사진 {mid}({a.caption}) 이 연출에 없다 — 배치하거나 media_notes.yaml drop 에 사유(UF-118·UF-916)")
     return out
 
 
@@ -2575,7 +2660,8 @@ def check_media_unused(P) -> list[str]:  # noqa: ANN001, N803
     from script.media_table import load_notes  # noqa: PLC0415
 
     drops = {d.mid: d.reason for d in load_notes(P.root).drop}
-    return media_unused(P.root.name, P.events, load_media_registry(), drops)
+    reg = load_media_registry()
+    return media_unused(P.root.name, P.events, reg, drops, received_photos(P.root, reg))
 
 
 def check_article_press_missing(P) -> list[str]:  # noqa: ANN001, N803
@@ -3021,8 +3107,11 @@ def check_audio(P) -> tuple[list[str], list[str], dict]:  # noqa: ANN001, N803
     (hard 지적: 통합 음량·트루 피크·음악 레벨·mix 피크, warning: 문장 RMS 편차, AudioQA dict)."""
     from audio.qa import audio_qa  # noqa: PLC0415
 
-    has_music = any(r.startswith("music.") for r in (P.R.cache.get("credit_refs") or ()))
-    q = audio_qa(P.root / "out", P.plan.sentences, has_music=has_music)
+    from audio.registry import bed_scale  # noqa: PLC0415
+
+    ids = sorted(r for r in (P.R.cache.get("credit_refs") or ()) if r.startswith("music."))
+    scales = [bed_scale(i) for i in ids] or [1.0]   # v7.4.0 D935(PIPELINE-AP-031) — 곡별 음량 배율(D923)만큼 판정 범위를 옮긴다
+    q = audio_qa(P.root / "out", P.plan.sentences, has_music=bool(ids), bed_scales=(min(scales), max(scales)))
     return q.issues(), q.warnings(), q.model_dump()
 
 
@@ -3178,6 +3267,8 @@ def run_checks(P, times: list[float], provenance: dict, drawn: list[tuple[str, f
         "grid_text_cross": lambda: check_grid_text_cross(P),   # v7.4.0 D-0339(hard, UF-155)
         "bar_border": lambda: check_bar_border(P),   # v7.4.0 D-0339(hard, UF-202)
         "element_hold": lambda: check_element_hold(P),     # v7.4.0 D-0462(hard, UF-171)
+        "panel_part_hold": lambda: check_panel_part_hold(P),   # v7.4.0 UF-917·UF-919(hard)
+        "map_still": lambda: check_map_still(P),               # v7.4.0 UF-920(hard)
         "media_overlap": lambda: check_media_overlap(P),   # v7.4.0 D-0462(hard, UF-172)
         "media_sentence_span": lambda: waive_regression(P, "media_sentence_span", check_media_sentence_span(P)),   # v7.4.0 D-0470(hard, UF-173)
         "map_opening": lambda: waive_regression(P, "map_opening", check_map_opening(P)),                         # v7.4.0 D-0470(hard, UF-173)

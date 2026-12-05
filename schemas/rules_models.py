@@ -1434,6 +1434,10 @@ class LabelRules(_Strict):
     # capital_always_max_w = 상시 표기를 이 폭(도) 이하로 제한(None = 폭 무관). 골든이 바뀌면 60 으로 제한(D-0229 §2.1-1)
     capital_always: bool = False
     capital_always_max_w: Optional[float] = None
+    # v7.4.0 UF-918(D936) — 디자인 시스템 지도의 배경 지명: 도시는 수도만, 1급 행정구역 이름 없음(선으로만)
+    capitals_only: bool = False
+    admin_names: bool = True
+    capital_exclude_ko: list[str] = Field(default_factory=list)   # 자료가 수도로 표기했지만 지금 수도가 아닌 곳(한글 이름)
 
 
 class GazetteerRules(_Strict):
@@ -1873,6 +1877,11 @@ class ElementHoldRules(_Strict):
     types: list[str]
 
 
+class PanelPartHoldRules(_Strict):
+    """v7.4.0 UF-917·UF-919(D936) — 패널 안에서 따로 나타나는 부분이 완전히 보인 뒤 패널이 사라지기 전까지의 하한(초)."""
+    min_sec: float = Field(gt=0)
+
+
 class MediaSentenceSpanRules(_Strict):
     """v7.4.0 D-0470(UF-173) — 덮는 요소가 날짜가 다른 문장으로 넘어가는 허용 초."""
     types: list[str]
@@ -2072,6 +2081,7 @@ class QAChecks(_Strict):
     battle_geo: "BattleGeoRules"         # v5.22.0 D-0200 UF-08 — 전황 문장에 지명·경로 없음(warning)
     card_full_exposure_min_sec: float = Field(gt=0)   # v5.21.10 D-0191 §1-2 — 기사·인용 카드 완전 불투명 구간 하한(hard card_exposure)
     element_hold: "ElementHoldRules"     # v7.4.0 D-0462(UF-171) — 요소 종류별 완전 노출 하한(hard element_hold)
+    panel_part_hold: "PanelPartHoldRules"   # v7.4.0 UF-917·UF-919(D936) — 패널 안 부분의 노출 하한(hard panel_part_hold)
     media_overlap: "MediaOverlapRules"   # v7.4.0 D-0462(UF-172) — 앞 요소가 하한 전에 덮임(hard media_overlap)
     map_event_covered: "MapEventCoveredRules"   # v7.4.0 D-1000 S3(UF-173) — hard map_event_covered
     media_sentence_span: "MediaSentenceSpanRules"   # v7.4.0 D-0470(UF-173) — 다른 날짜 문장으로 넘어감(hard)
@@ -2178,6 +2188,18 @@ class DriftSpeedMax(_Strict):
     zoom_per_sec: float = Field(gt=0)
 
 
+class AmbientRules(_Strict):
+    """v7.4.0 UF-920(D936) — 지도의 느린 연속 흐름(원 궤도 + 폭의 느린 숨)과 [map-still] 검사 값."""
+
+    themes: list[str] = Field(default_factory=list)
+    pan_ratio: float = Field(ge=0, le=0.1)
+    pan_period_sec: float = Field(gt=0)
+    zoom_ratio: float = Field(ge=0, le=0.1)
+    zoom_period_sec: float = Field(gt=0)
+    min_speed_px_s: float = Field(ge=0)
+    still_max_sec: float = Field(gt=0)
+
+
 class CameraRules(_Strict):
     """v3.3.0 D-0056 — 카메라 자동화 보조(05 §7). v7.4.0 D-0241·D-0242 — 정지 카메라·drift·육지 비율."""
 
@@ -2187,6 +2209,7 @@ class CameraRules(_Strict):
     drift_speed_max: DriftSpeedMax = Field(default_factory=lambda: DriftSpeedMax(pan_w_per_sec=0.02, zoom_per_sec=0.01))
     land_min_ratio: float = Field(default=0.35, ge=0, le=1)
     land_sample_sec: float = Field(default=1.0, gt=0)
+    ambient: Optional[AmbientRules] = None   # v7.4.0 UF-920(D936) — 지도의 느린 연속 흐름. None = 없음
 
 
 class RouteSpeed(_Strict):
@@ -2278,6 +2301,23 @@ class CatalogRules(_Strict):
     mp4_comment: str = Field(min_length=1)  # mp4 메타데이터 표식 — deliver(engine.mux)가 보면 거부
     sample_every_sec: float = Field(gt=0)   # 요소 표(out/catalog_frames.json) 표본 간격
     label: CatalogLabel
+
+
+class ThumbnailBorder(_Strict):
+    """썸네일 안쪽 액자선(v7.4.0 UF-924 — 이미지 맨 가장자리가 아니라 inset 만큼 안으로 들어온 가는 선). 길이 = 설계 px(854×480)."""
+
+    inset: float = Field(ge=8, le=40)    # 가장자리에서 안으로 들어온 거리 — 가장자리에 붙인 선(0)은 규약 밖이라 오류
+    w: float = Field(gt=0, le=2.5)       # 가는 선 — 굵은 띠는 규약 밖
+    rgb: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    alpha: float = Field(gt=0, le=0.5)   # '옅은' 테두리 — 0.5 를 넘는 진한 선은 규약 밖
+
+
+class ThumbnailRules(_Strict):
+    """v7.4.0 UF-923·UF-924(D938) — 썸네일 = 제목 카드 프레임 + 안쪽 액자선(engine.thumbnail, mux 가 완성본과 함께 쓴다)."""
+
+    profile: str
+    title_at: float = Field(gt=0, lt=1)
+    border: ThumbnailBorder
 
 
 class PreviewRules(_Strict):
@@ -3447,6 +3487,7 @@ class DocExcerptLayout(_Strict):
     ink_muted: str
     ghost: str
     head_size: float
+    head_date_gap: float = Field(gt=0)   # v7.4.0 D935 — 머리 줄과 날짜 사이 최소 간격(넘치면 오류)
     head_gap: float
     ghost_before: int = Field(ge=0)
     ghost_after: int = Field(ge=0)
@@ -5465,15 +5506,71 @@ class SkinPanelPrecedent(_Strict):
         return self
 
 
-class SkinPanelCheck(_Strict):
-    w: float = Field(gt=0)
-    box_alpha: float = Field(ge=0, le=1)
-
-
 class SkinPanelDual(_Strict):
     line_w: float = Field(gt=0)
     ring: float = Field(ge=0)
     x_label_dy: float = Field(gt=0)
+
+
+class SkinListText(_Strict):
+    size: float = Field(gt=0)
+    font: str
+    track: float = 0.0
+    dx: float = 0.0
+    gap: float = 0.0
+    dy: float = 0.0
+
+
+class SkinListBar(_Strict):
+    w: float = Field(gt=0)
+    h: float = Field(gt=0)
+    dx: float
+    dy: float
+
+
+class SkinListCheck(_Strict):
+    w: float = Field(gt=0)
+    pts: list[tuple[float, float]] = Field(min_length=3, max_length=3)
+
+
+class SkinListFooter(_Strict):
+    size: float = Field(gt=0)
+    font: str
+    y: float
+    delay_sec: float = Field(ge=0)
+    fade_sec: float = Field(gt=0)
+
+
+class SkinPanelList(_Strict):
+    """v7.4.0 UF-919(D936) — 목록 패널(checklist) 새 조판(skin 무대). 길이 = 설계 px."""
+
+    x0: float
+    x1: float
+    cy: float
+    pitch: float = Field(gt=0)
+    num: SkinListText
+    head: SkinListText
+    note: SkinListText
+    rule_dy: float
+    bar: SkinListBar
+    check: SkinListCheck
+    in_sec: float = Field(gt=0)
+    rise: float = Field(ge=0)
+    footer: SkinListFooter
+
+
+class SkinPanelRelation(_Strict):
+    """v7.4.0 D935(RENDER-AP-040) — skin 관계 패널: 노드 원이 머무는 세로 범위(설계 px)와 원 사이 최소 간격."""
+
+    y_min: float = Field(ge=0)
+    y_max: float = Field(gt=0)
+    gap_min: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _span(self) -> "SkinPanelRelation":
+        if self.y_min >= self.y_max:
+            raise ValueError("skin.panel.relation — y_min < y_max")
+        return self
 
 
 class SkinPanel(_Strict):
@@ -5495,7 +5592,8 @@ class SkinPanel(_Strict):
     accent_bar: SkinPanelBar
     versus: SkinPanelVersus
     precedent: SkinPanelPrecedent
-    check: SkinPanelCheck
+    list: SkinPanelList
+    relation: SkinPanelRelation
     gantt_bar_h: float = Field(gt=0)
     gantt_year_dy: float
     dual: SkinPanelDual
@@ -5550,6 +5648,7 @@ class VideoRules(_Strict):
     registries: Registries
     audio: AudioRules
     preview: PreviewRules          # v3.3.0 — D-0056 F6
+    thumbnail: ThumbnailRules      # v7.4.0 — UF-923·UF-924(D938) 썸네일(제목 카드 + 안쪽 액자선)
     animatic: AnimaticRules        # v4.9.0 — D-0108 콘티 판
     catalog: CatalogRules          # v7.4.0 — D-0251 카탈로그 판
     golden: GoldenRules            # v3.6.0 — D-0066 작업 4

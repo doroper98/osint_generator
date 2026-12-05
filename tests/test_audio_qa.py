@@ -34,11 +34,13 @@ def _fixture(d: Path, music_db: float) -> list:
 
 
 class AudioQATest(unittest.TestCase):
-    def test_rules_follow_user_approved_v3(self) -> None:
-        """D-0061: 음악 레벨 범위는 사용자 합격본 기준 — v3 −12.7 안, 사용자 거절 v2 −17.8 밖."""
+    def test_rules_follow_user_decision_uf922(self) -> None:
+        """v7.4.0 사용자 의견 UF-922(D937 "배경음악이 나레이션을 방해하는 수준이야. 아예 아주 낮게 죽여놔"): 음악 레벨 범위는 이 결정 기준.
+        옛 합격본 v3 −12.7 과 이 의견을 받은 영상의 −16.4 는 둘 다 범위 위(너무 크다) — 그 믹스로는 mux 가 멈춘다."""
         lo, hi = AU.qa.music_under_narration_db
-        self.assertTrue(lo <= -12.7 <= hi)
-        self.assertFalse(lo <= -17.8 <= hi)
+        self.assertLessEqual(hi, -20.0)
+        self.assertFalse(lo <= -12.7 <= hi)
+        self.assertFalse(lo <= -16.4 <= hi)
 
     def test_sentence_rms_outlier_is_warning_only(self) -> None:
         """D-0061 쟁점 2 A: 문장 RMS 편차는 warning 만(정규화 없음)."""
@@ -81,6 +83,29 @@ class AudioQATest(unittest.TestCase):
                 self.assertAlmostEqual(q.music_under_narration_db, db, delta=0.3)
                 self.assertEqual(q.music_level_ok, ok)
                 self.assertIsNone(q.final_loudness)            # final.mp4 없으면 음량 판정 없음(지어내지 않음)
+
+    def test_per_track_bed_scale_moves_the_range(self) -> None:
+        """v7.4.0 D935(PIPELINE-AP-031) — 사용자 결정으로 음량을 낮춘 곡(bed_gain_scale, D923)은 판정 범위도 그만큼 내려간다.
+        믹서는 배율을 곱하는데 QA 범위는 그대로여서, 사용자 제공 곡을 쓴 첫 영상이 mux 에서 '음악 −16.43 dB — 범위 [−13, −9]' 로 멈췄다."""
+        import math  # noqa: PLC0415
+
+        from audio.qa import music_range  # noqa: PLC0415
+
+        lo, hi = AU.qa.music_under_narration_db
+        self.assertEqual(music_range(), (lo, hi))
+        shift = 20 * math.log10(0.56)
+        self.assertEqual(music_range((0.56, 0.56)), (round(lo + shift, 2), round(hi + shift, 2)))
+        self.assertEqual(music_range((0.56, 1.0)), (round(lo + shift, 2), hi), "곡이 여럿이면 아래 끝 = 가장 작은 배율, 위 끝 = 가장 큰 배율")
+        level = (lo + hi) / 2 + shift          # 배율만큼 낮아진 음악
+        with tempfile.TemporaryDirectory() as d:
+            q = audio_qa(Path(d), _fixture(Path(d), level))
+            self.assertIs(q.music_level_ok, False, "배율을 모르면 범위 밖")
+            self.assertIsNone(q.music_range_db)
+            q = audio_qa(Path(d), _fixture(Path(d), level), bed_scales=(0.56, 0.56))
+            self.assertIs(q.music_level_ok, True)
+            self.assertEqual(q.bed_gain_scale, (0.56, 0.56))
+            self.assertEqual(q.music_range_db, music_range((0.56, 0.56)))
+            self.assertFalse(any("내레이션 구간 음악" in i for i in q.issues()))
 
     def test_no_music_is_not_judged(self) -> None:
         """bgm null(음악 없음)이면 음악 레벨은 판정 대상이 아니다 — 무음을 '범위 밖'으로 지적하지 않는다."""
