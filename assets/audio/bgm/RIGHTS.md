@@ -42,3 +42,10 @@
 - **사용자 확인(2026-11-17, D923)**: 무료 요금제로 만든 곡 → **비상업 이용만**. 레지스트리 `noncommercial: true` — 연출 `sound.noncommercial_ok` 에 "이 영상은 수익화하지 않는다"는 사용자 결정 번호가 없으면 쓸 수 없다(연출 스키마·믹서 둘 다 오류). 수익화 영상에 쓰려면 유료 요금제에서 새로 만든 곡이 필요하다(무료 요금제에서 만든 곡은 나중에 유료로 바꿔도 조건이 따라오지 않는 것으로 안다 — 쓰기 전 Suno 약관 확인).
 - 사용자 결정: 저장소에 보관(.gitignore 예외로 이 파일만 추적), 등록 하한 면제(`floor_waiver`), 이 곡만 음량을 낮춰 쓴다(`bed_gain_scale: 0.56` = sqrt(0.10 ÷ 0.322), 약 −5 dB).
 
+
+## v7.4.0 — 베토벤 「코리올란 서곡」(전쟁사 장르 몫, UF-256, D-0626)
+- 파일: `LudwigVanBeethoven-CoriolanOverture.flac` — archive.org `MusopenCollectionAsFlac`(licenseurl = Creative Commons Public Domain Mark 1.0). 연주 Musopen Symphony. sha1 `1e89b800ea5b90924521e700f2af8fcfd629bb84`, 길이 498.704초(ffprobe).
+- 권리: Public Domain(작곡·녹음 모두). Commons 같은 녹음 File:Beethoven_-_Coriolan_Overture,_Op._62_(Musopen_Symphony).flac 는 CC-PD-Mark·PD-author·PD-old-100-expired(R-0318).
+- 실측(audio.bgm_measure, 0~360초): 박 명확도 3.69 · 온셋 분당 75.3 · 300~3000 Hz 63 % — 공통 하한 미달, 전쟁사 장르 하한(rules audio.bgm_floor_by_genre.war_history) 통과. 레지스트리 `genres: [war_history]` — 다른 장르 영상에는 쓸 수 없다.
+- 파일은 git 추적 대상이 아니다(.gitignore `assets/audio/bgm/*.flac`). 복원: `python tools/fetch_data.py bgm`(source_url → sha1 대조).
+- (2026-12-05 main 병합 때 이 절을 보탰다 — 전쟁사 브랜치는 레지스트리만 고치고 이 문서에 적지 않았다.)
