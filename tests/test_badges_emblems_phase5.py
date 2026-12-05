@@ -101,7 +101,7 @@ class EmblemRenderTest(unittest.TestCase):
 class BadgeSuggestTest(unittest.TestCase):
     def test_boundaries(self) -> None:
         reg = load_entities()
-        self.assertEqual([m[2] for m in find_mentions("인도양과 인도네시아, 인도의 선택", reg)], ["in"])
+        self.assertEqual([m[2] for m in find_mentions("인도양과 인도네시아, 인도의 선택", reg)], ["id", "in"])   # v7.4.0 D935 — 인도네시아(id) 등록 뒤: 인도양은 여전히 안 잡히고, 인도네시아 안의 인도는 따로 세지 않는다(RENDER-AP-036)
         self.assertEqual([m[2] for m in find_mentions("대한민국은 청해부대를 보냈다", reg)], ["kr", "cheonghae"])
         self.assertEqual(find_mentions("그것이란 말", reg), [])
 
