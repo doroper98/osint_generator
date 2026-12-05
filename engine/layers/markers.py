@@ -161,7 +161,9 @@ def map_skin(e: dict) -> bool:
 def _pin_r(e: dict) -> float:
     """점(번호 원) 흰 고리 바깥 반지름."""
     M = SKIN.map_overlays.marker  # noqa: N806
-    return M.num.r + M.num.ring_w if e.get("num") is not None else M.dot_r + M.ring_w
+    if e.get("num") is not None or e.get("glyph"):   # 병종 픽토그램(전쟁사 D-0608)도 번호 원과 같은 흰 원 안에(2026-12-05 병합 — skin 토큰만)
+        return M.num.r + M.num.ring_w
+    return M.dot_r + M.ring_w
 
 
 def map_pill_rect(ctx: cairo.Context, e: dict, x: float, y: float) -> tuple[float, float, float, float]:
@@ -208,6 +210,16 @@ def _draw_map_marker(ctx: cairo.Context, R: RenderCtx, t: float, e: dict, x: flo
     pa = a * ease_out(lt / MOTION["marker_icon_pop_sec"])
     if (e.get("icon") or "dot") == "boom":
         icon(ctx, "boom", x, y, col, pa)
+    elif e.get("glyph"):   # v7.4.0 전쟁사 D-0608 §1-3 병종 픽토그램 — skin 지도에서 조용히 버리지 않는다(15 P6, 2026-12-05 병합).
+        # 흰 원(번호 원 크기·chip 그림자) 안에 핀 색 픽토그램. 크기·불투명도 = rules war_history.symbol_sets.glyph, 테두리 = 흰 바탕(skin.FILL)
+        from engine.glyphs.arms import draw_glyph  # noqa: PLC0415
+
+        G = load_rules().war_history.symbol_sets.glyph  # noqa: N806
+        skin.soft_shadow(ctx, (x - r, y - r, 2 * r, 2 * r), r, getattr(SKIN.shadow, M.shadow), pa)
+        ctx.arc(x, y, r, 0, 2 * math.pi)
+        ctx.set_source_rgba(*skin.FILL, pa)
+        ctx.fill()
+        draw_glyph(ctx, e["glyph"], x, y, G.size_px, col, G.alpha * pa, skin.FILL, G.halo_px)
     else:
         skin.soft_shadow(ctx, (x - r, y - r, 2 * r, 2 * r), r, getattr(SKIN.shadow, M.shadow), pa)
         ctx.arc(x, y, r, 0, 2 * math.pi)

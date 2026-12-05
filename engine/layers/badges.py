@@ -324,10 +324,11 @@ def badge_at(ctx: cairo.Context, R: RenderCtx, x: float, y: float, e: dict, t: f
         from engine.glyphs.emblems import draw_emblem  # noqa: PLC0415
 
         ES = load_rules().war_history.faction_badge.emblem  # noqa: N806
-        ctx.set_source_rgba(0.96, 0.96, 0.97, a)
+        plate = skin.FILL if sk else (0.96, 0.96, 0.97)   # skin 원판 = 흰 바탕 토큰(2026-12-05 병합 — 옛 테마는 그대로)
+        ctx.set_source_rgba(*plate, a)
         ctx.paint()
         draw_emblem(ctx, R.assets.emblems.reconstructions[e["emblem"]].glyph, 0, 0, Rr * ES.badge_frac, ES.badge_ink, ES.alpha * a,
-                    (0.96, 0.96, 0.97), 0.0)
+                    plate, 0.0)
     elif kind == "emblem":
         ctx.set_source_rgba(0.96, 0.96, 0.97, a)
         ctx.paint()
