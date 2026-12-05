@@ -163,13 +163,24 @@ class BannedExamplesTest(unittest.TestCase):
     def test_existing_scripts_clean(self) -> None:
         import yaml  # noqa: PLC0415
 
+        from rules import load_rules  # noqa: PLC0415
         from script.slop import slop_hits  # noqa: PLC0415
         from tests.anti_inertia._ast_util import REPO  # noqa: PLC0415
 
+        # diesel_road_2026 = 연출 기준 작품(전달본 2026-10-27, final.mp4 md5 554f4f85). 그 원고의 첫머리 "한편" 여섯 문장은 UF-174(2026-11-05,
+        # 첫머리 '한편' 금지 — 중간선거 트랙, 2026-12-05 main 병합)보다 앞선 전달본의 기록이다. 고치면 전달한 음성과 원고가 어긋나므로 그대로 둔다(D941).
+        # showcase_econ 원고 v2(2026-10-30 커밋 4ce2896c, 음성·연출이 그 위에 서 있다)의 한 문장도 같은 사정이다 — 다음 재제작 때 고친다.
+        # 면제는 이 두 대본의 이 패턴 하나, 문장 수까지 고정한다 — 늘어도 줄어도 실패. 새 원고는 린트(banned_phrases)가 그대로 막는다.
+        hanpyeon = [p for p in load_rules().banned_phrases.patterns if "한편" in p]
+        self.assertEqual(len(hanpyeon), 1, hanpyeon)
+        pre_rule = {"diesel_road_2026": {hanpyeon[0]: 6}, "showcase_econ": {hanpyeon[0]: 1}}
         for pid in ("hormuz_korea", "diesel_road_2026", "showcase_econ", "showcase_geo"):
             sc = yaml.safe_load((REPO / "projects" / pid / "script.yaml").read_text(encoding="utf-8"))
             hits = [(s["text"], slop_hits(s["text"])) for c in sc["scenes"] for s in c["sentences"] if slop_hits(s["text"])]
-            self.assertEqual(hits, [], pid)
+            allowed = pre_rule.get(pid, {})
+            self.assertEqual([(t, ps) for t, ps in hits if any(q not in allowed for q in ps)], [], pid)
+            seen = {q: sum(ps.count(q) for _, ps in hits) for q in allowed}
+            self.assertEqual(seen, allowed, pid)
 
     def test_screen_strings_and_docs(self) -> None:
         from script.slop import direction_strings, project_slop  # noqa: PLC0415
