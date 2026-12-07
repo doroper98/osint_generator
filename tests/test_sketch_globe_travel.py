@@ -47,7 +47,7 @@ def spec_dict(**upd) -> dict:
          "sources": [{"text": "국경: Natural Earth"}], "world": {"texture_project": "world"}, "parties": [CHN, JPN, USA],
          "stops": [{"id": "world", "t0": 0, "t1": 2, "whole": True, "center": [70, 22]},
                    {"id": "jp_cn", "t0": 6, "t1": 13, "parties": ["CHN", "JPN"], "focus": [{"t": 7, "party": "CHN"}, {"t": 10, "party": "JPN"}]},
-                   {"id": "cn_us", "t0": 18, "t1": 25, "parties": ["CHN", "USA"], "center": [-175, 57]}],
+                   {"id": "cn_us", "t0": 18, "t1": 25, "parties": ["CHN", "USA"], "center": [-175, 24]}],
          "points": [{"id": "a", "lon": 116.4, "lat": 39.9, "label": "베이징", "t0": 7}, {"id": "b", "lon": 139.7, "lat": 35.7, "label": "도쿄", "t0": 7}],
          "arcs": [{"from": "a", "to": "b", "t0": 8, "t1": 9, "label": "약 {arc.km} km"}],
          "notes": {"end_title": "t", "end_note": "n", "end_sec": 4.0}}
@@ -113,6 +113,7 @@ class FramingTest(unittest.TestCase):
         gchk.check_camera(rep, plan, self.spec)
         gchk.check_pullback(rep, plan)
         gchk.check_framing(rep, plan, self.spec)
+        gchk.check_unroll(rep, plan, self.spec)
         self.assertEqual(rep.hard, [], rep.hard)
 
     def test_pullback_check_fails_on_linear_move(self) -> None:
@@ -133,8 +134,52 @@ class FramingTest(unittest.TestCase):
         self.assertTrue(any(f.id == "SK-T2" for f in rep.hard))
 
     def test_check_ids_registered(self) -> None:
-        for cid in ("SK-C3", "SK-T1", "SK-T2", "SK-T3"):
+        for cid in ("SK-C3", "SK-T1", "SK-T2", "SK-T3", "SK-T4"):
             self.assertEqual(CHECK_IDS[cid], "hard")
+
+    def tilt_deg(self, local) -> dict[str, float]:
+        """먼 쌍(중국·미국) 정지 구도에서 당사국 anchor → 북 1° 화면 벡터가 화면 수직에서 벗어난 각."""
+        far = plan_stop(self.spec, self.spec.stops[2], self.fr)
+        p = Pose(far.base[0], far.base[1], far.d_end, far.k)
+        cam = self.fr.cam(p)
+        out = {}
+        for pid in ("CHN", "USA"):
+            lo, la = self.spec.party(pid).anchor
+            P = local(p, np.array([lo, lo]), np.array([la, la + 1.0]))
+            sc, _ = cam.project(P)
+            dx, dy = sc[1] - sc[0]
+            out[pid] = abs(math.degrees(math.atan2(dx, -dy)))
+        return out
+
+    def test_far_pair_countries_stay_upright(self) -> None:
+        """UF-927 — 동서로 펴기: 먼 쌍 두 나라의 북쪽이 화면 위(기울기 ≤ two_shot.tilt_max_deg). 방위식으로 같은 값을 재면 넘는다."""
+        lim = G.two_shot.tilt_max_deg
+        cyl = self.tilt_deg(self.fr.local)
+        self.assertTrue(all(v <= lim for v in cyl.values()), cyl)
+
+        def azimuthal(p: Pose, lon, lat, alt=None):
+            return geo.to_local((p.lon, p.lat), lon, lat, np.zeros(len(lon)), p.k)
+        az = self.tilt_deg(azimuthal)
+        self.assertTrue(any(v > lim for v in az.values()), az)
+
+    def test_peak_is_true_globe(self) -> None:
+        """k 가 바뀌는 이동은 물러난 정점에서 k = 1(펴진 구를 멀리서 보지 않는다)."""
+        plan = CameraPlan(self.spec, 1280, 720)
+        a, b = plan.stops[1], plan.stops[2]
+        A, B = plan.stop_pose(a, a.stop.t1), plan.stop_pose(b, b.stop.t0)
+        _, um = peak(A, B)
+        self.assertAlmostEqual(travel(A, B, um, plan.lags[1]).k, 1.0)
+        self.assertAlmostEqual(travel(A, B, 1.0, plan.lags[1]).k, B.k)
+
+    def test_unroll_check_fails_when_overwrapped(self) -> None:
+        """SK-T4 장치가 살아 있다 — k 를 억지로 키우면(감김) hard, 문구에 조치."""
+        stops = list(self.spec.stops)
+        stops[2] = stops[2].model_copy(update={"k": 3.0})
+        spec = self.spec.model_copy(update={"stops": stops})
+        rep = CheckReport()
+        gchk.check_unroll(rep, CameraPlan(spec, 1280, 720), spec)
+        self.assertTrue(rep.hard and all(f.id == "SK-T4" for f in rep.hard), rep.hard)
+        self.assertIn("k 를 낮추거나", rep.hard[0].message)
 
 
 class SpecErrorTest(unittest.TestCase):

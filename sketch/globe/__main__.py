@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
                                 license="Public domain")]
     prov.features_drawn = dict(scene.drawn)
     prov.approximations = ["나라 마스크·테두리 = Natural Earth admin0 그대로(대만 별도 항목) — 테두리는 단순화·작은 섬 생략",
-                           "펴진 지구본(k > 1) = 접점 기준 거리·방위 보존(정거 방위) — 가장자리로 갈수록 가로로 늘어난다"]
+                           "펴진 지구본(k > 1) = 동서로 펴기(원통식) — 경도·위도를 1/k 로 줄여 큰 구에 감는다. 접점에서만 등각이고 중심에서 멀수록 동서로 늘어난다(북은 어디서나 위)"]
     prov.numbers_computed = sorted(scene.computed.values(), key=lambda c: c.key)
     prov.checks = report.record()
     print(write_provenance(prov, out))

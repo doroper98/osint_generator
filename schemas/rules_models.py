@@ -4537,6 +4537,9 @@ class GlobeTravel(_Strict):
     hold_push: float = Field(ge=0)
     d_min: float = Field(gt=1)
     fit_iter: int = Field(ge=4)
+    k_lag_step: float = Field(gt=0, lt=1)     # 이동 k 머묾 몫 탐색 간격
+    k_lag_max: float = Field(ge=0, lt=1)      # 탐색 상한
+    k_lag_fps: float = Field(gt=0)            # 탐색 표본 프레임률
 
     @model_validator(mode="after")
     def _order(self) -> "GlobeTravel":
@@ -4549,6 +4552,11 @@ class GlobeTwoShot(_Strict):
     sigma_keep_deg: float = Field(gt=0, lt=90)
     k_max: float = Field(ge=1)
     safe_box: tuple[_Unit, _Unit, _Unit, _Unit]
+    wrap_margin_deg: float = Field(ge=0)          # SK-T4 |Λ| ≤ 180·a ÷ k − 이 여유
+    wrap_grid: tuple[int, int]                    # SK-T4 화면 표본 광선 격자(가로, 세로 — 테두리 포함)
+    limb_n: int = Field(ge=8)                     # SK-T4 구 윤곽 표본 점 수
+    res_probe_deg: float = Field(gt=0)            # SK-T3 화면 중심 px/° 를 재는 자오선 구간(°)
+    tilt_max_deg: float = Field(gt=0, lt=90)      # 시험: 먼 쌍 구도에서 나라 북쪽 방향이 화면 수직에서 벗어난 각 상한
 
     @model_validator(mode="after")
     def _box(self) -> "GlobeTwoShot":

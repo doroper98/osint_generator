@@ -5,6 +5,7 @@
 | SK-C3 | 프레임별 z = ln(D − 1)·중심 각이동·k 의 1·2차 차분 ≤ checks.globe_*, 이동 첫·끝 프레임 변화 ≤ globe_rest_eps | — |
 | SK-T1 | 이동마다 정점 D > max(DA, DB), 정점까지 단조 증가·그 뒤 단조 감소, 정점 구 겉보기 반지름 ≤ 출발 × (1 − globe_min_shrink) | — |
 | SK-T2 | 정지 구도 내내(느린 다가감·초점 기울임 포함) fit 점이 안전 영역(two_shot.safe_box) 안·구에 가리지 않음, 초점 전환이 구도 안에서 끝남 | — |
+| SK-T4 | 모든 프레임(이동 정점 포함) 화면 안 큰 구 |Λ| ≤ 180·a ÷ k − two_shot.wrap_margin_deg(한 바퀴 넘겨 감은 복제 금지), 정지 구도 |φ_raw| ≤ 90(극 너머 금지) | — |
 | SK-T3 | 정지 구도 화면 중심 px/° × res_ratio ≤ 그 중심을 덮는 가장 세밀한 티어의 실효 ppd(ppd ÷ cos 위도 — 메르카토르 티어) | — |
 | SK-H1 | 호 라벨 숫자 = {arc.km} 자리표시만(스키마), 나라·도시 이름에 숫자 없음 | 화면 거리 = gc_dist 재계산 |
 | SK-E1 | 엔딩 자료 줄 수·폭 | — |
@@ -28,7 +29,7 @@ from sketch.common.checks import (
     check_label_overlap,
     check_rights_files,
 )
-from sketch.common.geodesy import gc_dist
+from sketch.common.geodesy import QUARTER_TURN_DEG, gc_dist
 from sketch.globe.mask import NE_FILE, NE_NAME
 from sketch.globe.spec import DIGIT, GlobeSpec
 from sketch.globe.travel import CameraPlan, ang, peak, travel
@@ -111,6 +112,35 @@ def check_framing(report: CheckReport, plan: CameraPlan, spec: GlobeSpec) -> Non
             report.add("SK-T2", f"stop {s.id}: fit 점이 안전 영역 밖이거나 가림 — {len(bad)}프레임(첫 t={bad[0]:.2f}s)")
 
 
+def check_unroll(report: CheckReport, plan: CameraPlan, spec: GlobeSpec) -> dict[str, float]:
+    """SK-T4 — 동서로 펴기 감김·극 너머. 반환 = 화면 안 |Λ| 최댓값·유효 범위·|φ_raw| 최댓값(k > 1 프레임)."""
+    report.ran_check("SK-T4")
+    TS = G.two_shot
+    worst = {"lam": 0.0, "lam_limit": 0.0, "lat_raw": 0.0}
+    wraps, poles = [], []
+    for t in frame_times(spec):
+        p = plan.pose(t)
+        lam, lim, lat_raw = plan.fr.unroll_extent(p)
+        if lam - (lim - TS.wrap_margin_deg) > worst["lam"] - (worst["lam_limit"] - TS.wrap_margin_deg) or not worst["lam_limit"]:
+            worst.update(lam=round(lam, 2), lam_limit=round(lim, 2))
+        if lam > lim - TS.wrap_margin_deg:
+            wraps.append((t, lam, lim))
+        kind, _ = plan.segment(t)
+        if kind == "stop":
+            worst["lat_raw"] = max(worst["lat_raw"], round(lat_raw, 2))
+            if lat_raw > QUARTER_TURN_DEG:
+                poles.append((t, lat_raw))
+    if wraps:
+        t, lam, lim = max(wraps, key=lambda r: r[1] - r[2])
+        report.add("SK-T4", f"화면 안 큰 구 |Λ| {lam:.1f}° > 유효 범위 {lim:.1f}° − 여유 {TS.wrap_margin_deg}° — {len(wraps)}프레임(최악 t={t:.2f}s, "
+                            f"한 바퀴 넘겨 감은 대륙 복제가 보인다). k 를 낮추거나 D 를 줄이라")
+    if poles:
+        t, lr = max(poles, key=lambda r: r[1])
+        report.add("SK-T4", f"정지 구도 화면 안 |φ_raw| {lr:.1f}° > 90° — {len(poles)}프레임(최악 t={t:.2f}s, 극 너머 띠가 보인다). "
+                            f"k 를 낮추거나 D 를 줄이거나 중심 위도를 옮기라")
+    return worst
+
+
 def tier_table(project: Path, spec: GlobeSpec, out: Output) -> list[tuple[str, float, tuple[float, float, float, float], bool]]:
     """(이름, 장치 ppd, bbox, 전 지구) — 전 지구 티어(k = 1) + 프로젝트 상세 티어(출력 배율)."""
     base_h = load_rules().layout_480p.base.h
@@ -165,6 +195,7 @@ def check_spec(report: CheckReport, spec: GlobeSpec, project: Path, out: Output)
     worst["camera"] = check_camera(report, plan, spec)
     worst["pullback"] = check_pullback(report, plan)
     check_framing(report, plan, spec)
+    worst["unroll"] = check_unroll(report, plan, spec)
     worst["resolution"] = check_resolution(report, plan, project, spec, out)
     return plan, worst
 

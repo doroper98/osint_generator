@@ -22,14 +22,21 @@ from engine.timebase import smooth, window
 from engine.typography import text, tw
 from rules import load_rules
 from sketch.common.draw import WHITE
-from sketch.common.geodesy import gc_dist, gc_path, to_local
+from sketch.common.geodesy import gc_dist, gc_path
 from sketch.common.render import BGRA
 from sketch.common.spec import ComputedNumber
 from sketch.globe.mask import CountryMask, border_rings
 from sketch.globe.spec import ARC_KM, GlobeSpec
 from sketch.globe.travel import CameraPlan, Pose, S
 from sketch.missile.globe import BYTE_MAX as BYTE
-from sketch.missile.globe import Cam, load_tiers, polyline, render_globe, visible
+from sketch.missile.globe import (
+    UNROLL_CYLINDRICAL,
+    Cam,
+    load_tiers,
+    polyline,
+    render_globe,
+    visible,
+)
 
 SK = load_rules().sketch
 G, F, T = SK.globe, SK.fade, SK.text
@@ -127,13 +134,13 @@ class GlobeRegionScene:
 
     # ---------------------------------------------------------------- 프레임
     def local(self, pose: Pose, lon: np.ndarray, lat: np.ndarray, alt: np.ndarray | None = None) -> np.ndarray:
-        alt = np.zeros(len(lon)) if alt is None else alt
-        return to_local((pose.lon, pose.lat), lon, lat, alt, pose.k)
+        return self.plan.fr.local(pose, lon, lat, alt)
 
     def frame(self, t: float) -> bytes:
         pose = self.plan.pose(t)
         cam = self.plan.fr.cam(pose)
-        base = render_globe(cam, pose.k, self.layers, self.rays, (pose.lon, pose.lat), self._tone(t))
+        base = render_globe(cam, pose.k, self.layers, self.rays, (pose.lon, pose.lat), self._tone(t),
+                            unroll=UNROLL_CYLINDRICAL)
         self._base = base
         W, H = self.out.width, self.out.height
         surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
