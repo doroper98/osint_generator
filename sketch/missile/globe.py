@@ -28,7 +28,7 @@ from geo.prep import load_conf
 from geo.prep_tiers import hexc, lerp_col, shade
 from rules import load_rules
 from schemas.rules_models import GlobeStars
-from sketch.common.geodesy import EARTH_KM, bearing, dest_arr, merc_y_deg, to_local
+from sketch.common.geodesy import EARTH_KM, bearing, cyl_from_normal, dest_arr, merc_y_deg, to_local
 from sketch.missile.globe_tex import LAYERS, look_path
 from sketch.missile.spec import Sensor
 
@@ -305,17 +305,24 @@ def _relief(land: np.ndarray, sea: np.ndarray, ground: np.ndarray, sc: float) ->
     return sea * (1 - lm) + ground * lm
 
 
+UNROLL_AZIMUTHAL = "azimuthal"        # 큰 구 펴기 방식 등록부(render_globe unroll)
+UNROLL_CYLINDRICAL = "cylindrical"
+UNROLLS = (UNROLL_AZIMUTHAL, UNROLL_CYLINDRICAL)
 Tone = Callable[[np.ndarray, np.ndarray], np.ndarray]
 
 
 def render_globe(cam: Cam, k: float, layers: list[GlobeLayer], rays: np.ndarray, cen: tuple[float, float],
-                 tone: Tone | None = None) -> np.ndarray:
+                 tone: Tone | None = None, unroll: str = UNROLL_AZIMUTHAL) -> np.ndarray:
     """석고 부조 지구본 한 장. RGB uint8(h, w, 3).
 
     광선 × 구 → 원시 층 표본(거친 티어 → 세밀한 티어 덮기) → 색 표·hillshade → 화면 공간 양각(해안 그림자·모서리 빛) →
     구면 확산 조명·가장자리 가라앉음·테두리 빛 → 가장자리 1px 섞기. 구 밖 = 세로 그라데이션 + 별 + 대기 빛.
     tone(선택, 지구본 지역도) = 맞은 화소의 (lon, lat) → 가라앉힘 가중 0~1. 육지 바탕색을 음영·양각 앞에서 look.sink 색으로 섞는다
-    (가중 격자를 화면에서 look.sink.soften_px 로 흐려 나라 가장자리를 부드럽게). 없으면 옛 화면과 화소가 같다."""
+    (가중 격자를 화면에서 look.sink.soften_px 로 흐려 나라 가장자리를 부드럽게). 없으면 옛 화면과 화소가 같다.
+    unroll = 큰 구(k > 1) 위 점 → 경위도 역변환. "azimuthal"(기본, 미사일 장면) = 접점 기준 거리·방위 보존,
+    "cylindrical"(지구본 지역도) = 동서로 펴기(sketch.common.geodesy.cyl_from_normal). 등록부(UNROLLS)에 없는 값은 오류."""
+    if unroll not in UNROLLS:
+        raise ValueError(f"render_globe unroll {unroll!r} — 등록부 {UNROLLS} 에 없다")
     h, w = cam.h, cam.w
     sc = h / G.px_ref_height
     rk = k * EARTH_KM
@@ -333,9 +340,12 @@ def render_globe(cam: Cam, k: float, layers: list[GlobeLayer], rays: np.ndarray,
         t = -b[hit] - np.sqrt(disc[hit])
         Pt = cam.pos + rays[hit] * t[:, None]
         v = Pt - c
-        th = np.arctan2(np.hypot(v[:, 0], v[:, 1]), v[:, 2])
-        az = np.degrees(np.arctan2(v[:, 0], v[:, 1]))
-        lon, lat = dest_arr(cen[0], cen[1], az, rk * th)
+        if unroll == UNROLL_CYLINDRICAL:
+            lon, lat, _, _ = cyl_from_normal(cen, v / rk, k)
+        else:
+            th = np.arctan2(np.hypot(v[:, 0], v[:, 1]), v[:, 2])
+            az = np.degrees(np.arctan2(v[:, 0], v[:, 1]))
+            lon, lat = dest_arr(cen[0], cen[1], az, rk * th)
         val = np.zeros((len(lon), LAYER_N), np.float32)
         for ly in layers:                    # 거친 것 → 세밀한 것 순으로 덮는다
             s, ok = ly.sample(lon, lat)

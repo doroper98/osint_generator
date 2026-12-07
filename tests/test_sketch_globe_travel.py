@@ -20,6 +20,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from rules import load_rules
+from sketch.common import geodesy as geo
 from sketch.common.checks import CHECK_IDS, CheckReport
 from sketch.common.geodesy import EARTH_KM
 from sketch.globe import checks as gchk
@@ -230,6 +231,44 @@ class ToneHookTest(unittest.TestCase):
         y, x = H // 2, W // 2                                   # 경도 0 = 육지(합성 층 land ≈ 1)
         sink = np.array(G.look.sink.rgb) * 255
         self.assertLess(np.linalg.norm(sunk[y, x] - sink), np.linalg.norm(base[y, x] - sink) - 20)
+
+
+class CylMapTest(unittest.TestCase):
+    """동서로 펴기(원통식) 매핑 — k = 1 항등, 정·역 왕복, render_globe unroll 등록부·기본값 화소 동일."""
+    rng = np.random.default_rng(7)
+    lon = rng.uniform(-180, 180, 400)
+    lat = rng.uniform(-80, 80, 400)
+
+    def test_k1_equals_true_globe(self) -> None:
+        z = np.zeros(len(self.lon))
+        for cen in [(119.5, 39.5), (-175.0, 24.0), (0.0, -60.0)]:
+            a, b = geo.to_local(cen, self.lon, self.lat, z, 1.0), geo.cyl_to_local(cen, self.lon, self.lat, z, 1.0)
+            self.assertLess(np.abs(a - b).max(), 1e-6)
+
+    def test_round_trip(self) -> None:
+        z = np.zeros(len(self.lon))
+        for k in (1.0, 1.5, 2.0):
+            cen = (-175.0, 24.0)
+            P = geo.cyl_to_local(cen, self.lon, self.lat, z, k)
+            P[:, 2] += k * EARTH_KM
+            lo, la, lam, _ = geo.cyl_from_normal(cen, P / (k * EARTH_KM), k)
+            ok = np.abs(lam) < geo.cyl_lam_limit(cen[1], k)
+            self.assertGreater(ok.sum(), 100)
+            self.assertLess(np.abs(geo.wrap_lon(lo - self.lon))[ok].max(), 1e-9)
+            self.assertLess(np.abs(la - self.lat)[ok].max(), 1e-9)
+
+    def test_unroll_registry_and_default(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        layers = [gl.GlobeLayer(synthetic_npz(Path(tmp.name) / "W.npz"))]
+        k, d = 1.6, 3.0
+        cam = gl.Cam(np.array([0.0, 0.0, (d - 1) * k * EARTH_KM]), np.array([0.0, 0.0, -EARTH_KM * k]), TR.fov_deg, gl.Y_AXIS, W, H)
+        rays = cam.rays()
+        base = gl.render_globe(cam, k, layers, rays, (20.0, 30.0))
+        np.testing.assert_array_equal(base, gl.render_globe(cam, k, layers, rays, (20.0, 30.0), unroll=gl.UNROLL_AZIMUTHAL))
+        self.assertFalse(np.array_equal(base, gl.render_globe(cam, k, layers, rays, (20.0, 30.0), unroll=gl.UNROLL_CYLINDRICAL)))
+        with self.assertRaises(ValueError):
+            gl.render_globe(cam, k, layers, rays, (20.0, 30.0), unroll="mercator")
 
 
 if __name__ == "__main__":

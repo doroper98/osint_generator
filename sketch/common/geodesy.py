@@ -97,6 +97,67 @@ def to_local(cen: LonLat, lon: np.ndarray, lat: np.ndarray, alt: np.ndarray, k: 
     return np.column_stack([rr * np.sin(th) * np.sin(az), rr * np.sin(th) * np.cos(az), rr * np.cos(th) - rk])
 
 
+HALF_TURN_DEG: float = 180.0      # 경도 반 바퀴(감김 유효 범위·wrap)
+FULL_TURN_DEG: float = 360.0      # 경도 한 바퀴
+QUARTER_TURN_DEG: float = 90.0    # 극 위도
+
+
+def wrap_lon(lon: np.ndarray) -> np.ndarray:
+    """경도 → [−180, 180)."""
+    return (np.asarray(lon, float) + HALF_TURN_DEG) % FULL_TURN_DEG - HALF_TURN_DEG
+
+
+def cyl_axes(lat0: float, k: float) -> tuple[float, float, np.ndarray, np.ndarray, np.ndarray]:
+    """동서로 펴기(원통식) 큰 구의 틀 — (Φc°, a, e, m, p).
+
+    Φc = lat0 ÷ k(큰 구에서 카메라 정면 점의 위도), a = cos(lat0) ÷ cos(Φc)(접점 등각 계수, k = 1 이면 1),
+    극축 p = (0, cos Φc, sin Φc), 기준 자오선 방향 m = (0, −sin Φc, cos Φc), 동쪽 e = (1, 0, 0). 국소 좌표(x 동 · y 북 · z 위).
+    """
+    phc = lat0 / k
+    pc = math.radians(phc)
+    a = math.cos(math.radians(lat0)) / math.cos(pc)
+    e = np.array([1.0, 0.0, 0.0])
+    m = np.array([0.0, -math.sin(pc), math.cos(pc)])
+    p = np.array([0.0, math.cos(pc), math.sin(pc)])
+    return phc, a, e, m, p
+
+
+def cyl_lam_limit(lat0: float, k: float) -> float:
+    """큰 구 경도각 Λ 의 유효 범위 180·a ÷ k(°). 그 밖은 지구를 한 바퀴 넘겨 감은 복제다."""
+    return HALF_TURN_DEG * cyl_axes(lat0, k)[1] / k
+
+
+def cyl_to_local(cen: LonLat, lon: np.ndarray, lat: np.ndarray, alt: np.ndarray, k: float) -> np.ndarray:
+    """지구 점(경위도·고도 km) → 동서로 펴기(원통식) 큰 구(반지름 kR, 중심 (0, 0, −kR)) 위 국소 3D 좌표(km).
+
+    Δλ = wrap(λ − lon0), Λ = Δλ·a ÷ k, Φ = Φc + (φ − lat0) ÷ k, n = cos Φ·sin Λ·e + cos Φ·cos Λ·m + sin Φ·p,
+    P = (kR + alt)·n − kR·Z. 같은 경도는 같은 Λ = 북이 어디서나 큰 구의 북쪽(먼 나라가 돌아가지 않는다). k = 1 이면 to_local 과 같다.
+    """
+    lon, lat, alt = np.atleast_1d(lon).astype(float), np.atleast_1d(lat).astype(float), np.atleast_1d(alt).astype(float)
+    phc, a, e, m, p = cyl_axes(cen[1], k)
+    lam = np.radians(wrap_lon(lon - cen[0]) * a / k)
+    phi = np.radians(phc + (lat - cen[1]) / k)
+    n = ((np.cos(phi) * np.sin(lam))[:, None] * e + (np.cos(phi) * np.cos(lam))[:, None] * m
+         + np.sin(phi)[:, None] * p)
+    rk = k * EARTH_KM
+    out = (rk + alt)[:, None] * n
+    out[:, 2] -= rk
+    return out
+
+
+def cyl_from_normal(cen: LonLat, n: np.ndarray, k: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """큰 구 단위 법선(국소 좌표 n×3) → (λ, φ, Λ°, φ_raw). φ 는 [−90, 90] 으로 자르고, Λ·φ_raw 는 감김·극 너머 검사용 원값이다.
+
+    Φ = asin(n·p), Λ = atan2(n·e, n·m), Δλ = Λ·k ÷ a, φ_raw = lat0 + (Φ − Φc)·k, λ = wrap(lon0 + Δλ).
+    """
+    phc, a, e, m, p = cyl_axes(cen[1], k)
+    phi = np.degrees(np.arcsin(np.clip(n @ p, -1, 1)))
+    lam = np.degrees(np.arctan2(n @ e, n @ m))
+    lat_raw = cen[1] + (phi - phc) * k
+    lon = wrap_lon(cen[0] + lam * k / a)
+    return lon, np.clip(lat_raw, -QUARTER_TURN_DEG, QUARTER_TURN_DEG), lam, lat_raw
+
+
 def merc_y_deg(lat: np.ndarray) -> np.ndarray:
     """메르카토르 y(도 단위, engine.stage.ym 과 같은 식)의 배열판."""
     return np.degrees(np.log(np.tan(np.pi / 4 + np.radians(lat) / 2)))
