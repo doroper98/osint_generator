@@ -49,7 +49,7 @@ stops:
 points:
   - {id: beijing, lon: 116.394201, lat: 39.90172, label: 베이징, side: l, t0: 8.0, t1: 15.0}
   - {id: tokyo, lon: 139.749462, lat: 35.686963, label: 도쿄, t0: 8.0, t1: 15.0}
-  - {id: shanghai, lon: 121.434559, lat: 31.218398, label: 상하이, side: l, t0: 22.5, t1: 29.0}
+  - {id: shanghai, lon: 121.434559, lat: 31.218398, label: 상하이, t0: 22.5, t1: 29.0}
   - {id: los_angeles, lon: -118.231986, lat: 34.049219, label: 로스앤젤레스, t0: 22.5, t1: 29.0}
 arcs:
   - {from: beijing, to: tokyo, t0: 8.6, t1: 10.4, end: 15.0, label: "약 {arc.km} km"}
