@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -23,6 +24,7 @@ from scipy.ndimage import shift as nd_shift
 
 from engine.stage import ym
 from engine.timebase import clamp01, ease_io, smooth
+from geo.prep import load_conf
 from geo.prep_tiers import hexc, lerp_col, shade
 from rules import load_rules
 from schemas.rules_models import GlobeStars
@@ -33,6 +35,7 @@ from sketch.missile.spec import Sensor
 G = load_rules().sketch.globe
 LOOK = G.look
 BYTE_MAX = float(np.iinfo(np.uint8).max)
+FULL_LON = 360.0     # 경도 한 바퀴
 X_AXIS, Y_AXIS, Z_AXIS = np.eye(3)
 
 
@@ -42,9 +45,14 @@ I_LAND, I_ELEV, I_DEPTH, I_HSL, I_HSS = range(LAYER_N)
 
 
 class GlobeLayer:
-    """sketch.missile.globe_tex 가 구운 티어 한 장의 원시 층(land·elev·depth·hs_land·hs_sea) — 경위도 → 다섯 값 표본."""
+    """sketch.missile.globe_tex 가 구운 티어 한 장의 원시 층(land·elev·depth·hs_land·hs_sea) — 경위도 → 다섯 값 표본.
 
-    def __init__(self, path: Path) -> None:
+    전 지구 티어(경도 360° 를 다 덮는 티어, v7.4.0 지구본 지역도): 경도는 주기로 표본한다(좌우 끝을 한 열씩 이어 붙여 보간 —
+    가장자리 제외 tex_edge_deg 를 경도에 걸지 않는다, 180° 세로선 없음). 위도 범위 밖(극지)은 끝 행 값으로 채운다(북 = 바다, 남 = 육지 —
+    '표본 없음' 원판이 생기지 않는다). 전 지구가 아닌 티어는 옛 동작 그대로(가장자리 제외, 밖 = 표본 없음).
+    feather_deg > 0 이면 `weight` 가 티어 가장자리 안쪽 폭에서 0 → 1 로 오르는 섞기 가중을 준다(티어 경계 이음 줄이기 — 지구본 지역도만 쓴다)."""
+
+    def __init__(self, path: Path, feather_deg: float = 0.0) -> None:
         if not path.is_file():
             raise FileNotFoundError(f"지구본 원시 층 없음: {path} — `python -m sketch.missile.globe_tex projects/<pid> --res <프로파일>` "
                                     "로 굽는다(옛 티어 PNG 로 대신 그리지 않는다, P6)")
@@ -54,12 +62,32 @@ class GlobeLayer:
             scale = {"land": BYTE_MAX, "hs_land": BYTE_MAX, "hs_sea": BYTE_MAX}
             self.layers = [z[n].astype(np.float32) / scale.get(n, 1) for n in LAYERS]
         self.y_top = ym(self.lat1)
+        self.full = (self.lon1 - self.lon0) * self.ppd >= FULL_LON * self.ppd - 1   # 경도 한 바퀴(한 화소 미만 모자람 허용)
+        if self.full:   # 좌우 끝 한 열씩 이어 붙인다(경도 주기 보간)
+            self.layers = [np.concatenate([m[:, -1:], m, m[:, :1]], axis=1) for m in self.layers]
+            self.pole = (np.array([float(m[0].mean()) for m in self.layers], np.float32),     # 북쪽 끝 행 평균(극 = 바다)
+                         np.array([float(m[-1].mean()) for m in self.layers], np.float32))    # 남쪽 끝 행 평균(극 = 육지)
+        self.feather = feather_deg
 
     def sample(self, lon: np.ndarray, lat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """(n × 5 값, 티어 안인가). 티어 밖 점은 표본을 뽑지 않는다(값 0)."""
+        """(n × 5 값, 티어 안인가). 전 지구 티어는 모든 점이 안(경도 주기·극지 끝 행), 그 밖 티어의 밖 점은 표본을 뽑지 않는다(값 0)."""
+        out = np.zeros((len(lon), LAYER_N), np.float32)
+        if self.full:
+            ok = np.ones(len(lon), bool)
+            lat_c = np.clip(lat, -G.tex_lat_clip, G.tex_lat_clip)
+            yy = (self.y_top - merc_y_deg(lat_c)) * self.ppd
+            xx = ((lon - self.lon0) % FULL_LON) * self.ppd + 1   # 옛 티어와 같은 좌표(열 i ↔ lon0 + i/ppd), 앞에 이어 붙인 열 1 칸
+            out[:] = np.stack([map_coordinates(m, [yy, xx], order=1, mode="nearest") for m in self.layers], axis=1)
+            b = G.tex_pole_blend_deg   # 티어 밖 극지: 끝 행 값(열마다 다름 — 극으로 모이는 부채살)을 끝 행 평균으로 부드럽게 섞는다
+            for edge, sign, mean in ((self.lat1, 1, self.pole[0]), (self.lat0, -1, self.pole[1])):
+                far = sign * (lat - edge) > 0
+                if far.any():
+                    u = np.clip(sign * (lat[far] - edge) / b, 0, 1)[:, None]
+                    u = u * u * (3 - 2 * u)
+                    out[far] = out[far] * (1 - u) + mean[None, :] * u
+            return out, ok
         e = G.tex_edge_deg
         ok = (lon >= self.lon0 + e) & (lon <= self.lon1 - e) & (lat >= self.lat0 + e) & (lat <= self.lat1 - e)
-        out = np.zeros((len(lon), LAYER_N), np.float32)
         if ok.any():
             lat_c = np.clip(lat[ok], -G.tex_lat_clip, G.tex_lat_clip)
             yy = (self.y_top - merc_y_deg(lat_c)) * self.ppd
@@ -67,11 +95,28 @@ class GlobeLayer:
             out[ok] = np.stack([map_coordinates(m, [yy, xx], order=1, mode="nearest") for m in self.layers], axis=1)
         return out, ok
 
+    def weight(self, lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
+        """섞기 가중 0~1 — 티어 가장자리에서 feather_deg 안쪽으로 smooth 하게 1. 전 지구 티어·feather 0 = 안이면 1."""
+        if self.full:
+            return np.ones(len(lon), np.float32)
+        e = G.tex_edge_deg
+        d = np.minimum.reduce([lon - (self.lon0 + e), (self.lon1 - e) - lon, lat - (self.lat0 + e), (self.lat1 - e) - lat])
+        if self.feather <= 0:
+            return (d >= 0).astype(np.float32)
+        u = np.clip(d / self.feather, 0, 1)
+        return (u * u * (3 - 2 * u)).astype(np.float32)
+
 
 def load_textures(globe_assets: Path, detail_assets: Path) -> list[GlobeLayer]:
     """거친 것 → 세밀한 것 순(전 지구 W → 상세 W → 상세 K, rules texture_tiers). npz 가 없으면 FileNotFoundError."""
     names = G.texture_tiers
     return [GlobeLayer(look_path(globe_assets, names[0]))] + [GlobeLayer(look_path(detail_assets, n)) for n in names[1:]]
+
+
+def load_tiers(folder: Path, assets: Path, feather_deg: float = 0.0) -> list[GlobeLayer]:
+    """geo.yaml 에 적힌 티어 전부(이름·개수·순서 = geo.yaml, 거친 것 → 세밀한 것으로 적는다)의 원시 층 — 지구본 지역도용.
+    전 지구 티어는 feather 를 쓰지 않는다(GlobeLayer.weight). npz 가 없으면 FileNotFoundError."""
+    return [GlobeLayer(look_path(assets, t.name), feather_deg) for t in load_conf(folder).tiers]
 
 
 # ---------------------------------------------------------------- 카메라
@@ -260,11 +305,17 @@ def _relief(land: np.ndarray, sea: np.ndarray, ground: np.ndarray, sc: float) ->
     return sea * (1 - lm) + ground * lm
 
 
-def render_globe(cam: Cam, k: float, layers: list[GlobeLayer], rays: np.ndarray, cen: tuple[float, float]) -> np.ndarray:
+Tone = Callable[[np.ndarray, np.ndarray], np.ndarray]
+
+
+def render_globe(cam: Cam, k: float, layers: list[GlobeLayer], rays: np.ndarray, cen: tuple[float, float],
+                 tone: Tone | None = None) -> np.ndarray:
     """석고 부조 지구본 한 장. RGB uint8(h, w, 3).
 
     광선 × 구 → 원시 층 표본(거친 티어 → 세밀한 티어 덮기) → 색 표·hillshade → 화면 공간 양각(해안 그림자·모서리 빛) →
-    구면 확산 조명·가장자리 가라앉음·테두리 빛 → 가장자리 1px 섞기. 구 밖 = 세로 그라데이션 + 별 + 대기 빛."""
+    구면 확산 조명·가장자리 가라앉음·테두리 빛 → 가장자리 1px 섞기. 구 밖 = 세로 그라데이션 + 별 + 대기 빛.
+    tone(선택, 지구본 지역도) = 맞은 화소의 (lon, lat) → 가라앉힘 가중 0~1. 육지 바탕색을 음영·양각 앞에서 look.sink 색으로 섞는다
+    (가중 격자를 화면에서 look.sink.soften_px 로 흐려 나라 가장자리를 부드럽게). 없으면 옛 화면과 화소가 같다."""
     h, w = cam.h, cam.w
     sc = h / G.px_ref_height
     rk = k * EARTH_KM
@@ -288,10 +339,20 @@ def render_globe(cam: Cam, k: float, layers: list[GlobeLayer], rays: np.ndarray,
         val = np.zeros((len(lon), LAYER_N), np.float32)
         for ly in layers:                    # 거친 것 → 세밀한 것 순으로 덮는다
             s, ok = ly.sample(lon, lat)
-            val[ok] = s[ok]
+            if ly.feather > 0:               # 가장자리 섞기(지구본 지역도 상세 티어)
+                wt = ly.weight(lon, lat)[:, None]
+                val = val * (1 - wt) + s * wt
+            else:
+                val[ok] = s[ok]
         alt = math.radians(LOOK.sun[1])
         sea = _col("sea_stops", val[:, I_DEPTH]) * shade(val[:, I_HSS], alt, LOOK.sea_shade)
-        ground = _col("land_stops", val[:, I_ELEV]) * shade(val[:, I_HSL], alt, LOOK.land_shade)
+        albedo = _col("land_stops", val[:, I_ELEV])
+        if tone is not None:                 # 육지 가라앉힘(지구본 지역도 강조) — 음영·양각 앞에서 색만 섞는다
+            wg = np.zeros(h * w, np.float32)
+            wg[hit] = np.clip(tone(lon, lat), 0, 1)
+            wv = gaussian_filter(wg.reshape(h, w), LOOK.sink.soften_px * sc).reshape(-1)[hit][:, None]
+            albedo = albedo * (1 - wv) + np.array(LOOK.sink.rgb, np.float32) * BYTE_MAX * wv
+        ground = albedo * shade(val[:, I_HSL], alt, LOOK.land_shade)
         land = np.zeros(h * w, np.float32)
         land[hit] = val[:, I_LAND]
         grid_sea = np.zeros((h * w, 3), np.float32)

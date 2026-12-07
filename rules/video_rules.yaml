@@ -3803,9 +3803,11 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
       marker: {r_core: 2.6, r_glow: 11.0, rgb: [1.0, 0.957, 0.878], glow_alpha: 0.55}   # 발사점·착탄점 빛나는 점
       label_halo: {rgb: [0.03, 0.17, 0.21], alpha: 0.70}   # 지구본 글자 테두리(검정 금지 — C0.0 §4)
       panel_rgba: [0.04, 0.20, 0.24, 0.80]                  # 수평선 패널 바탕(청록 유리, 모서리 직각 panel_radius 0)
+      sink: {rgb: [0.329, 0.518, 0.525], soften_px: 1.2}    # v7.4.0 지구본 지역도(UF-927) 육지 가라앉힘 색(render_globe tone — 음영·양각 앞 바탕색 섞기)·가중 격자 화면 흐림 σ(나라 가장자리)
     texture_tiers: [W, W, K]    # [전 지구 텍스처 티어, 상세 티어…](거친 것 → 세밀한 것)
     tex_lat_clip: 84.9
     tex_edge_deg: 0.05          # 티어 가장자리 표본 제외 폭
+    tex_pole_blend_deg: 3.0     # v7.4.0 전 지구 티어 밖 극지 — 끝 행 값을 이 폭(°)에 걸쳐 끝 행 평균으로 섞는다(부채살·원판 없음)
     glow_layers: [[4, 0.08], [2, 0.22], [1, 0.95]]   # 선 글로 [굵기 배수, 알파]
     plain_alpha: 0.9
     border_lon: [100, 160]      # 국경 고리 권역

@@ -4379,6 +4379,13 @@ class GlobeHalo(_Strict):
     alpha: _Unit
 
 
+class GlobeSink(_Strict):
+    """v7.4.0 지구본 지역도(UF-927) — 육지 가라앉힘 색·가중 격자 화면 흐림 σ(px_ref_height 기준 장치 px)."""
+
+    rgb: _Rgb01
+    soften_px: Annotated[float, Field(ge=0)]
+
+
 def _stops_ok(v: list[tuple[float, str]]) -> list[tuple[float, str]]:
     xs = [x for x, _ in v]
     if xs[0] != 0 or any(b <= a for a, b in zip(xs, xs[1:])):
@@ -4408,6 +4415,7 @@ class SketchGlobeLook(_Strict):
     marker: GlobeMarker
     label_halo: GlobeHalo
     panel_rgba: tuple[_Unit, _Unit, _Unit, _Unit]
+    sink: GlobeSink
 
     @field_validator("sea_stops", "land_stops")
     @classmethod
@@ -4435,6 +4443,7 @@ class SketchGlobe(_Strict):
     texture_tiers: list[str] = Field(min_length=1)
     tex_lat_clip: float = Field(gt=0, lt=90)
     tex_edge_deg: float = Field(ge=0)
+    tex_pole_blend_deg: float = Field(gt=0)
     glow_layers: list[tuple[float, float]] = Field(min_length=1)
     plain_alpha: float = Field(ge=0, le=1)
     border_lon: tuple[float, float]
