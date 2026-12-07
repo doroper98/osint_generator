@@ -3875,6 +3875,55 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
     notes_alpha: 0.9
     notes_in: 0.6
     notes_halo: 2
+    # ---- v7.4.0 지구본 지역도(sketch/globe — UF-926·UF-927, 시제품 값 = 감독 시제품 pg.py, 사용자 합격 값 아님). 설계 px(480p) × 출력 k, 선 굵기 = px_ref_height 기준 장치 px
+    travel:                     # 정지 구도 사이 "물러났다 다가가기"(docs/handoff/22 §2.8). z = ln(D − 1), D = 카메라 거리 ÷ 구 반지름 kR
+      fov_deg: 30.0             # 궤도 카메라 화각
+      whole_radius_frac: 0.40   # 전 지구 구도(whole) — 구 반지름 ÷ 화면 높이
+      pull_min: 0.13            # 정점 고도 더함 P = min(pull_max, pull_min + pull_per_deg × Δσ°)
+      pull_per_deg: 0.011
+      pull_max: 1.4
+      d_max: 9.6                # 정점 D 상한
+      gamma: 0.5                # 정점 시각 um = la ÷ (la + lb), la = |zM − zA|^γ
+      um_range: [0.2, 0.72]
+      move_min_sec: 2.5         # 이동 시간 하한(짧으면 spec 오류)
+      hold_push: 0.05           # 정지 구도 안 느린 다가감 — 구도 내내 z 를 이만큼 줄인다(양 끝 속도 0, 멈춘 화면 금지 C0.0 §4)
+      d_min: 1.15               # 구도 맞춤 이분법 D 범위 [d_min, d_max]
+      fit_iter: 40
+    two_shot:                   # 두 나라 한 구도(UF-927)
+      sigma_keep_deg: 35.0      # fit 점 최대 각거리가 이 값 이하면 k = 1, 넘으면 k = min(k_max, σmax ÷ 이 값) — "펴진 지구본"
+      k_max: 3.0
+      safe_box: [0.07, 0.14, 0.93, 0.84]   # 안전 영역 [x0, y0, x1, y1] 화면 비 — 위 = 날짜 자리, 아래 = 자막 자리
+    tone:                       # 육지 가라앉힘 가중(0 = 석고색 그대로, look.sink 쪽으로)
+      focus: 0.0                # 초점 나라
+      party: 0.12               # 다른 당사국(눈으로 정함 — 시제품 미검증)
+      other: 0.5                # 그 밖의 육지(시제품 합격값)
+      mask_ppd_factor: 1.5      # 나라 마스크 해상도 = 정지 구도 화면 중심 px/° 최대 × 이 값(위 mask_ppd_max)
+      mask_ppd_max: 96
+      feather_deg: 1.0          # 상세 지형 티어 가장자리 섞기 폭(티어 경계 이음)
+    focus:
+      lean: 0.06                # 초점 나라 anchor 쪽으로 카메라 중심이 기우는 비율(중심 → anchor 각거리의)
+      sec: 1.6                  # 초점·가라앉힘 전환 시간(구도 진입·이탈 포함)
+    party_border: {rgb: [0.20, 0.33, 0.36], alpha: 0.55, w: 1.0, simplify_deg: 0.04, min_area_deg2: 0.08}   # 당사국 테두리(국경선 색 계열 가는 선, NE 고리 단순화·작은 섬 생략)
+    party_label:                # 나라 이름 — 바탕 없는 글씨(C0.0 §3), 육지 위 = 짙은 청록 잉크, 바다 위 = 따뜻한 흰색
+      text: {size: 17, font: disp, halo: 2.2}
+      other_alpha: 0.62         # 초점 아닌 당사국 이름(한 단계 옅게)
+      ink_land: [0.07, 0.25, 0.28]
+      ink_sea: [1.0, 0.965, 0.91]
+      halo_land: {rgb: [0.86, 0.80, 0.76], alpha: 0.35}   # 옅은 후광(굵은 테두리 금지 C0.0 §4)
+      halo_sea: {rgb: [0.03, 0.17, 0.21], alpha: 0.40}
+      ink_split: 0.56           # 글자 상자 아래 지구본 평균 휘도(0~1) 이상 = 짙은 잉크(석고·가라앉힌 육지), 미만 = 따뜻한 흰색(바다)
+      lum_weights: [0.2126, 0.7152, 0.0722]   # 휘도 가중(Rec. 709)
+      reserve_pad: [4, 4]       # SK-C2 예약 상자 여백 [좌우, 위아래] 설계 px
+    point_label: {size: 11.5, font: sansb, halo: 1.8, dx: 9, dy: 4}   # 도시 이름(빛나는 점 오른쪽)
+    arc:                        # 대권 호 — 자라는 선 + 계산 거리
+      rgb: [1.0, 0.957, 0.878]
+      w: 1.6
+      n: 96                     # 대권 표본 점 수
+      lift_km: 0.0
+      label: {size: 12, font: sansb, halo: 1.8, dy: 20}   # 호 가운데 아래(글자 기준선) — 점 이름과 같은 줄을 피한다
+      round_km: 10              # 계산 거리 반올림 단위(화면 '약')
+      label_in: 0.8
+    res_ratio: 0.6              # SK-T3 — 정지 구도 화면 중심 px/° × 이 값 > 그 중심 덮는 가장 세밀한 티어 ppd 면 hard(흐린 지형)
   campaign:                # 전황 작전도(sketch/campaign, D-0145). 값 = 4d9dc65 uranus_sketch.py 리터럴. 설계 px(480p)
     terrain_dim: [0.02, 0.03, 0.05, 0.28]   # 지형을 한 단계 눌러 부호·선이 앞으로
     river: {rgb: [0.42, 0.66, 0.86], minor: [0.8, 0.55], major: [2.0, 0.85]}   # D138 검토본 물 색(토큰 water 와 다름) · [굵기, 알파]
@@ -4021,6 +4070,14 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
     pocket_sliver_ratio: 1.0e-3    # SK-G2 — make_valid 뒤 가장 큰 다각형 밖 조각 면적 ÷ 전체 ≤ 이 값이면 통과 + warning(검토본 시가 점 맞물림 조각 2.6e-5·5.2e-5, D-0146)
     approx_note_end_gap_sec: 1.0   # SK-H5(전황) — '개략' 출처 줄이 엔딩 카드 시작보다 이만큼 먼저 끝나도 된다(검토본 52.0 / 엔딩 53.0)
     approx_word: "개략"          # SK-H5 approx 층이 설명되는 동안 출처 줄·엔딩 자료 카드에 있어야 하는 낱말
+    globe_max_dz: 0.05           # v7.4.0 SK-C3 지구본 지역도 카메라 — 프레임당 |Δ ln(D − 1)|
+    globe_max_d2z: 0.003         # |Δ² ln(D − 1)|
+    globe_max_dang_deg: 1.4      # 프레임당 중심 각이동(°)
+    globe_max_d2ang_deg: 0.045   # 중심 각이동의 프레임 간 변화(°)
+    globe_max_dk: 0.03           # 프레임당 |Δ k|
+    globe_max_d2k: 0.001
+    globe_rest_eps: 0.002        # 이동 첫·끝 프레임 |Δ z|·각이동(°)·|Δ k| 상한(양 끝 속도 0)
+    globe_min_shrink: 0.05       # SK-T1 — 이동 정점의 구 겉보기 반지름 ≤ 출발 × (1 − 이 값)
 
 war_history:               # v7.4.0 전쟁사 트랙 W2(back_and_forth D-0600 §2·§4, D-0337 사용자 결정 UF-206, D-0307 §2·§3, UF-150). 값 = 감독 제안(사용자 합격 값 아님, D701)
   # 시대 부호 세트 — 영상 날짜(원고 문장 날짜의 첫 해)가 세트를 정하고 한 영상에 한 세트([symbol-set-mixed] hard)

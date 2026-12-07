@@ -54,8 +54,9 @@ class MediaItem(_Strict):
     t1: float = Field(ge=0)
 
 
-class SketchSpec(_Strict):
-    """모든 스케치 spec 의 공통 머리. 종류별 블록은 하위 클래스가 더한다."""
+class SketchHead(_Strict):
+    """모든 스케치 spec 의 공통 머리(숏 없음). 2D 지도 종류는 `SketchSpec`(숏 있음), 지구본 지역도(sketch/globe)는 이 머리에
+    자기 카메라(정지 구도 stops)를 더한다 — 2D 숏 계약을 지구본에 억지로 끼우지 않는다(v7.4.0)."""
 
     schema_version: Literal[1]
     kind: str = Field(min_length=1)
@@ -63,8 +64,13 @@ class SketchSpec(_Strict):
     date: str = Field(min_length=1)          # 화면 모서리 날짜(유일한 모서리 요소, C0)
     duration_sec: float = Field(gt=0)
     sources: list[SourceLine] = Field(min_length=1)
-    shots: list[Shot] = Field(min_length=1)
     media: list[MediaItem] = Field(default_factory=list)
+
+
+class SketchSpec(SketchHead):
+    """2D 지도 스케치 spec 의 공통 머리(공통 머리 + 카메라 숏). 종류별 블록은 하위 클래스가 더한다."""
+
+    shots: list[Shot] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _shots(self) -> "SketchSpec":
@@ -81,7 +87,7 @@ class SketchSpec(_Strict):
         return self
 
 
-S = TypeVar("S", bound=SketchSpec)
+S = TypeVar("S", bound=SketchHead)
 
 
 def load_spec(project: Path, model: type[S]) -> S:

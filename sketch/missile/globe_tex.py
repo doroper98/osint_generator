@@ -6,8 +6,8 @@
 그래서 이 모듈은 색 이전의 층만 굽고, 색·그림자·양각은 `sketch.missile.globe.render_globe` 가 프레임마다 화면 공간에서 만든다.
 
 굽는 대상
-1. spec `globe.texture_project`(프로젝트 폴더 기준 상대 경로)의 `geo.yaml` 티어(전 지구 W) — 해상도 배율 없이(k = 1).
-2. 프로젝트 자신의 `geo.yaml` 티어(W, K) — 출력 프로파일 배율 k 로(`geo.prep.res_spec`).
+1. spec `globe.texture_project`(지구본 지역도 = `world.texture_project`, 프로젝트 폴더 기준 상대 경로)의 `geo.yaml` 티어(전 지구 W) — 해상도 배율 없이(k = 1).
+2. 프로젝트 자신의 `geo.yaml` 티어 전부(이름·개수 = geo.yaml, 예: 미사일 W·K) — 출력 프로파일 배율 k 로(`geo.prep.res_spec`).
 저장: `geo.prep.assets_dir(<폴더>, <res>)/globe_look/<티어>.npz` — 층(티어 화면 W×H, 메르카토르 행 = 티어 PNG 와 같은 좌표계):
 `land` uint8(육지 마스크, 흐림 없음) · `elev` int16(육지 고도 m) · `depth` int16(바다 수심 m) · `hs_land`·`hs_sea` uint8(hillshade × 255)
 · 메타 `lon0, lon1, lat0, lat1, ppd, z`.
@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import yaml
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 
@@ -33,7 +34,7 @@ from geo.prep import CACHE, assets_dir, ensure_ne, ensure_tiles, load_conf, res_
 from geo.prep_geometry import build_geo
 from geo.prep_tiers import TILE, TierSpec, hillshade, mosaic, rasterize_land, resample, sea_spec, ym
 from rules import load_rules
-from sketch.common.spec import load_spec
+from sketch.common.spec import SPEC_FILE, load_spec
 from sketch.missile.spec import MissileSpec
 
 LOOK_DIR = "globe_look"
@@ -41,6 +42,7 @@ LAYERS = ("land", "elev", "depth", "hs_land", "hs_sea")
 META = ("lon0", "lon1", "lat0", "lat1", "ppd", "z")
 BYTE_MAX = float(np.iinfo(np.uint8).max)
 M_PER_DEG = 111320          # geo.prep_tiers.build_tier 와 같은 값(적도 1° 의 m)
+GLOBE_KIND = "globe"     # 지구본 지역도 spec kind(sketch/globe)
 NEAR_PPD = 64               # 설계 ppd 이 이상이면 가까운 티어(build_tier 의 near 와 같은 경계)
 
 
@@ -109,6 +111,19 @@ def bake_project(folder: Path, res: str | None, k: float, cache: Path = CACHE) -
     return paths
 
 
+def texture_project(project: Path) -> str:
+    """전 지구 티어 프로젝트(spec 기준 상대 경로) — 미사일 = globe.texture_project, 지구본 지역도(kind globe) = world.texture_project."""
+    kind = yaml.safe_load((project / SPEC_FILE).read_text(encoding="utf-8")).get("kind")
+    if kind == GLOBE_KIND:
+        from sketch.globe.spec import GlobeSpec  # noqa: PLC0415 — 종류별 spec 은 쓸 때만
+
+        return load_spec(project, GlobeSpec).world.texture_project
+    spec = load_spec(project, MissileSpec)
+    if spec.globe is None:
+        raise ValueError(f"spec 에 globe 블록이 없다: {project}")
+    return spec.globe.texture_project
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="python -m sketch.missile.globe_tex — 석고 부조 지구본 원시 층 굽기(UF-925)")
     ap.add_argument("project", type=Path)
@@ -120,10 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     rname = None if out.height == base_h else out.name    # geo.prep 와 같은 자산 폴더 규칙(480p = assets/)
     k = out.height / base_h
     try:
-        spec = load_spec(project, MissileSpec)
-        if spec.globe is None:
-            raise ValueError(f"spec 에 globe 블록이 없다: {project}")
-        done = bake_project((project / spec.globe.texture_project).resolve(), None, 1)   # 전 지구 텍스처 — k = 1
+        done = bake_project((project / texture_project(project)).resolve(), None, 1)   # 전 지구 텍스처 — k = 1
         done += bake_project(project, rname, k)
     except (OSError, ValueError) as ex:
         print(f"globe_tex 실패: {ex}", file=sys.stderr)

@@ -1,0 +1,9 @@
+# 지구본 지역도 시연 — 가까운 구도용 상세 지형 티어(거친 것 → 세밀한 것). 출력 프로파일 배율로 굽는다(720p = ppd × 1.5).
+# EA = 일본·중국 구도, NA = 미국 본토 구도. 해상도 검사 SK-T3(rules sketch.globe.res_ratio)를 통과하는 값.
+schema_version: 1
+bbox: [-180, -85, 180, 85]
+admin1: []
+crimea_to_ua: true
+tiers:
+  - {name: EA, ppd: 24, z: 6, bbox: [90.0, 10.0, 160.0, 58.0]}
+  - {name: NA, ppd: 20, z: 6, bbox: [-135.0, 18.0, -58.0, 56.0]}

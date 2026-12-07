@@ -4511,6 +4511,95 @@ class SketchGlobe(_Strict):
     notes_alpha: float = Field(ge=0, le=1)
     notes_in: float = Field(gt=0)
     notes_halo: float = Field(ge=0)
+    travel: "GlobeTravel"
+    two_shot: "GlobeTwoShot"
+    tone: "GlobeTone"
+    focus: "GlobeFocus"
+    party_border: "GlobePartyBorder"
+    party_label: "GlobePartyLabel"
+    point_label: SketchText
+    arc: "GlobeArc"
+    res_ratio: float = Field(gt=0, le=1)
+
+
+class GlobeTravel(_Strict):
+    """지구본 지역도 이동 — "물러났다 다가가기"(UF-926). z = ln(D − 1)."""
+
+    fov_deg: float = Field(gt=0, lt=180)
+    whole_radius_frac: float = Field(gt=0, lt=0.5)
+    pull_min: float = Field(gt=0)
+    pull_per_deg: float = Field(ge=0)
+    pull_max: float = Field(gt=0)
+    d_max: float = Field(gt=1)
+    gamma: float = Field(gt=0)
+    um_range: tuple[_Unit, _Unit]
+    move_min_sec: float = Field(gt=0)
+    hold_push: float = Field(ge=0)
+    d_min: float = Field(gt=1)
+    fit_iter: int = Field(ge=4)
+
+    @model_validator(mode="after")
+    def _order(self) -> "GlobeTravel":
+        if not (self.um_range[0] < self.um_range[1] and self.pull_min <= self.pull_max and self.d_min < self.d_max):
+            raise ValueError("travel um_range·pull_min/pull_max·d_min/d_max 순서")
+        return self
+
+
+class GlobeTwoShot(_Strict):
+    sigma_keep_deg: float = Field(gt=0, lt=90)
+    k_max: float = Field(ge=1)
+    safe_box: tuple[_Unit, _Unit, _Unit, _Unit]
+
+    @model_validator(mode="after")
+    def _box(self) -> "GlobeTwoShot":
+        x0, y0, x1, y1 = self.safe_box
+        if not (x0 < x1 and y0 < y1):
+            raise ValueError(f"safe_box {self.safe_box} — [x0, y0, x1, y1], x0 < x1, y0 < y1")
+        return self
+
+
+class GlobeTone(_Strict):
+    focus: _Unit
+    party: _Unit
+    other: _Unit
+    mask_ppd_factor: float = Field(gt=0)
+    mask_ppd_max: float = Field(gt=0)
+    feather_deg: float = Field(ge=0)
+
+
+class GlobeFocus(_Strict):
+    lean: float = Field(ge=0, lt=1)
+    sec: float = Field(gt=0)
+
+
+class GlobePartyBorder(_Strict):
+    rgb: _Rgb01
+    alpha: _Unit
+    w: float = Field(gt=0)
+    simplify_deg: float = Field(ge=0)
+    min_area_deg2: float = Field(ge=0)
+
+
+class GlobePartyLabel(_Strict):
+    text: SketchText
+    other_alpha: _Unit
+    ink_land: _Rgb01
+    ink_sea: _Rgb01
+    halo_land: GlobeHalo
+    halo_sea: GlobeHalo
+    ink_split: _Unit
+    lum_weights: tuple[_Unit, _Unit, _Unit]
+    reserve_pad: tuple[float, float]
+
+
+class GlobeArc(_Strict):
+    rgb: _Rgb01
+    w: float = Field(gt=0)
+    n: int = Field(ge=2)
+    lift_km: float = Field(ge=0)
+    label: SketchText
+    round_km: float = Field(gt=0)
+    label_in: float = Field(gt=0)
 
 
 class SketchSymbol(_Strict):
@@ -4683,6 +4772,14 @@ class SketchChecks(_Strict):
     approx_note_end_gap_sec: float = Field(ge=0)
     pocket_sliver_ratio: float = Field(ge=0, lt=1)
     seam_px: float = Field(gt=0)
+    globe_max_dz: float = Field(gt=0)          # v7.4.0 SK-C3 지구본 지역도 카메라
+    globe_max_d2z: float = Field(gt=0)
+    globe_max_dang_deg: float = Field(gt=0)
+    globe_max_d2ang_deg: float = Field(gt=0)
+    globe_max_dk: float = Field(gt=0)
+    globe_max_d2k: float = Field(gt=0)
+    globe_rest_eps: float = Field(gt=0)
+    globe_min_shrink: float = Field(ge=0, lt=1)  # SK-T1
 
 
 class SketchWarText(_Strict):
