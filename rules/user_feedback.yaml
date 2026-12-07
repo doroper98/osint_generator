@@ -3847,3 +3847,21 @@ entries:
   status: guarded
   decision: "D945 — 수용. ① 사용자에게 보내는 검증·시연·점검 자료는 지금 다루는 주제로 만든다(호르무즈·칸나이·옛 미사일 사건 같은 옛 영상 화면을 내놓지 않는다) ② 새 기능을 확인하려고 옛 프로젝트를 손으로 다시 그려 대조하지 않는다 ③ 보고에 옛 주제 검증 결과를 늘어놓지 않는다(실패·위험이 있을 때만 한 줄). 자동 회귀 시험(pytest·골든)은 코드 장치라 그대로 돈다 — 그것까지 걷어내라는 뜻인지는 사용자에게 한 번 확인한다"
   source: 감독 세션(Fable, session_017Yuw8iPjthrRzeXZe3nLfq) 사용자 대화 2026-12-07
+- id: UF-929
+  date: '2026-12-07'
+  project: repo
+  at: "지구본 지역도 시연 영상(projects/globe_regions_sketch, 41초 — 전 지구 → 일본·중국 → 중국·미국 → 미국 본토, 병합 a9674ade)과 12컷 시트·중국·미국 한 화면 프레임을 받은 뒤"
+  quote: "응 마음에 들었어"
+  quote_kind: verbatim
+  category: "합격 판정 — 지구본 지역도(스케치 종류 globe): 살짝 물러났다 다가가는 이동, 가까운 두 나라 한 구도와 강조 이동, 먼 두 나라는 동서로 편 지구본"
+  guards:
+  - {kind: rule, ref: sketch.globe.travel}
+  - {kind: rule, ref: sketch.globe.two_shot}
+  - {kind: rule, ref: sketch.globe.tone}
+  - {kind: test, ref: "tests/test_sketch_globe_travel.py::ApprovedLookTest::test_user_approved_values_unchanged"}
+  - {kind: test, ref: "tests/test_sketch_globe_travel.py::TravelTest::test_pull_back_then_approach"}
+  - {kind: test, ref: "tests/test_sketch_globe_travel.py::FramingTest::test_near_pair_k1_far_pair_flattened"}
+  - {kind: test, ref: "tests/test_sketch_globe_travel.py::FramingTest::test_far_pair_countries_stay_upright"}
+  status: guarded
+  decision: "D947 — 합격 값 고정(이동·두 나라 구도·강조 값은 사용자 판정 뒤 규칙 개정으로만). 본 엔진 적용 범위와 porcelain 표준 지도와의 관계는 사용자 결정 대기(UF-926·UF-927 은 그때까지 open)"
+  source: 감독 세션(Fable, session_017Yuw8iPjthrRzeXZe3nLfq) 사용자 대화 2026-12-07

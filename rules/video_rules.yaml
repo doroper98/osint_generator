@@ -3876,6 +3876,7 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
     notes_in: 0.6
     notes_halo: 2
     # ---- v7.4.0 지구본 지역도(sketch/globe — UF-926·UF-927, 시제품 값 = 감독 시제품 pg.py, 사용자 합격 값 아님). 설계 px(480p) × 출력 k, 선 굵기 = px_ref_height 기준 장치 px
+    # v7.4.0 사용자 합격(UF-929 "응 마음에 들었어", 2026-12-07, D947) — 아래 travel·two_shot·tone·focus 와 look.sink 값은 사용자 판정 뒤 규칙 개정으로만 바꾼다(tests/test_sketch_globe_travel.py ApprovedLookTest 가 고정)
     travel:                     # 정지 구도 사이 "물러났다 다가가기"(docs/handoff/22 §2.8). z = ln(D − 1), D = 카메라 거리 ÷ 구 반지름 kR
       fov_deg: 30.0             # 궤도 카메라 화각
       whole_radius_frac: 0.40   # 전 지구 구도(whole) — 구 반지름 ÷ 화면 높이
@@ -3903,7 +3904,7 @@ sketch:                    # v5.7.0 back_and_forth D-0140(D130) — 스케치 �
       tilt_max_deg: 15.0        # 시험: 먼 쌍 구도에서 당사국 anchor → 북 1° 화면 벡터가 수직에서 벗어난 각 상한. 원통식 실측 중국 10.7·미국 12.1(구 가장자리 쪽 자오선 수렴), 방위식 38.9·41.1
     tone:                       # 육지 가라앉힘 가중(0 = 석고색 그대로, look.sink 쪽으로)
       focus: 0.0                # 초점 나라
-      party: 0.12               # 다른 당사국(눈으로 정함 — 시제품 미검증)
+      party: 0.12               # 다른 당사국(감독이 눈으로 정함 → 사용자 합격 UF-929)
       other: 0.5                # 그 밖의 육지(시제품 합격값)
       mask_ppd_factor: 1.5      # 나라 마스크 해상도 = 정지 구도 화면 중심 px/° 최대 × 이 값(위 mask_ppd_max)
       mask_ppd_max: 96

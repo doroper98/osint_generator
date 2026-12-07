@@ -182,6 +182,20 @@ class FramingTest(unittest.TestCase):
         self.assertIn("k 를 낮추거나", rep.hard[0].message)
 
 
+class ApprovedLookTest(unittest.TestCase):
+    """사용자 합격 판정 UF-929("응 마음에 들었어", 2026-12-07 — 시연 projects/globe_regions_sketch, D947).
+    이동·두 나라 구도·강조 값은 사용자 판정 뒤 규칙 개정으로만 바꾼다(다른 값이 필요하면 사용자에게 시안을 보이고 이 시험을 같이 고친다)."""
+
+    def test_user_approved_values_unchanged(self) -> None:
+        tr, ts, tn = G.travel, G.two_shot, G.tone
+        self.assertEqual((tr.whole_radius_frac, tr.pull_min, tr.pull_per_deg, tr.pull_max, tr.d_max, tr.gamma, tr.hold_push),
+                         (0.40, 0.13, 0.011, 1.4, 9.6, 0.5, 0.05))
+        self.assertEqual((ts.sigma_keep_deg, ts.k_max), (35.0, 2.0))
+        self.assertEqual((tn.focus, tn.party, tn.other), (0.0, 0.12, 0.5))
+        self.assertEqual(G.focus.lean, 0.06)
+        self.assertEqual(tuple(G.look.sink.rgb), (0.329, 0.518, 0.525))
+
+
 class SpecErrorTest(unittest.TestCase):
     def bad(self, **upd) -> None:
         with self.assertRaises(ValidationError):
