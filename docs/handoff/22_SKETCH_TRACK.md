@@ -1,16 +1,16 @@
 <!--
 tier: 2
-last_synced_with: v5.10.0
+last_synced_with: v7.4.0
 ssot_for: [sketch-track, sketch-conventions, sketch-spec-contract, sketch-checks, sketch-pending-user, sketch-registration-candidates]
-depends_on: [back_and_forth/261009_210629_D0140_fable_sketch-skills-track-s0-s4-kickoff.md, docs/handoff/DECISIONS.md, rules/video_rules.yaml, sketch/, .claude/skills/missile-event-map/SKILL.md, .claude/skills/campaign-front-map/SKILL.md]
+depends_on: [back_and_forth/261009_210629_D0140_fable_sketch-skills-track-s0-s4-kickoff.md, docs/handoff/DECISIONS.md, rules/video_rules.yaml, sketch/, .claude/skills/missile-event-map/SKILL.md, .claude/skills/campaign-front-map/SKILL.md, .claude/skills/globe-region-map/SKILL.md]
 last_review: 2026-10-10
 -->
 
-# 22. 화면 스케치 트랙 — 미사일 사건도 · 전황 작전도
+# 22. 화면 스케치 트랙 — 미사일 사건도 · 전황 작전도 · 지구본 지역도
 
 화면 스케치는 사용자 검토용 짧은 화면입니다. 자막·내레이션이 없고, 본편 엔진에 등록하지 않습니다(D128).
 이 문서는 스케치의 계약·검사·출처·권리·재현·미결 항목의 정본입니다. 옛 `projects/d1_missile_sketch/CONVENTIONS.md` 의 내용도 여기로 옮겼습니다(§2.3~§2.5).
-에이전트 절차서는 `.claude/skills/missile-event-map/SKILL.md`·`.claude/skills/campaign-front-map/SKILL.md` 입니다. 화면 수치의 정본은 `rules/video_rules.yaml sketch:` 하나입니다(D130). 이 문서는 수치를 **규칙 키 이름으로만** 인용합니다(C0).
+에이전트 절차서는 `.claude/skills/missile-event-map/SKILL.md`·`.claude/skills/campaign-front-map/SKILL.md`·`.claude/skills/globe-region-map/SKILL.md` 입니다. 화면 수치의 정본은 `rules/video_rules.yaml sketch:` 하나입니다(D130). 이 문서는 수치를 **규칙 키 이름으로만** 인용합니다(C0).
 
 ## 1. 계층 결정
 
@@ -44,16 +44,19 @@ last_review: 2026-10-10
 spec 파일은 `projects/<pid>/sketch.yaml` 하나입니다. Pydantic v2, extra=forbid, `schema_version: 1` 입니다.
 산출은 `projects/<pid>/out/`(미추적)입니다. 검사 ID 는 §3 을 보십시오.
 
-### 2.1 공통(`sketch/common/spec.py SketchSpec`)
+### 2.1 공통(`sketch/common/spec.py SketchHead`·`SketchSpec`)
+
+공통 머리는 둘로 나뉩니다(v7.4.0). `SketchHead` = 아래 표에서 `shots` 를 뺀 필드, `SketchSpec(SketchHead)` = `shots` 와 숏 순서 검사를 더한 2D 지도 종류의 머리(미사일·전황·전쟁사).
+지구본 지역도는 `SketchHead` 에 자기 카메라(정지 구도 `stops`)를 더합니다 — 2D 숏 계약을 지구본에 끼우지 않습니다. 기존 종류의 계약·시험은 그대로입니다.
 
 | 필드 | 필수 | 내용 | 검사 |
 |---|---|---|---|
 | `schema_version` | 필수 | 1 | SK-SPEC |
-| `kind` | 필수 | `missile` / `campaign` | SK-SPEC |
+| `kind` | 필수 | `missile` / `campaign` / `war` / `globe` | SK-SPEC |
 | `title`·`date` | 필수 | 제목, 화면 모서리 날짜(모서리 유일 요소, C0) | SK-H1 |
 | `duration_sec` | 필수 | 영상 길이(초) | — |
 | `sources[]` | 필수 ≥ 1 | 엔딩 자료 줄 `{text, url?}` | SK-H1·H5 |
-| `shots[]` | 필수 ≥ 1 | `{t0, t1, lon, lat, w}` — 숏 사이 이동은 앞 숏 끝 상태에서 시작 | SK-C1 |
+| `shots[]` | 필수 ≥ 1(2D 지도 종류) | `{t0, t1, lon, lat, w}` — 숏 사이 이동은 앞 숏 끝 상태에서 시작. 지구본 지역도(`globe`)에는 없다(§2.8) | SK-C1 |
 | `media[]` | 선택 | `{file, credit, license, caption, t0, t1}` — 파일은 `media/`, 권리는 `media/RIGHTS.json` | SK-R1 |
 | `sheet_times[]` | 필수 ≥ 1 | 컨택트 시트 시각 | SK-SPEC |
 
@@ -149,13 +152,56 @@ spec 파일은 `projects/<pid>/sketch.yaml` 하나입니다. Pydantic v2, extra=
 - 전선·부대 위치는 전부 개략입니다. 화면이 열린 뒤부터 엔딩 직전까지 '개략' 출처 줄이 이어져야 합니다(SK-H5).
 - 병력 등 수치는 화면 문구에 쓰지 않고 엔딩 자료에 범위로만 둡니다(SK-H1).
 
+### 2.8 지구본 지역도(`sketch/globe/spec.py GlobeSpec`, v7.4.0 UF-926·UF-927)
+
+석고 부조 지구본(§2.6.1) 위에서 정지 구도 사이를 "살짝 물러났다가 다가가는" 카메라로 잇고, 두 나라를 한 구도에 담습니다.
+`python -m sketch.missile.globe_tex projects/<pid> --res final`(전 지구 `world` 티어 + 상세 티어 굽기) → `python -m sketch.globe projects/<pid> --res final`.
+산출 = `out/sketch_globe_regions.mp4`·`_sheet.jpg`·`sketch_provenance.json`. 화면 수치 = `rules sketch.globe`(`travel`·`two_shot`·`tone`·`focus`·`party_border`·`party_label`·`point_label`·`arc`·`res_ratio`, `look.sink`), 검사 임계 = `sketch.checks.globe_*`.
+
+| 필드 | 필수 | 내용 | 검사 |
+|---|---|---|---|
+| `kind` | 필수 | `globe` | SK-SPEC |
+| `world.texture_project` | 필수 | 전 지구 지형 티어의 geo.prep 프로젝트(프로젝트 기준 상대 경로). 위도 ±`tex_lat_clip` 까지 굽는다 | SK-T3 |
+| `parties[]` | 선택 | `{id, iso, name, anchor, fit[]}` — 마스크·테두리 = Natural Earth admin0(ISO_A3 또는 ADM0_A3), 이름은 anchor 자리, fit = 구도에 꼭 들어올 점 | SK-T2·H1 |
+| `stops[]` | 필수 ≥ 1 | `{id, t0, t1, whole?, center?, k?, d?, parties[], fit[], focus[{t, party}]}` — 첫 구도 t0 = 0, 겹치지 않음, 사이 이동 ≥ `travel.move_min_sec`, 마지막 구도는 엔딩 카드 전에 끝남 | SK-SPEC·T1·T2·C3 |
+| `points[]` | 선택 | `{id, lon, lat, label, side(r/l), t0, t1?}` — 빛나는 점(`look.marker`) + 이름 | SK-H1 |
+| `arcs[]` | 선택 | `{from, to, t0, t1, end?, label}` — 대권을 따라 자라는 선. 라벨 숫자는 `{arc.km}`(gc_dist 계산값, `arc.round_km` 반올림)만 | SK-H1 |
+| `notes` | 필수 | `{end_title, end_note, end_sec}` — 엔딩 자료 카드(2D 스케치와 같은 모양) | SK-E1 |
+| `sheet_times[]` | 필수 ≥ 1 | 컨택트 시트 시각 | SK-SPEC |
+
+**카메라**: 궤도 카메라 = 아래점(lon, lat) + 거리 D(구 중심 → 카메라 ÷ 구 반지름 kR) + 곡률 k. 화면 위 = 북, 구 중심을 정면으로 봅니다(기울임 없음, 화각 `travel.fov_deg`).
+D 를 kR 단위로 재므로 구의 겉보기 반지름 = f ÷ √(D² − 1) 은 k 와 무관합니다. 전 지구 구도(`whole`)는 구 반지름 = 화면 높이 × `travel.whole_radius_frac`.
+
+**이동(물러났다 다가가기, `sketch/globe/travel.py`)**: 구도 A 끝 → B 시작을 u ∈ [0, 1], S(u) = 6u⁵ − 15u⁴ + 10u³ 로 잇습니다.
+중심 = 두 아래점의 대권 보간(S(u)), k = kA + (kB − kA)·S(u), 고도 z = ln(D − 1) 은 정점 zM = min(max(zA, zB) + P, ln(d_max − 1))
+(P = min(pull_max, pull_min + pull_per_deg·Δσ°), zM ≥ max(zA, zB) + pull_min/2)까지 S 로 올랐다가 S 로 내려옵니다. 정점 시각 um = clamp(la/(la + lb), um_range), la = |zM − zA|^γ.
+언제나 먼저 물러나고(지구본이 작아짐), 멀리 갈수록 더 물러나며, 양 끝 속도·가속도가 0 입니다. 정지 구도 안에서는 z 를 `travel.hold_push` 만큼 S 로 줄이는 느린 다가감이 있습니다(멈춘 화면 금지, C0.0 §4).
+
+**구도 맞춤과 "펴진 지구본"(UF-927)**: 중심 = spec `center` 또는 fit 점 단위 벡터 평균. 중심에서 fit 점 최대 각거리 σmax ≤ `two_shot.sigma_keep_deg` 면 k = 1(실제 지구본),
+넘으면 k = min(`two_shot.k_max`, σmax ÷ sigma_keep_deg). D = 모든 fit 점이 안전 영역(`two_shot.safe_box` — 위 날짜 자리·아래 자막 자리를 뺀 상자) 안이고 구에 가리지 않는 가장 작은 값(이분법, 초점 기울임 중심까지 포함).
+**펴진 지구본** = 반지름 kR 구에 접점 기준 거리·방위를 보존해 감은 것(정거 방위 투영을 구에 감은 것)입니다. 중심에서의 거리·방위는 참이고,
+중심에서 멀수록 둘레 방향(화면에서 대체로 가로·세로 접선 방향)으로 늘어납니다(k = 2 에서 중심에서 78° 떨어진 땅은 둘레 방향으로 약 1.3배). 그래서 먼 두 나라(중국·미국)는 모양이 돌고 늘어나 보입니다 — 거리·방향 관계를 보여 주는 화면이지 모양을 재는 화면이 아닙니다.
+중심을 북태평양 높은 위도(시연 −175°, 57°)로 두면 두 나라가 화면 위쪽으로 몰리지 않습니다. 극 중심(fit 평균이 내는 북위 74° 안팎)은 쓰지 않습니다(감독 시제품에서 불합격 — 두 나라가 가장자리에 눌림).
+
+**강조(카메라는 거의 두고 강조만 옮긴다)**: 육지 바탕색을 `render_globe(tone=…)` 훅으로 `look.sink` 색 쪽으로 섞습니다(음영·양각 앞) — 초점 나라 `tone.focus`(0, 석고색 그대로)·다른 당사국 `tone.party`·그 밖 육지 `tone.other`.
+초점이 없으면 당사국 모두 0, 당사국이 없는 구도는 섞지 않습니다. 구도 진입·이탈·초점 이동은 `focus.sec` 동안 부드럽게 바뀌고, 초점이 바뀌면 중심이 초점 나라 anchor 쪽으로 `focus.lean` 만큼 기웁니다.
+나라 마스크 = **Natural Earth admin0 그대로**(대만은 NE 에서 별도 항목이라 중국 마스크에 들지 않습니다). 마스크는 나라 상자만 경위도 격자에 그리고(해상도 = 그 나라를 쓰는 구도의 화면 px/° × `tone.mask_ppd_factor`) 쌍선형 표본 + 가중 격자를 화면에서 `look.sink.soften_px` 로 흐려 가장자리 계단이 없습니다.
+당사국 테두리는 가는 선 하나(`party_border`). 이름·도시·거리는 바탕 없는 글씨 — 글자 상자 아래 지구본 휘도 ≥ `party_label.ink_split` 면 짙은 청록 잉크, 아니면 따뜻한 흰색, 후광은 옅게. 초점 나라 이름은 또렷하게, 다른 당사국은 `party_label.other_alpha`. 강조색(주황)은 쓰지 않습니다.
+
+**지형 해상도**: 정지 구도 화면 중심 px/° = f·π ÷ (180·(D − 1)·k). 그 중심을 덮는 가장 세밀한 티어의 실효 ppd(티어 ppd ÷ cos 위도 — 메르카토르 티어는 높은 위도에서 경위도 1° 당 화소가 늘어난다)가
+px/° × `res_ratio` 보다 작으면 SK-T3 hard 입니다(흐린 지형을 조용히 내보내지 않는다, P6). 상세 티어 가장자리는 `tone.feather_deg` 폭으로 아래 티어와 섞습니다(티어 경계 이음).
+
+**지형 층 수정(v7.4.0, 미사일 장면과 공용 `GlobeLayer`)**: 전 지구 티어(경도 360° 를 다 덮는 티어)는 경도를 주기로 표본합니다(좌우 끝 열을 이어 붙여 보간 — 180° 세로 점선 없음).
+위도 범위 밖 극지는 끝 행 값을 `tex_pole_blend_deg` 폭에 걸쳐 끝 행 평균으로 섞어 채웁니다(북극 = 바다, 남극 = 육지 — 밋밋한 원판·부채살 없음). 전 지구가 아닌 티어는 옛 동작(가장자리 제외, 밖 = 표본 없음) 그대로입니다.
+지구본 지역도는 자기 전 지구 티어(±84.9°)를 가집니다. 미사일 스케치의 전 지구 티어(`projects/d1_missile_sketch/globe_tex`, ±79°)는 바꾸지 않습니다.
+
 ## 3. 검사표
 
 `--check` 는 렌더 없이 spec 단계까지 돌립니다. 종료 코드 1 = hard 위반이고, hard 위반이면 렌더하지 않습니다(P6). 등급의 정본은 `sketch/common/checks.py CHECK_IDS` 입니다.
 
 | ID | 판정 | 등급 | 규칙 키 | 종류 |
 |---|---|---|---|---|
-| SK-H1 | 화면 숫자는 포맷터만. 자유 문구 단위 숫자가 발표값 표 밖이면 위반(전황 = 단위 숫자 전부 금지). 미사일 시계 `track.flight_sec` = announced sec 값(없으면 min × 60, D-0149) — 발표값의 진위는 출처 책임(사람) | hard | `numbers.units`(check) | 둘 다 |
+| SK-H1 | 화면 숫자는 포맷터만(지구본 지역도 = 호 거리 `{arc.km}` 계산값만, 나라·도시 이름에 숫자 없음). 자유 문구 단위 숫자가 발표값 표 밖이면 위반(전황 = 단위 숫자 전부 금지). 미사일 시계 `track.flight_sec` = announced sec 값(없으면 min × 60, D-0149) — 발표값의 진위는 출처 책임(사람) | hard | `numbers.units`(check) | 둘 다 |
 | SK-H2 | `track.approx` → `uncertainty_km` > 0, 착탄 영역을 그림 | hard | — | 미사일 |
 | SK-H3 | 비공개 레이더 tag·이동 자산 tag·범위 없음, 기준점은 위치 공개 자산만 | hard | — | 미사일 |
 | SK-H4 | 중첩 수역 청구국 색 ≥ 2 | hard | — | 미사일 |
@@ -163,11 +209,15 @@ spec 파일은 `projects/<pid>/sketch.yaml` 하나입니다. Pydantic v2, extra=
 | SK-H6 | 수평선 패널 주석 필수 + 패널 값 = 기하 계산 ± 허용 폭 | hard | `checks.horizon_tol_km` | 미사일 3D |
 | SK-C1 | 카메라 연속(1차·2차 차분, 3D 는 기준점 궤적·Δ ln f) | hard | `checks.max_dlogw_per_frame`·`checks.max_d2logw_per_frame` | 둘 다 |
 | SK-C2 | 라벨 예약 상자 겹침 | warning | `checks.label_overlap_px` | 둘 다 |
-| SK-R1 | 미디어·참고 데이터 권리 기록 + 허용 라이선스 | hard | `rights.allowed_licenses` | 둘 다 |
+| SK-R1 | 미디어·참고 데이터 권리 기록 + 허용 라이선스(지구본 지역도 = 나라 마스크 자료 Natural Earth admin0, `projects/<pid>/RIGHTS.json`) | hard | `rights.allowed_licenses` | 둘 다 |
 | SK-G1 | 참고 작전도 정합 잔차 + 도시 검산 | hard | `checks.georef_residual_deg`·`checks.georef_city_deg` | 전황 |
 | SK-G2 | 포위망 다각형 유효(미세 조각은 warning) | hard / warning | `checks.pocket_sliver_ratio` | 전황 |
 | SK-G3 | 제대·병종 값 | hard | — | 전황 |
 | SK-E1 | 엔딩 자료 줄 수: `y0` + 줄 수·`dy` 가 맺음 줄(end_note) 기준선을 넘으면 겹침. 줄 폭 > 화면 폭 − 2·`x` 면 넘침 | hard | `text.end_line`·`text.end_note`(전황 `campaign.end`) | 둘 다 |
+| SK-C3 | 지구본 지역도 카메라: 프레임별 ln(D − 1)·중심 각이동·k 의 1·2차 차분, 이동 첫·끝 프레임 변화(양 끝 속도 0) | hard | `checks.globe_max_dz`·`globe_max_d2z`·`globe_max_dang_deg`·`globe_max_d2ang_deg`·`globe_max_dk`·`globe_max_d2k`·`globe_rest_eps` | 지구본 지역도 |
+| SK-T1 | 모든 이동이 물러났다 다가감: 정점 D > max(DA, DB), 정점까지 단조 증가·그 뒤 단조 감소, 정점 구 겉보기 반지름 ≤ 출발 × (1 − 최소 축소) | hard | `checks.globe_min_shrink` | 지구본 지역도 |
+| SK-T2 | 정지 구도 내내(다가감·초점 기울임 포함) fit 점이 안전 영역 안·구에 가리지 않음, 초점 전환이 구도 안에서 끝남, 구도 맞춤 실패 | hard | `two_shot.safe_box`·`focus.sec` | 지구본 지역도 |
+| SK-T3 | 정지 구도 화면 중심 지형 해상도(실효 티어 ppd ≥ px/° × 비율) | hard | `globe.res_ratio` | 지구본 지역도 |
 | SK-SPEC | 그 밖 스키마·참조 오류 | hard | — | 둘 다 |
 
 2D→3D 이음새는 검사가 아니라 회귀 테스트입니다(`checks.seam_px`, D137).
@@ -182,6 +232,7 @@ spec 파일은 `projects/<pid>/sketch.yaml` 하나입니다. Pydantic v2, extra=
 | 발사 사실 | 합참·일본 방위성 발표(보도 인용 시 매체·날짜) | 사실 — 인용 출처 표기 | spec `sources[]` |
 | 레이더 사양 | 공개 사양·보도(GlobalSecurity, CSIS Missile Threat 등) | 같음 | spec `sources[]` + "사용자 확정 대기" 주석 |
 | 지형 | 엔진 `geo.prep`(Natural Earth 등, `data/geo`) | 엔진 규칙 | 엔진 |
+| 나라 마스크·테두리(지구본 지역도) | Natural Earth admin0 countries(`data/geo/ne`) | Public domain | `projects/<pid>/RIGHTS.json`, provenance `data_files` |
 
 `RIGHTS.json` 형식입니다.
 
@@ -214,6 +265,11 @@ python -m geo.prep projects/uranus_sketch && python -m geo.prep projects/uranus_
 python -m sketch.campaign.prep_georef projects/uranus_sketch    # fronts.json(이미 커밋됨 — 다시 만들 때만)
 python -m sketch.campaign projects/uranus_sketch --check
 python -m sketch.campaign projects/uranus_sketch --res final
+
+# 지구본 지역도 시연(v7.4.0, UF-926·UF-927) — 일본·중국 / 중국·미국 / 미국 본토
+python -m sketch.missile.globe_tex projects/globe_regions_sketch --res final   # 전 지구 world(±84.9°) + 상세 EA·NA 원시 층(geo.prep 이 타일·NE 를 받는다)
+python -m sketch.globe projects/globe_regions_sketch --check --res final       # 구도 맞춤·이동·해상도 검사(실측 최대값을 함께 출력)
+python -m sketch.globe projects/globe_regions_sketch --res final
 ```
 
 검토본 대조 기록은 `docs/handoff/reports/phaseS1~S4/run_log.md` 에 있습니다.
