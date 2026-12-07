@@ -3815,3 +3815,23 @@ entries:
   status: guarded
   decision: "D939 — 수용. 대상 = 저장소의 지구본 하나(sketch/missile/globe.py·globe_scene.py, 미사일 3D 전환편 — 본 엔진 globe 무대는 아직 없다). 옛 어두운 지구본 모양(짙은 남색 육지·검은 우주·파란 테두리 빛)은 지우고 석고 부조 지구본으로 바꾼다. 팔레트·조명 수치는 rules sketch.globe.look 에만 둔다(지도 테마 아님 — geo.themes 에 올리지 않는다, C0 지도 테마 하나 규칙 그대로)"
   source: 감독 세션(Fable, session_017Yuw8iPjthrRzeXZe3nLfq) 사용자 대화 2026-12-05
+- id: UF-926
+  date: '2026-12-07'
+  project: repo
+  at: "미병합 브랜치 병합 완료 보고 뒤 — 앞서 만든 석고 부조 지구본 영상(UF-925, sketch_globe.mp4)을 두고"
+  quote: "이제 지도를 보여주는 영상은 위에서 새롭게 만든 영상을 갖고 지구본이 살짝 축소되면서 멀어졌다가 가까워지면서 해당 지역을 보여주는 형태로 가다듬어줘."
+  quote_kind: verbatim
+  category: 화면 — 지도 화면을 석고 부조 지구본으로 보여 주고, 지역을 보여 줄 때 지구본이 살짝 작아지며 물러났다가 다가가며 그 지역을 보여 주는 카메라 이동
+  status: open
+  decision: "D944 — 수용. 지구본이 있는 자리(스케치 트랙)에서 먼저 실물을 만든다 — 새 스케치 종류 globe(지구본 지역도): 정지 구도(stop) 사이를 '물러났다 다가가기' 이동으로 잇는다. 수치는 rules sketch.globe.travel 에만 둔다. 본 엔진 globe 무대(D-0154 트랙 G)로 올리는 것은 사용자가 이 실물을 판정한 뒤다"
+  source: 감독 세션(Fable, session_017Yuw8iPjthrRzeXZe3nLfq) 사용자 대화 2026-12-07
+- id: UF-927
+  date: '2026-12-07'
+  project: repo
+  at: "UF-926 과 같은 메시지 — 이어진 질문"
+  quote: "그리고 한 지도에 다 보여야 할 경우 - 예를 들어 일본과 중국 혹은 중국과 미국의 입장을 설명할때-는 어떻게 처리하는게 자연스럽고 세련될지 궁금하네."
+  quote_kind: verbatim
+  category: 화면(질문) — 두 나라를 한 화면에 함께 보여야 할 때의 구도와 강조 방법
+  status: open
+  decision: "D944 — 감독 제안: 두 나라를 한 구도에 담는 '투 숏' + 카메라는 거의 두고 강조만 옮기기(가까운 두 나라 = 한 구도, 먼 두 나라 = 지구본을 물려 바다를 사이에 둔 구도). 시안을 UF-926 스케치에 함께 넣어 보이고 사용자가 판정한다"
+  source: 감독 세션(Fable, session_017Yuw8iPjthrRzeXZe3nLfq) 사용자 대화 2026-12-07
