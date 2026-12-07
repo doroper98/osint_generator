@@ -1,0 +1,8 @@
+# 지구본 지역도 시연 — 전 지구 지형 티어(위도 ±84.9° = rules sketch.globe.tex_lat_clip). 스케치 전용, 본편 아님.
+# 미사일 스케치의 전 지구 티어(projects/d1_missile_sketch/globe_tex, ±79°)는 그대로 둔다(미사일 장면 화면 불변).
+schema_version: 1
+bbox: [-180, -85, 180, 85]
+admin1: []
+crimea_to_ua: true
+tiers:
+  - {name: W, ppd: 8, z: 4, bbox: [-180.0, -84.9, 180.0, 84.9]}

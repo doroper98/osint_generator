@@ -2,7 +2,7 @@
 
 검사 하나 = `CheckReport` 에 발견을 더하는 함수. 종류별 CLI 는 검사를 다 돌린 뒤 `report.raise_if_hard()` 를 부른다
 (`--check` 는 렌더 없이 여기까지, 종료 코드 ≠ 0 = hard 위반). 검사 ID 는 `CHECK_IDS` 밖이면 오류(오타로 새 검사가 생기지 않게).
-공통 검사: SK-C1(D-0141)·SK-C2·SK-R1·spec 스키마. 종류별 검사(SK-H1~H6·G1~G3)는 sketch/<kind>/checks.py.
+공통 검사: SK-C1(D-0141)·SK-C2·SK-R1·spec 스키마. 종류별 검사(SK-H1~H6·G1~G3·지구본 지역도 C3·T1~T3)는 sketch/<kind>/checks.py.
 """
 
 from __future__ import annotations
@@ -30,6 +30,11 @@ CHECK_IDS: dict[str, str] = {   # ID → 등급(D-0140 §4 표)
     "SK-G1": "hard", "SK-G2": "hard", "SK-G3": "hard",
     "SK-W1": "hard", "SK-W2": "hard", "SK-W3": "warning", "SK-W4": "hard", "SK-W5": "hard", "SK-W6": "hard",   # v7.4.0 전쟁사 W4(sketch/war — 부호 세트·당대/후대 라벨·증거 층·지명 자료)
     "SK-E1": "hard",     # 엔딩 자료 상자(D-0150)
+    "SK-C3": "hard",     # v7.4.0 지구본 지역도 카메라 연속(ln(D − 1)·중심 각이동·k 의 1·2차 차분, 이동 양 끝 속도 0)
+    "SK-T1": "hard",     # 이동 = 물러났다 다가가기(정점 D > 양 끝, 단조 증가 → 단조 감소, 정점 겉보기 반지름 축소)
+    "SK-T2": "hard",     # 정지 구도 내내 fit 점이 안전 영역 안·구에 가리지 않음
+    "SK-T3": "hard",     # 정지 구도 화면 중심 지형 해상도(흐린 지형 금지)
+    "SK-T4": "hard",     # 지구본 지역도 동서로 펴기 — 화면 안 한 바퀴 넘겨 감김·극 너머 금지
     "SK-SPEC": "hard",   # spec 스키마 위반 중 SK 번호가 없는 것(형식·참조 오류)
 }
 

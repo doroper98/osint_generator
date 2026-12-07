@@ -1,0 +1,5 @@
+# 생성물·외부 자산 — 지구본 지역도 시연(재생성: python -m sketch.missile.globe_tex projects/globe_regions_sketch --res final)
+assets/
+world/assets/
+out/
+__pycache__/

@@ -1,0 +1,7 @@
+{"schema_version": 1,
+ "files": {"ne_10m_admin_0_countries.geojson": {"source_url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
+                                                "author": "Natural Earth", "license": "Public domain",
+                                                "rights_status": "public_domain", "fetched": "2026-12-07",
+                                                "use": "강조 나라 마스크·테두리(admin0 그대로 — 대만은 별도 항목)"}},
+ "references_not_stored": {"terrarium_tiles": {"source_url": "https://registry.opendata.aws/terrain-tiles/", "author": "Mapzen · AWS Open Data",
+                                               "license": "구성 데이터별 조건(엔진 geo.prep 규칙)", "use": "지형·수심 원시 층(엔진 지형과 같은 원천)"}}}

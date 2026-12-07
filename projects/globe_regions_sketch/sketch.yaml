@@ -1,0 +1,60 @@
+# 지구본 지역도 시연(v7.4.0, UF-926·UF-927) — 사용자 검토용. python -m sketch.globe projects/globe_regions_sketch --res final
+# 화면 글자는 사실만: 나라·도시 이름(Natural Earth), 두 도시 대권 거리(계산값). 두 나라의 입장 문장은 넣지 않는다(GOAL G4).
+# 사건 날짜가 없는 시연이라 모서리 날짜는 제작 연도만 둔다.
+schema_version: 1
+kind: globe
+title: "지구본 지역도 — 두 나라를 한 화면에"
+date: "2026년"
+duration_sec: 41.0
+sheet_times: [1.0, 3.2, 4.6, 8.0, 12.5, 16.6, 18.5, 22.5, 27.0, 31.0, 35.0, 39.0]
+sources:
+  - text: "국경·나라 마스크: Natural Earth admin0(공개 저작물) — 대만은 NE 별도 항목 그대로"
+  - text: "도시 좌표: Natural Earth 인구 밀집지(공개 저작물)"
+  - text: "지형·수심: Terrarium 고도 타일(AWS Open Data · Mapzen)"
+  - text: "거리: 두 도시 좌표의 대권 거리 계산값(구면 지구)"
+world: {texture_project: world}
+parties:
+  - id: CHN
+    iso: CHN
+    name: 중국
+    anchor: [103.5, 33.5]
+    fit: [[75.0, 39.5], [87.5, 49.0], [122.5, 53.3], [134.5, 48.2], [121.5, 28.0], [108.8, 18.3], [97.5, 24.5]]
+  - id: JPN
+    iso: JPN
+    name: 일본
+    anchor: [140.6, 39.2]
+    fit: [[145.6, 44.2], [141.8, 45.4], [140.0, 35.0], [129.8, 31.2], [130.0, 33.6]]
+  - id: USA
+    iso: USA
+    name: 미국
+    anchor: [-99.0, 39.0]
+    fit: [[-124.6, 48.3], [-124.2, 40.4], [-117.1, 32.5], [-97.2, 25.9], [-80.4, 25.2], [-67.0, 44.9], [-95.2, 49.0]]
+stops:
+  - {id: world, t0: 0.0, t1: 2.0, whole: true, center: [70.0, 22.0]}
+  - id: jp_cn
+    t0: 6.0
+    t1: 15.0
+    parties: [CHN, JPN]
+    focus: [{t: 7.5, party: CHN}, {t: 11.0, party: JPN}]
+  - id: cn_us
+    t0: 20.0
+    t1: 29.0
+    parties: [CHN, USA]
+    center: [-175.0, 24.0]          # 동서로 펴기(k = 2)에서는 중심 위도가 두 나라의 세로 위치를 정한다(낮출수록 위로) — 57 이면 극 너머가 보여 24 로 내림(감독 시제품 y_k2_D4.1)
+    focus: [{t: 21.5, party: CHN}, {t: 25.0, party: USA}]
+  - id: us
+    t0: 33.0
+    t1: 36.5
+    parties: [USA]
+points:
+  - {id: beijing, lon: 116.394201, lat: 39.90172, label: 베이징, side: l, t0: 8.0, t1: 15.0}
+  - {id: tokyo, lon: 139.749462, lat: 35.686963, label: 도쿄, t0: 8.0, t1: 15.0}
+  - {id: shanghai, lon: 121.434559, lat: 31.218398, label: 상하이, t0: 22.5, t1: 29.0}
+  - {id: los_angeles, lon: -118.231986, lat: 34.049219, label: 로스앤젤레스, t0: 22.5, t1: 29.0}
+arcs:
+  - {from: beijing, to: tokyo, t0: 8.6, t1: 10.4, end: 15.0, label: "약 {arc.km} km"}
+  - {from: shanghai, to: los_angeles, t0: 23.0, t1: 25.4, end: 29.0, label: "약 {arc.km} km"}
+notes:
+  end_title: "지구본 지역도 — 두 나라를 한 화면에"
+  end_note: "검토용 화면 스케치 · 자막·내레이션 없음"
+  end_sec: 4.5
