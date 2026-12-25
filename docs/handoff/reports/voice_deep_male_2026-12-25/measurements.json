@@ -1,0 +1,355 @@
+{
+ "schema_version": 1,
+ "project": "hormuz_korea",
+ "sentences": 4,
+ "sample_rate": 44100,
+ "speed": 0.95,
+ "total_step": 16,
+ "final_fall": {
+  "suffix": "니다",
+  "span_chars": 3,
+  "semitones": 4.0
+ },
+ "sentence_gap_sec": 0.5,
+ "samples": [
+  {
+   "style": "M3",
+   "file": "hormuz4_M3_speed0.95.mp3",
+   "voice": "supertonic-3 M3 ×0.95",
+   "dur_sec": 16.31,
+   "f0": {
+    "median_hz": 103.7,
+    "p10_hz": 81.6,
+    "p90_hz": 136.8,
+    "voiced_frames": 2463
+   },
+   "sentences": [
+    {
+     "sid": "open_0",
+     "text": "9월 18일, 이재명 대통령이 기자회견을 열었습니다.",
+     "tts": "구월 십팔일, 이재명 대통령이 기자회견을 열었습니다.",
+     "dur_sec": 3.246,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       3.235,
+       3.79
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 112.07,
+      "f0_end_hz": 68.11,
+      "octave_fixed_n": 36
+     },
+     "f0": {
+      "median_hz": 100.7,
+      "p10_hz": 76.9,
+      "p90_hz": 136.6,
+      "voiced_frames": 528
+     }
+    },
+    {
+     "sid": "open_1",
+     "text": "전쟁에 개입하는 파병은 하지 않겠다는 발표였습니다.",
+     "tts": "전쟁에 개입하는 파병은 하지 않겠다는 발표였습니다.",
+     "dur_sec": 2.905,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       2.875,
+       3.305
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 94.08,
+      "f0_end_hz": 66.49,
+      "octave_fixed_n": 4
+     },
+     "f0": {
+      "median_hz": 108.2,
+      "p10_hz": 80.7,
+      "p90_hz": 131.9,
+      "voiced_frames": 484
+     }
+    },
+    {
+     "sid": "open_2",
+     "text": "한국 선박과 국민을 보호하는 최소한의 활동만 이어가겠다고 했습니다.",
+     "tts": "한국 선박과 국민을 보호하는 최소한의 활동만 이어가겠다고 했습니다.",
+     "dur_sec": 4.084,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       4.225,
+       4.665
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 89.49,
+      "f0_end_hz": 66.67,
+      "octave_fixed_n": 8
+     },
+     "f0": {
+      "median_hz": 106.9,
+      "p10_hz": 85.0,
+      "p90_hz": 137.2,
+      "voiced_frames": 661
+     }
+    },
+    {
+     "sid": "open_3",
+     "text": "미국이 동맹국들에 해협 방어를 요구한 지 여섯 달 만에 나온 결론입니다.",
+     "tts": "미국이 동맹국들에 해협 방어를 요구한 지 여섯 달 만에 나온 결론입니다.",
+     "dur_sec": 4.578,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       4.73,
+       5.235
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 77.19,
+      "f0_end_hz": 109.05,
+      "octave_fixed_n": 49
+     },
+     "f0": {
+      "median_hz": 96.8,
+      "p10_hz": 82.4,
+      "p90_hz": 140.4,
+      "voiced_frames": 787
+     }
+    }
+   ],
+   "style_sha1": "7764333982bc4d4d27b3872ead13dfe4b0400d81",
+   "mp3_sha1": "5581355fa2502c4e4238ac198a61fca2c277fdbc",
+   "mp3_bytes": 261642
+  },
+  {
+   "style": "M2",
+   "file": "hormuz4_M2_speed0.95.mp3",
+   "voice": "supertonic-3 M2 ×0.95",
+   "dur_sec": 19.08,
+   "f0": {
+    "median_hz": 104.0,
+    "p10_hz": 77.1,
+    "p90_hz": 126.0,
+    "voiced_frames": 2396
+   },
+   "sentences": [
+    {
+     "sid": "open_0",
+     "text": "9월 18일, 이재명 대통령이 기자회견을 열었습니다.",
+     "tts": "구월 십팔일, 이재명 대통령이 기자회견을 열었습니다.",
+     "dur_sec": 3.879,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       3.91,
+       4.41
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 79.74,
+      "f0_end_hz": 60.35,
+      "octave_fixed_n": 20
+     },
+     "f0": {
+      "median_hz": 97.4,
+      "p10_hz": 76.1,
+      "p90_hz": 123.0,
+      "voiced_frames": 506
+     }
+    },
+    {
+     "sid": "open_1",
+     "text": "전쟁에 개입하는 파병은 하지 않겠다는 발표였습니다.",
+     "tts": "전쟁에 개입하는 파병은 하지 않겠다는 발표였습니다.",
+     "dur_sec": 3.461,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       3.535,
+       3.95
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 73.24,
+      "f0_end_hz": 58.67,
+      "octave_fixed_n": 16
+     },
+     "f0": {
+      "median_hz": 108.4,
+      "p10_hz": 77.5,
+      "p90_hz": 127.7,
+      "voiced_frames": 419
+     }
+    },
+    {
+     "sid": "open_2",
+     "text": "한국 선박과 국민을 보호하는 최소한의 활동만 이어가겠다고 했습니다.",
+     "tts": "한국 선박과 국민을 보호하는 최소한의 활동만 이어가겠다고 했습니다.",
+     "dur_sec": 4.97,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       5.1,
+       5.68
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 80.41,
+      "f0_end_hz": 66.38,
+      "octave_fixed_n": 9
+     },
+     "f0": {
+      "median_hz": 109.3,
+      "p10_hz": 79.2,
+      "p90_hz": 129.6,
+      "voiced_frames": 692
+     }
+    },
+    {
+     "sid": "open_3",
+     "text": "미국이 동맹국들에 해협 방어를 요구한 지 여섯 달 만에 나온 결론입니다.",
+     "tts": "미국이 동맹국들에 해협 방어를 요구한 지 여섯 달 만에 나온 결론입니다.",
+     "dur_sec": 5.269,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       5.405,
+       5.9
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 69.22,
+      "f0_end_hz": 63.63,
+      "octave_fixed_n": 19
+     },
+     "f0": {
+      "median_hz": 99.6,
+      "p10_hz": 76.0,
+      "p90_hz": 121.6,
+      "voiced_frames": 765
+     }
+    }
+   ],
+   "style_sha1": "e94da73cf00738222bf7b9348b74242e16348526",
+   "mp3_sha1": "aec3f7b0ac0169ca875ea1386c983082dccc0008",
+   "mp3_bytes": 305946
+  },
+  {
+   "style": "M5",
+   "file": "hormuz4_M5_speed0.95.mp3",
+   "voice": "supertonic-3 M5 ×0.95",
+   "dur_sec": 19.76,
+   "f0": {
+    "median_hz": 90.3,
+    "p10_hz": 72.5,
+    "p90_hz": 116.6,
+    "voiced_frames": 2850
+   },
+   "sentences": [
+    {
+     "sid": "open_0",
+     "text": "9월 18일, 이재명 대통령이 기자회견을 열었습니다.",
+     "tts": "구월 십팔일, 이재명 대통령이 기자회견을 열었습니다.",
+     "dur_sec": 3.98,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       3.965,
+       4.65
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 88.38,
+      "f0_end_hz": 56.59,
+      "octave_fixed_n": 44
+     },
+     "f0": {
+      "median_hz": 91.1,
+      "p10_hz": 73.5,
+      "p90_hz": 113.9,
+      "voiced_frames": 625
+     }
+    },
+    {
+     "sid": "open_1",
+     "text": "전쟁에 개입하는 파병은 하지 않겠다는 발표였습니다.",
+     "tts": "전쟁에 개입하는 파병은 하지 않겠다는 발표였습니다.",
+     "dur_sec": 3.654,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       3.615,
+       4.065
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 87.26,
+      "f0_end_hz": 56.63,
+      "octave_fixed_n": 2
+     },
+     "f0": {
+      "median_hz": 87.2,
+      "p10_hz": 70.2,
+      "p90_hz": 106.3,
+      "voiced_frames": 553
+     }
+    },
+    {
+     "sid": "open_2",
+     "text": "한국 선박과 국민을 보호하는 최소한의 활동만 이어가겠다고 했습니다.",
+     "tts": "한국 선박과 국민을 보호하는 최소한의 활동만 이어가겠다고 했습니다.",
+     "dur_sec": 5.185,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       5.18,
+       5.665
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 76.63,
+      "f0_end_hz": 53.06,
+      "octave_fixed_n": 0
+     },
+     "f0": {
+      "median_hz": 94.4,
+      "p10_hz": 72.8,
+      "p90_hz": 126.4,
+      "voiced_frames": 809
+     }
+    },
+    {
+     "sid": "open_3",
+     "text": "미국이 동맹국들에 해협 방어를 요구한 지 여섯 달 만에 나온 결론입니다.",
+     "tts": "미국이 동맹국들에 해협 방어를 요구한 지 여섯 달 만에 나온 결론입니다.",
+     "dur_sec": 5.443,
+     "final_fall": {
+      "applied": true,
+      "reason": null,
+      "region_sec": [
+       5.545,
+       6.27
+      ],
+      "semitones": 4.0,
+      "f0_start_hz": 71.44,
+      "f0_end_hz": 58.71,
+      "octave_fixed_n": 37
+     },
+     "f0": {
+      "median_hz": 89.0,
+      "p10_hz": 74.0,
+      "p90_hz": 116.0,
+      "voiced_frames": 870
+     }
+    }
+   ],
+   "style_sha1": "3bdabbe5645ed15079bc893e5968b36c1991b917",
+   "mp3_sha1": "d186d3609d24e5a83146d0fa53fb52dae5f08c34",
+   "mp3_bytes": 316813
+  }
+ ]
+}
