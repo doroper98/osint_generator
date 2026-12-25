@@ -82,6 +82,7 @@ python docs/handoff/reports/bgm_acestep_2026-12-25/make_bgm_samples.py <ACE-Step
 | `round2/r2_2_orchestral_tension.mp3` | 첼로·비올라 반복 음형, 호른 화음 | 4.75 | 92.0 | 0.180 | 2% |
 | `round2/r2_1_investigative.mp3` | 신시사이저 맥박, 피아노, 현악 패드 | 10.74 | 135.0 | 0.215 | 38% |
 | (미수록) r2_3_dark_atmospheric | 어두운 전자음 패드 | 4.23 | 41.0 | 0.042 | 78% |
+| `round2/r2_3b_piano_strings_unease.mp3` | 피아노 반복 음형, 바이올린·비올라(셋째 곡 대체) | 4.34 | 73.0 | 0.316 | 0.4% |
 
 - 셋째 곡은 1차와 같은 초저음 쏠림이 되풀이돼 보내지 않았고 파일도 넣지 않았습니다.
 - 2차 곡은 내레이션 대역이 등록 하한(0.10)을 넘습니다. 들을 만한지의 판정이 먼저이고, 하한은 그다음 문제입니다.

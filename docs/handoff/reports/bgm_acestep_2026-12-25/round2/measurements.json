@@ -94,6 +94,37 @@
    "gen_sec": 187.0,
    "mp3_sha1": null,
    "note": "60Hz 아래 78% — 1차와 같은 초저음 쏠림이라 보내지 않았다(파일 미수록)"
+  },
+  {
+   "file": "r2_3b_piano_strings_unease.mp3",
+   "name": "r2_3b_piano_strings_unease",
+   "sent_to_user": true,
+   "duration_sec": 60.0,
+   "caption": "uneasy minimalist documentary underscore, repeating felt piano pattern in the middle register, soft sustained violins and violas, light pizzicato pulse, gentle clarinet tones, airy and intimate, quiet tension, natural acoustic recording, instrumental",
+   "bpm": 88,
+   "keyscale": "E minor",
+   "seed": 4113,
+   "measure": {
+    "beat_clarity": 4.34,
+    "onsets_per_min": 73.0,
+    "voice_band": 0.316
+   },
+   "floor_failures": [
+    "박 명확도 4.34 < 6.0",
+    "온셋 분당 73.0 < 300.0",
+    "내레이션 대역 0.316 > 0.1"
+   ],
+   "band_power_share": {
+    "0_60hz": 0.004,
+    "60_120hz": 0.035,
+    "120_300hz": 0.644,
+    "300_1000hz": 0.304,
+    "1000_3000hz": 0.012,
+    "3000_11025hz": 0.0
+   },
+   "gen_sec": 190.1,
+   "mp3_sha1": "da9f906c5f218fe8a7f67bf6869bb8cf493cdce3",
+   "note": "r2_3 을 대신한 곡 — 지시문을 피아노·바이올린 중심으로 바꿨다"
   }
  ]
 }
