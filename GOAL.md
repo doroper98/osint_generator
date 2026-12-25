@@ -1,6 +1,6 @@
 <!--
 tier: 1
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [project-goals, acceptance-criteria, prohibitions]
 depends_on: [README.md, docs/handoff/00_INDEX.md, docs/handoff/15_ANTI_INERTIA_PRINCIPLES.md]
 last_review: 2026-09-29
@@ -71,6 +71,10 @@ v1 산출물 표 (이력 보존):
 ## G3. 합격 기준 v2 (v4.0.0 — 19 부록 C + D4 17번, 결정 D-0005·D64 · v6.0.0 개정 — 18번 사용자 의견 원장·4번 표준 음성, 결정 D-0213)
 
 본 목록은 변경 시 v{X+1}로 **메이저 버전**이 올라갑니다(CLAUDE.md C5.4).
+
+**v8.0.0 개정(사용자 결정 2026-12-25, UF-931·D949)**: 새 영상(장르 `open`)의 제작 기준은 [RULES.md](RULES.md) 한 쪽입니다. 형식을 정하던 항목 —
+12번의 미디어 비트 밀도, 17번의 장르 무대 연속성·장르 요소 — 은 보관한 장르의 영상에만 적용합니다. 결정적 검사는 `rules:qa_checks.tiers` 의 층을 따릅니다
+(늘 막는 것 · 그 도구를 쓸 때만 막는 것 · 참고). 나머지 항목(출처·권리·음성·글자·게이트 기록)은 그대로입니다.
 
 아래 18개가 모두 충족되어야 v2 파이프라인 합격입니다. 수치는 규칙 키로만 가리킵니다(값의 정본은 `rules/video_rules.yaml`·`config.yaml`, 15 P3).
 "검증 방법" 열은 `tests/…::test_…`(자동 테스트), `checks:항목`(프리뷰 결정적 검사 `prev/checks.json`, `engine/checks.py`),

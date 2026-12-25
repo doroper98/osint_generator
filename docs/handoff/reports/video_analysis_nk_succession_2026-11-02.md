@@ -1,6 +1,6 @@
 ---
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [report-video_analysis_nk_succession_2026-11-02]
 depends_on: [CLAUDE.md, rules/video_rules.yaml, genres/political_history.yaml, rules/user_feedback.yaml]
 last_review: 2026-11-03

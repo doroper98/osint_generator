@@ -15,7 +15,7 @@ import unittest
 import yaml
 
 from engine import checks
-from rules import RULES_PATH, load_user_feedback
+from rules import raw_rules, RULES_PATH, load_user_feedback
 from sketch.common.checks import CHECK_IDS
 from tests.anti_inertia._ast_util import REPO
 from tools.feedback_ledger import DOC, render_doc
@@ -63,7 +63,7 @@ def _code_exists(ref: str) -> bool:
 class UserFeedbackGuardsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.led = load_user_feedback()
-        self.raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+        self.raw = raw_rules()
 
     def test_doc_table_is_generated(self) -> None:
         cur = DOC.read_text(encoding="utf-8")

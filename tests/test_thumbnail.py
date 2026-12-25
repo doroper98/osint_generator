@@ -30,7 +30,7 @@ from engine.style import C, H_OUT, MOTION, TITLE_CARD, W_OUT
 from schemas.era_date import badge_text
 from engine.timebase import ease_io, ease_out, smooth
 from engine.typography import text, tw
-from rules import RULES_PATH, load_rules
+from rules import raw_rules, RULES_PATH, load_rules
 from schemas.rules_models import ThumbnailRules
 from tools import deliver_package as D
 
@@ -123,7 +123,7 @@ class SameCodeAsVideoTest(unittest.TestCase):
 
 class BorderRulesTest(unittest.TestCase):
     def test_border_from_rules_and_thick_rejected(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["thumbnail"]
+        raw = raw_rules()["thumbnail"]
         T = ThumbnailRules.model_validate(raw)  # noqa: N806
         self.assertEqual(T.border, load_rules().thumbnail.border)
         raw["border"]["width"] = 6.0   # "얇은 선" — 두꺼운 테두리는 규칙 로드 오류
@@ -319,11 +319,11 @@ class ThumbnailThemeTest(unittest.TestCase):
         self.assertEqual(fullscreen_card_at(china, pc, (end.t0 + end.t1) / 2), "end")
 
     def test_geometry_key_in_theme_rejected(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["thumbnail"]
+        raw = raw_rules()["thumbnail"]
         raw["themes"]["war_history"]["title_scale"] = 2.0   # 테마는 색만 — 기하·크기 키는 모델 오류
         with self.assertRaises(ValidationError):
             ThumbnailRules.model_validate(raw)
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["thumbnail"]
+        raw = raw_rules()["thumbnail"]
         raw["theme_default_by_genre"]["history"] = "sepia"   # 없는 테마 이름
         with self.assertRaises(ValidationError):
             ThumbnailRules.model_validate(raw)

@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from engine.checks import WARN
 from engine.pacing import still_sentences
 from genres.load import load_genre
-from rules import RULES_PATH, load_rules
+from rules import raw_rules, RULES_PATH, load_rules
 from schemas.rules_models import VideoRules
 from workers.prompt_loader import genre_block, load_prompt
 
@@ -41,7 +41,7 @@ class SentenceStillTest(unittest.TestCase):
         self.assertEqual(still_sentences(ss, [{"type": "marker", "t0": 2.0 - sc.lead_sec / 2}]), [])
 
     def test_camera_kind_rejected_by_rules(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+        raw = raw_rules()
         raw["pacing"]["sentence_change"]["change_kinds"] = ["camera", "badge"]
         with self.assertRaises(ValidationError):
             VideoRules.model_validate(raw)
@@ -75,7 +75,7 @@ class MapGenrePromptTest(unittest.TestCase):
 
     def test_element_grammar_removed(self) -> None:
         """v7.4.0 UF-403 — 장르별 요소 안내(element_grammar)는 삭제(P2). 다시 넣으면 규칙 로드 오류(extra forbid)."""
-        raw = copy.deepcopy(yaml.safe_load(RULES_PATH.read_text(encoding="utf-8")))
+        raw = copy.deepcopy(raw_rules())
         raw["genre_prompt"]["element_grammar"] = {"process_lane": "x"}
         with self.assertRaises(ValidationError):
             VideoRules.model_validate(raw)

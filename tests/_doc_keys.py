@@ -12,6 +12,8 @@ from pathlib import Path
 
 import yaml
 
+from rules import raw_rules
+
 REPO = Path(__file__).resolve().parent.parent
 KEY = re.compile(r"`(rules|config):([A-Za-z0-9_.]+)`")
 FILES = {"rules": REPO / "rules" / "video_rules.yaml", "config": REPO / "config.yaml"}
@@ -19,6 +21,8 @@ FILES = {"rules": REPO / "rules" / "video_rules.yaml", "config": REPO / "config.
 
 @lru_cache(maxsize=None)
 def _doc(kind: str) -> dict:
+    if kind == "rules":   # v8.0.0 — 세 파일(규정·도구·보관)을 합친 것
+        return raw_rules()
     return yaml.safe_load(FILES[kind].read_text(encoding="utf-8"))
 
 

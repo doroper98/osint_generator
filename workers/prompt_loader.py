@@ -54,13 +54,31 @@ def _bullets(items: list[str]) -> str:
     return "\n".join(f"- {s}" for s in items)
 
 
-def _rules_placeholders(rules: VideoRules) -> dict[str, str]:
+def one_page_rules() -> str:
+    """고정 규정 본문(v8.0.0 UF-931) — 저장소 루트 RULES.md 에서 머리말 주석과 제목을 뗀 것. 프롬프트가 사람이 읽는 규정과 같은 글을 본다."""
+    text = _strip_header((PROMPTS_DIR.parent / "RULES.md").read_text(encoding="utf-8"))
+    body = text[text.index("\n## ") + 1:text.index("\n---")]
+    return body.replace("\n## ", "\n### ").replace("## ", "### ", 1).strip()
+
+
+def _script_grammar(rules: VideoRules, genre: GenreProfile | None) -> str:
+    """원고 서술 규약. 막 틀(form_lines, rules/archive.yaml)은 보관한 장르에만 붙는다(v8.0.0 UF-931)."""
+    g = rules.script_grammar
+    form = [] if _is_open(genre, rules) else g.form_lines
+    return _bullets([*g.lines, *form, "연결어 목록: " + "·".join(g.connectives)])
+
+
+def _is_open(genre: GenreProfile | None, rules: VideoRules) -> bool:
+    return genre is not None and genre.genre in rules.qa_checks.tiers.genres
+
+
+def _rules_placeholders(rules: VideoRules, genre: GenreProfile | None = None) -> dict[str, str]:
     """`{{RULES.<키>}}` → 치환 문자열. 새 자리표시는 여기에만 추가한다."""
     return {
         "{{RULES.banned_phrases}}": _bullets(rules.banned_phrases.patterns),
         "{{RULES.defect_classes}}": _bullets(rules.banned_phrases.defect_classes),
         "{{RULES.balance_principles}}": _bullets(rules.balance_principles),
-        "{{RULES.script_grammar}}": _bullets([*rules.script_grammar.lines, "연결어 목록: " + "·".join(rules.script_grammar.connectives)]),   # v5.5.0 — 원고 서술 규약(린트와 같은 값)
+        "{{RULES.script_grammar}}": _script_grammar(rules, genre),   # v5.5.0 — 원고 서술 규약(린트와 같은 값)
         "{{RULES.direction_grammar}}": _bullets(rules.direction_grammar),   # v4.7.0 D-0104 D2(a)
         "{{RULES.tts_rules}}": yaml.safe_dump(
             rules.tts_rules.model_dump(mode="json"), allow_unicode=True, sort_keys=False
@@ -239,7 +257,7 @@ def _registered(rules: VideoRules) -> list[str]:
 
 def genre_block(name: str, rules: VideoRules, genre: GenreProfile | None) -> str:
     """`{{GENRE_BLOCK}}` 의 내용. 기본 장르·미지정 = ""(바이트 동일). 그 밖은 `prompts/genre_<name>.md`(없으면 오류)."""
-    if genre is None or genre.genre == rules.genre_prompt.base_genre:
+    if genre is None or genre.genre == rules.genre_prompt.base_genre or _is_open(genre, rules):
         return ""
     # v7.4.0 UF-400 — 지도가 주 무대인 장르(정치사 등)는 지도 문법을 그대로 쓰고 장르 요소·서술만 더하는 지도형 문단(prompts/genre_map_<name>.md)
     path = prompt_path(f"genre_map_{name}" if genre.stage.primary == "mercator" else f"genre_{name}")
@@ -262,12 +280,16 @@ def prompt_path(name: str, suffix: str = ".md") -> Path:
 def load_prompt(name: str, rules: VideoRules, genre: GenreProfile | None = None) -> str:
     """`prompts/{name}.md` 를 읽어 규칙 자리표시를 치환한 문자열을 반환한다. genre = 장르 프롬프트 층(v4.4.0)."""
     path = prompt_path(name)
+    if _is_open(genre, rules) and prompt_path(f"open_{name}").exists():   # v8.0.0 UF-931 — 틀 없는 판(연출·수정·검수)
+        path = prompt_path(f"open_{name}")
     if not path.exists():
         raise PromptTemplateError(f"프롬프트 파일이 없습니다: {path}")
     text = _examples(_strip_header(path.read_text(encoding="utf-8")))
     if GENRE_BLOCK in text:
         text = text.replace(GENRE_BLOCK, genre_block(name, rules, genre))
-    for key, value in _rules_placeholders(rules).items():
+    if "{{RULES.one_page}}" in text:
+        text = text.replace("{{RULES.one_page}}", one_page_rules())
+    for key, value in _rules_placeholders(rules, genre).items():
         text = text.replace(key, value)
     if "{{" in text:
         start = text.index("{{")

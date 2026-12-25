@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from engine.stage import ym
 from engine.style import FONT, FPS
 from engine.timebase import clamp01, smooth
-from rules import load_rules
+from rules import raw_rules, load_rules
 from sketch.common.camera import _EASE, CameraPath
 from sketch.common.checks import CHECK_IDS, CheckReport, SketchCheckError, check_camera
 from sketch.common.geodesy import EARTH_KM, bearing, dest, gc_dist, gc_path, horizon_altitude, sector
@@ -240,7 +240,7 @@ class SketchRulesTest(unittest.TestCase):
 
     def test_unknown_key_rejected(self) -> None:
         from schemas.rules_models import VideoRules
-        raw = yaml.safe_load((REPO / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+        raw = raw_rules()
         raw["sketch"]["camera"]["zoom_bump"] = 0.1
         with self.assertRaises(ValidationError):
             VideoRules.model_validate(raw)

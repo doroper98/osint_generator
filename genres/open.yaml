@@ -1,0 +1,52 @@
+# 새 영상의 장르 — 틀이 없다(v8.0.0, 사용자 결정 2026-12-25 "양식을 만들지 말자", UF-931).
+# 무대·구성·길이·차트 모양·요소 비율을 정하지 않는다. 연출이 주제를 보고 고른다(RULES.md 7).
+# 아래 값은 형식이 아니라 도구가 돌아가는 데 필요한 이름표다 — 색 의미 키는 그리기 도구가 찾는 이름, 요소 목록은 등록된 도구 전부.
+# 옛 장르 여섯 개는 genres/archive/ 에 있고, 그 장르로 만든 영상을 다시 열 때만 쓴다.
+schema_version: 1
+genre: open
+status: approved
+stage:
+  primary: mercator              # 스키마가 요구하는 자리값. 연출은 stage 를 반드시 직접 적는다(engine.direction — 안 적으면 오류)
+  mercator: {theme: porcelain}   # 지도를 쓸 때의 기본 모양(UF-903). 막는 규칙이 아니다
+color_semantics:                 # 그리기 도구(engine/primitives, engine/layers)가 찾는 이름 → 색 토큰. 뜻은 연출이 화면 이름표로 밝힌다
+  emphasis: gold
+  neutral: teal
+  secondary_text: muted
+  confrontation: ru
+  us_side: us
+  agreement: green
+  explosion_opposition: amber
+  democratic: dem
+  republican: rep
+  added: green
+  removed: ru
+  increase: green
+  decrease: ru
+  actual: gold
+  estimate: muted
+  forecast: amber
+  guidance: amber
+  regime: ru
+  counterpart: us
+  faction_a: ru
+  faction_b: us
+  beat: green
+  miss: ru
+  segment_a: teal
+  segment_b: us
+  segment_c: muted
+  proposed: gold
+  enacted: muted
+  hike: "#ff7a59"                # 올림·내림·유지, 목표 범위 — 계단선 도구가 찾는 이름(engine/layers/series)
+  cut: "#5aa9ff"
+  hold: "#a9b0bd"
+  target_band: "rgba(232,184,96,0.15)"
+primitives:
+  reuse:                         # 등록된 이벤트·패널·뱃지 전부
+    [marker, route, tanker_loop, barrier, ships, boom, country, area, bars, badge, panel, dip, photo, clip, cutout, article, post,
+     series, backdrop, island, cascade, quote, flight, rank, relation, statement, timeline, precedent, versus, dots, gantt,
+     dual_line, fork, checklist, network, person, flag, emblem]
+  new: [statement_diff, dot_plot, site_diagram, process_lane, doc_excerpt, era_numeral]
+badges:
+  people: rights_check
+  institutions: rights_check

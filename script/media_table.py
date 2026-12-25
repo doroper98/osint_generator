@@ -237,6 +237,12 @@ def media_table(pdir: Path, total_sec: float | None = None) -> MediaTable:
     target = math.floor(total_sec / 60 * D.photo_target_per_min)
     selected = sum(1 for r in rows if r.selected)
     errs: list[str] = []
+    from genres.load import is_open, project_genre  # noqa: PLC0415
+
+    if is_open(project_genre(pdir)[0].genre):   # v8.0.0 UF-931 — 분당 사진 할당은 없다. 찾아 둔 사진을 빼면 이유만 적는다(RULES.md 5)
+        target = 0
+        errs += [f"[photo-reason] {r.sid}: 권리 통과 후보 {r.passed}건을 찾아 두고 고르지 않았다 — {NOTES_FILE} sentences.{r.sid}.photo 에 이유를 적는다"
+                 for r in rows if r.photo_candidate and not r.selected and r.passed and r.reason is None]
     if selected < target:
         cands = [r for r in rows if r.photo_candidate and not r.selected]
         for r in cands:

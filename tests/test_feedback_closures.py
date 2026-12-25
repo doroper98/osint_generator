@@ -13,6 +13,7 @@ import yaml
 from engine.checks import HARD, check_camera_per_sentence
 from engine.panels.dual_line import DuplicateTickError, tick_labels
 from orchestrator.project_manager import AssetLibraryPendingError, require_asset_library
+from rules import raw_rules
 from script.lint import pronounce_tts
 from tests.anti_inertia._ast_util import REPO
 
@@ -75,9 +76,10 @@ class TestStandardVoice(unittest.TestCase):
         cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
         tts = cfg["tts"]
         self.assertEqual(tts["backend_default"], "supertonic")
-        self.assertEqual((tts["supertonic"]["voice_style"], tts["supertonic"]["speed"]), ("M3", 0.95))
+        v = tts["supertonic"]   # v8.0.0 — 목소리 값의 자리는 config 하나, RULES.md 는 그 값을 적는다. 바꾸면 둘이 같이 바뀌어야 통과
+        self.assertIn(f"Supertonic 3의 남성 {v['voice_style']}, 속도 {v['speed']}", (REPO / "RULES.md").read_text(encoding="utf-8"))
         self.assertFalse(tts.get("elevenlabs_allowed", False))
-        rules = yaml.safe_load((REPO / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+        rules = raw_rules()
         ff = rules["tts_rules"]["prosody"]["final_fall"]
         self.assertEqual((ff["enabled"], ff["suffix"], ff["span_chars"], ff["semitones"]), (True, "니다", 3, 4.0))
         # v7.4.0 UF-922(D937) — 음악 베드는 아주 낮게·문장 사이에서 올리지 않는다(옛 0.43·duck 0.5 는 대체). C0.2 표와 같은 값

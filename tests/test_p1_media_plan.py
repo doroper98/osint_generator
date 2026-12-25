@@ -164,6 +164,7 @@ class MediaTableTest(_Proj):
         cfg = AppConfig(paths=PathsConfig(projects_root=str(Path(self.tmp.name))))
         m = new_project("q", "t", "geopolitics", cfg=cfg)
         _copy_into = Path(self.tmp.name) / "q"
+        (_copy_into / "order.yaml").unlink()   # v8.0.0 — 분당 사진 목표는 보관한 장르에만(새 장르 open 은 test_one_page_rules)
         for f in ("script.yaml", "plan.json"):
             shutil.copy(self.proj / f, _copy_into / f)
         (_copy_into / "intake").mkdir(exist_ok=True)

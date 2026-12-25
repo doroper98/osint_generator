@@ -10,7 +10,7 @@ import pydantic
 import yaml
 
 from orchestrator.config import CONFIG_PATH, load_config
-from rules import RULES_PATH, load_rules, rules_hash
+from rules import raw_rules, RULES_PATH, load_rules, rules_hash
 
 
 class RulesLoaderTest(unittest.TestCase):
@@ -27,7 +27,7 @@ class RulesLoaderTest(unittest.TestCase):
         self.assertEqual(load_rules().tts_rules.decimal_policy, "repo_jjeom_no_space")
 
     def test_unknown_key_fails_loud(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+        raw = raw_rules()
         raw["hud"]["brand_mark"] = True
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "r.yaml"

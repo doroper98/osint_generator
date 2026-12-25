@@ -51,6 +51,7 @@ from engine.registry import FULL_LAYERS, MAP_LAYER_ORDER, LayerSet, RegistryErro
 from engine.style import FPS, ISLAND, SKIN, TIMELINE, Output, apply_palette, output_profile
 from engine.timebase import Timebase
 from genres.elements import used_elements
+from genres.load import is_open, load_order
 from rules import load_rules
 from script.schema import Plan
 
@@ -475,6 +476,8 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
     from engine.source_note import source_notes  # noqa: PLC0415
 
     R.cache["story_geo_exempt"] = doc.story_geo_exempt   # v5.22.1 D-0205 — 골든만
+    if (order := load_order(proj)) is not None and is_open(order.genre) and not is_open(doc.genre_name()):   # v8.0.0 UF-931 — 새 영상이 보관한 틀로 그려지지 않게
+        raise ProjectError(f"주문은 장르 {order.genre!r} 인데 연출 genre 가 {doc.genre!r} 다 — direction.yaml 에 genre: {order.genre} 를 적는다")
     R.cache["template_label"] = doc.template_label or doc.genre_profile().template_label   # v7.4.0 UF-147 — 타이틀 부제 앞·엔딩 카드 머리 줄(fullcards). 연출 값 우선(D-0312 ③)
     R.cache["project_id"] = doc.project_id or proj.name   # v7.4.0 D-0311 — 회귀 기준 판정 키(폴더 이름 폴백)
     R.cache["opening_exempt"] = doc.opening_exempt   # v5.6.0 RENDER-AP-016 — 검사 opening_establish 면제 사유

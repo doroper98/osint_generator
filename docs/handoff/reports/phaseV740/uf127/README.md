@@ -1,6 +1,6 @@
 <!--
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [phaseV740-uf127-listening]
 depends_on: [rules/video_rules.yaml, script/lint.py, assets/pronounce/pronounce_ko.json]
 last_review: 2026-10-19

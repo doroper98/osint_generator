@@ -323,6 +323,10 @@ class Direction(_Strict):
     @model_validator(mode="after")
     def _events(self) -> "Direction":
         errs: list[str] = []
+        from genres.load import is_open  # noqa: PLC0415
+
+        if is_open(self.genre) and self.stage is None:   # v8.0.0 UF-931 — 기본 무대가 없다. 주제를 보고 고른다
+            errs.append(f"장르 {self.genre!r} 는 기본 무대가 없다 — 주제에 맞는 stage 를 적는다({list(load_rules().registries.stages)})")
         for i, e in enumerate(self.events):
             if "type" not in e or "start" not in e or "end" not in e:
                 errs.append(f"events[{i}]: type·start·end 필수")

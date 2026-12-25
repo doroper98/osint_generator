@@ -1,6 +1,6 @@
 ---
 title: 감독 조사 원자료 3 — 한국 접점·전망·신호 (서브에이전트 WebSearch 결과, 감독 대조 전)
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 note: 검색 발췌 기반(한국 매체 원문 미열람). 신뢰도 high = 독립 매체 2곳 이상. 감독 판정은 back_and_forth D-0451.
 ---
 

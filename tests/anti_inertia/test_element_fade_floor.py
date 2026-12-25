@@ -16,6 +16,7 @@ import unittest
 
 import yaml
 
+from rules import raw_rules
 from tests.anti_inertia._ast_util import REPO
 
 KEY = re.compile(r"(fade.*_sec|^popin_sec$|^appear.*_sec$|xfade_sec)$")
@@ -41,7 +42,7 @@ def scalars(d: object, path: str = "") -> list[tuple[str, float]]:
 
 class ElementFadeFloorTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.raw = yaml.safe_load((REPO / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+        self.raw = raw_rules()
         self.tr = self.raw["transition"]
         self.mn = self.tr["element_fade_min_sec"]
 

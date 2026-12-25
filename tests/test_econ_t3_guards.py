@@ -15,7 +15,7 @@ import numpy as np
 import yaml
 
 from engine import checks
-from rules import RULES_PATH, load_rules
+from rules import raw_rules, RULES_PATH, load_rules
 from tests.anti_inertia._ast_util import REPO
 
 
@@ -34,13 +34,13 @@ class PaletteTest(unittest.TestCase):
 
     def test_earnings_default_is_noturno_stage(self) -> None:
         """D-0330·D-0336 — 경제 장르 기본 = noturno 토큰 + surface stage(차트 = 무대)."""
-        g = yaml.safe_load((REPO / "genres" / "earnings.yaml").read_text(encoding="utf-8"))
+        g = yaml.safe_load((REPO / "genres" / "archive" / "earnings.yaml").read_text(encoding="utf-8"))
         self.assertEqual(g["palette"], "noturno")
         self.assertEqual(load_rules().palettes["noturno"].surface, "stage")
 
     def test_loss_fill_is_a_only(self) -> None:
         """UF-204 "A" — 손실 막대 = muted_fill 하나. ink_light 대안 키·손실 윤곽 키는 삭제(P2)."""
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["stage_timeline"]["bars"]
+        raw = raw_rules()["stage_timeline"]["bars"]
         self.assertEqual(raw["negative_fill"], "muted_fill")
         for k in ("neg_ink_step", "neg_outline_w", "neg_fill_alpha", "edge_w", "edge_alpha"):
             self.assertNotIn(k, raw, k)

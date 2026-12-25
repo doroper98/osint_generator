@@ -13,7 +13,7 @@ from engine.checks import HARD, WARN, check_static_window, profile_skips
 from engine.pacing import change_times, creep_factor, creep_ranges, map_segments, static_windows
 from engine.project import pacing_check
 from engine.shots import ShotStage
-from rules import RULES_PATH, load_rules
+from rules import raw_rules, RULES_PATH, load_rules
 from schemas.rules_models import VideoRules
 from workers.prompt_loader import load_prompt
 
@@ -59,7 +59,7 @@ class WindowTest(unittest.TestCase):
         ch = change_times([{"type": "marker", "t0": 3.0}, {"type": "tanker_loop", "t0": 4.0}, {"type": "route", "t0": 9.0}],
                           [0.0, 12.0], SW.change_kinds)
         self.assertEqual(ch, [(3.0, "marker"), (9.0, "route"), (12.0, "camera")])   # 첫 키(t=0)·목록 밖 종류는 세지 않는다
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+        raw = raw_rules()
         raw["pacing"]["static_window"]["change_kinds"] = ["marker", "stamp"]
         with self.assertRaisesRegex(ValueError, "stamp"):
             VideoRules.model_validate(raw)
@@ -123,7 +123,7 @@ class PromptTest(unittest.TestCase):
             self.assertIn(f"같은 뷰가 {SW.window_sec:g}초를 넘으면", t)
             self.assertIn(f"{SW.min_changes}개 미만", t)
             self.assertNotIn("{{RULES.pacing", t)
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+        raw = raw_rules()
         raw["pacing"]["static_window"]["window_sec"] = 50
         t = load_prompt("director", VideoRules.model_validate(raw))
         self.assertIn("같은 뷰가 50초를 넘으면", t)   # 옛 상수가 아니라 규칙 값

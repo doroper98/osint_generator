@@ -1,8 +1,8 @@
 <!--
 tier: 1
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [ai-assistant-rules, code-style, commit-conventions]
-depends_on: [GOAL.md, DOCS_GOVERNANCE.md, docs/handoff/15_ANTI_INERTIA_PRINCIPLES.md]
+depends_on: [RULES.md, GOAL.md, DOCS_GOVERNANCE.md, docs/handoff/15_ANTI_INERTIA_PRINCIPLES.md]
 last_review: 2026-09-29
 -->
 
@@ -13,51 +13,33 @@ last_review: 2026-09-29
 
 ---
 
-## C0. 최우선 가치 — 영상미 (Cinematic Quality First)
+## C0. 제작 규정 — `RULES.md` 한 쪽이 먼저다 (사용자 결정 2026-12-25, UF-931·D949)
 
-### C0.0 디자인 최상위 규칙 — 고급스러운 디자인이 먼저다 (사용자 지시 2026-11-17, UF-906·D914)
+> 사용자 원문: **"아니 양식을 만들지 말자. 아주 기본적인 자막 표현법, 나레이터, 발음 규약, 정도만 규정으로 두고 나머지는 주제에 따라 만드는걸로 하면 어때?"**
 
-> 사용자 원문: **"최상단 규칙으로 올려서 최대한 고급진 디자인으로 전면적인 리팩터링 착수해."**
+1. **영상을 만들기 전에 [RULES.md](RULES.md) 를 읽는다.** 고정 규정은 자막·나레이터·발음·사실과 권리·하지 않는 것·보내기 전 한 번 보기, 여섯 가지뿐이다. 다른 문서와 부딪히면 `RULES.md` 를 따른다.
+2. **형식은 정하지 않는다.** 무대·구성·길이·차트 모양·사진 배치는 주제를 보고 정한다. 이전 영상의 짜임을 본떠 채우지 않는다. 새 틀·장르·예시 영상을 만들지 않는다.
+3. **새 영상의 장르는 `open` 하나다.** `new-project` 가 그렇게 만든다. 옛 장르 여섯 개(`genres/archive/`)와 형식 규칙(`rules/archive.yaml`, `docs/archive/C0_FORMAT_RULES_V7.md`)은 이미 만든 영상을 다시 열 때만 쓴다. 지우지 않는다.
+4. **지도·차트·3D 는 골라 쓰는 도구다**(`rules/tools.yaml`). 도구를 쓰면 그 도구의 검사가 켜진다. 검사의 층은 `rules/video_rules.yaml` 의 `qa_checks.tiers`.
+5. **새 의견을 받았다고 규정을 늘리지 않는다.** 원장(C12)에 적고 그 영상을 고친다. 규정 한 쪽에 올릴지는 사용자에게 묻는다. 한 쪽 분량은 `tests/anti_inertia/test_one_page_rules.py` 가 지킨다.
 
-이 절은 이 문서의 다른 모든 디자인 조항보다 위에 있다. 충돌하면 이 절을 따른다(정확성·검증·권리의 경계는 아래 C0 그대로).
+### C0.0 디자인 — 고급스러운 디자인이 먼저다 (사용자 지시 2026-11-17, UF-906·D914)
 
-1. **첫 판정 기준은 "고급스러운가"다.** 무대·카드·차트·라벨·자막·날짜 등 화면에 올라가는 모든 것에 적용한다. 기능과 수치가 맞아도 보기 나쁘면 불합격이다.
-2. **기준은 사용자가 준 레퍼런스다.** WARTECH EXPLAINED 영상(`docs/handoff/reports/benchmark_wartech_2026-11-17.md`)과 밝은 점 격자 여백 위의 부드러운 카드 화면(UF-902). 새 요소와 개편안은 레퍼런스와 나란히 놓고 본다. 이 기준으로 정한 디자인 언어와 합격 시안은 `docs/handoff/reports/skin_design_language_2026-11-17.md`, 수치는 `rules/video_rules.yaml skin`.
-3. **원칙**: 밝고 깨끗한 바탕과 넉넉한 여백, 부드러운 그림자와 겹침으로 만드는 깊이, 절제된 색(강조색은 한 화면에 하나), 분명한 글자 위계, 끊김 없이 살아 있는 움직임. 아일랜드·카드의 모서리는 직각이고 알약·원만 둥글다(UF-908). 카드는 물체(인물·자료·문서·수치)에만 쓰고, 말(발언)은 바탕 없는 글씨로 띄운다(UF-907).
-4. **쓰지 않는 것**: 밝은 무대 위의 어둡고 무거운 상자, 굵은 테두리를 두른 글자, 원근이 느껴지지 않는 평평한 배경, 멈춰 있는 화면.
-5. **사용자에게 보이는 예시·시연 화면도 같은 기준이다.** 연준 금리 차트는 예시로 쓰지 않는다(UF-906).
-   **기준금리 영상은 시험·시연·미리보기 어디에도 쓰지 않는다(사용자 지시 2026-12-25, UF-930·D948).** 새 기능은 지금 만드는 영상이나 합성 입력(`tests/fixtures/synthetic_timeline`)으로 확인한다. 옛 금리 영상 셋은 음성·렌더가 막혀 있다(`rules qa_checks.retired_projects`). 금리를 주제로 한 영상은 사용자가 주문할 때만 새 프로젝트로 만든다.
-6. **감독이 실물을 눈으로 보고 판정한 뒤에만 보낸다.** 시험 통과와 수치 일치는 합격이 아니다.
+1. **첫 판정 기준은 "고급스러운가"다.** 기능과 수치가 맞아도 보기 나쁘면 불합격이다. 이것은 판정 기준이지 형식이 아니다.
+2. 기준은 사용자가 준 레퍼런스다(`docs/handoff/reports/benchmark_wartech_2026-11-17.md`). 요소 모양의 합격 시안은 `docs/handoff/reports/skin_design_language_2026-11-17.md`.
+3. **기준금리 영상은 시험·시연·미리보기 어디에도 쓰지 않는다(사용자 지시 2026-12-25, UF-930·D948).** 새 기능은 지금 만드는 영상이나 합성 입력(`tests/fixtures/synthetic_timeline`)으로 확인한다. 옛 금리 영상 셋은 음성·렌더가 막혀 있다(`rules qa_checks.retired_projects`). 금리를 주제로 한 영상은 사용자가 주문할 때만 새 프로젝트로 만든다.
+4. **감독이 실물을 눈으로 보고 판정한 뒤에만 보낸다.** 시험 통과와 수치 일치는 합격이 아니다.
 
-본 시스템의 **최우선 미덕은 "영상미"**다 — "정적 보고서를 화면에 박은 것"이 아니라 **영상다운 영상**.
-설계·구현에서 선택지가 갈릴 때 더 정적이고 쉬운 길보다 영상미가 높은 길을 택한다.
-
-**영상 기준의 정본은 `docs/handoff/`(01·02·04~11·14)이다.** **연출 기준 작품은 『경유의 길』diesel_road_2026 v2**(교체 3, final.mp4 md5 554f4f85 —
-사용자 판정 2026-10-27 "최고점", UF-134·D268): 지도 위에서 사건을 따라가는 카메라 밀도, 이야기 안에 박힌 데이터 패널, 위성 인셋.
-v3『호르무즈와 한국』(`docs/handoff/golden/`, 문장 앵커 기준 프레임 25장)은 **회귀 기준(화소 골든)으로만** 남는다(사용자 판정 "처음이라 어색한 연출", UF-133·136).
-**경제·데이터 영상의 차트는 지도처럼 하나의 연속 세계**(같은 시간축·레인 축척, 카메라가 그 안에서 이동)여야 한다 — 축척 다른 독립 차트를 번갈아 띄운 연준 영상은 탈락(UF-132·135, D267). 이전 영상 기준(섹션=장면, 고정 막,
-HyperFrames/Remotion 문법, `docs/07/08/09` 구판)은 **v2.0.0에서 폐기**됐고, `docs/07·08·09·10`은 **v4.0.0에서 handoff·규칙 파일을
-가리키는 요약본으로 재작성**됐다(수치는 규칙 키로만 인용, 값 복사 금지).
-구체 수치(두께·알파·타이밍·색·글자 크기)는 `rules/video_rules.yaml`과
-`docs/handoff/reference_code/v3_hormuz_korea/`가 정본이며 사용자 합격 값이다. 근거 없이 바꾸지 않는다.
-
-**다시 들여오면 안 되는 것 — 이미 뺀 것, 어떤 이유로도 복원 금지 (사용자 합격 판정 완료, `docs/handoff/KICKOFF_PROMPT.md` §5):**
+**다시 들여오지 않는 것 — 사용자가 이미 뺀 것(`docs/handoff/KICKOFF_PROMPT.md` §5):**
 - 고정 막 구성
 - 모서리의 브랜드명, 섹션 번호, 섹션 제목 (모서리에는 날짜만)
-- 도장
-- 비네팅
+- 도장, 비네팅
 - 문장마다 카메라 이동, 줌이 튀어 오르는 연출
 - 한꺼번에 튀어나오는 관계선
 - AI 상투 문구 (`docs/handoff/03` §2, `rules/video_rules.yaml banned_phrases`)
 - 발음 텍스트 안의 숫자와 기호
 
-**경계(반드시)**: 영상미는 **사실 정확성·검증(GOAL G4)·권리(C9) 위에서** 추구한다. 검증 라벨,
-미검증 정보 취급, 권리 기록, TTS 발음 안전을 희생한 화려함은 금지 — **정확성을 깨는 영상미는
-영상미가 아니다.** 출처 없는 수치 금지, 논쟁 사안은 양측을 같은 무게로, 자료사진·자료 영상
-표기, 사실 장면의 AI 생성 금지, 권리 기록과 크레딧(엔딩 카드 유지).
-
-**지도 테마는 하나다(사용자 결정 2026-11-17, UF-903·D920)**: 새 영상의 지도는 `porcelain`(흰 부조 육지·밝은 회색 바다 — 스튜디오 무대와 한 세계) 하나로 그린다.
-모든 장르 프로필의 기본값이고, 연출은 테마를 고르지 않는다(`[map-theme-legacy]` hard). dark·light·slate·relief 는 테마를 이미 고정한 옛 프로젝트의 재현과 회귀 기준(v3 골든)으로만 남는다(`rules qa_checks.map_theme_legacy_projects`). 옛 결정 D154·D155(light·dark 두 개, 장르별 기본값)는 이 결정으로 대체됐다.
+**경계(반드시)**: 보기 좋음은 **사실 정확성·검증(GOAL G4)·권리(C9) 위에서** 추구한다. 정확성을 깨는 영상미는 영상미가 아니다.
 
 ### C0.1 byte-equal 비적용
 
@@ -79,6 +61,8 @@ HyperFrames/Remotion 문법, `docs/07/08/09` 구판)은 **v2.0.0에서 폐기**�
 | 단어 정렬 | MMS 강제 정렬(CC BY-NC 4.0, 수익화와 무관하게 사용) | 사용자 결정 D151 · D171 · `config.yaml tts.alignment` |
 | 음악 대비 | 음악 베드는 **아주 낮게, 처음부터 끝까지 같은 높이**: `audio.bed_gain` 0.057, 내레이션 사이에서 올리지 않는다(`audio.duck_depth` 0). 내레이션 구간 음악은 내레이션보다 20.5 dB 넘게 낮아야 한다(`audio.qa.music_under_narration_db`, 넘으면 mux 실패) | 사용자 결정 UF-922·D937(2026-11-17 "배경음악이 나레이션을 방해하는 수준이야. 아예 아주 낮게 죽여놔. 나레이션의 사이사이에 볼륨을 키우는 노력을 기울일 필요 없어") — 옛 값 0.43·덕킹 0.5(D169)는 대체 |
 | 금지 | ElevenLabs 등 유료 TTS(`tts.elevenlabs_allowed: false`, 호출 차단). edge-tts 백엔드는 v5.23.0 V4(D-0212)에서 삭제됨(다시 넣으면 시험 실패) | 사용자 결정 D127 · D146 |
+
+**검토 중(2026-12-25)**: 사용자가 "목소리를 좀 더 진중하면서 의심을 갖고 있는 듯한 목소리로" 를 물어 견본을 만들고 있다. 고르기 전까지 위 값을 쓴다. 바꿀 때 고칠 곳은 `config.yaml tts.supertonic`(목소리·속도) 하나다.
 
 이 표의 값은 **다시 들여오면 안 되는 것**(C0 목록)과 같은 무게로 고정이다 — 그 목록은 뺀 것을 다시 넣지 말라는 뜻이고, 이 표는 정한 값을 바꾸지 말라는 뜻이다. 구현은 값을 코드 상수로 두지 않고 config·규칙 파일에서만 읽는다(C11 P3).
 ---
@@ -184,7 +168,8 @@ HyperFrames/Remotion 문법, `docs/07/08/09` 구판)은 **v2.0.0에서 폐기**�
 | 새 Review Gate | `docs/12_QA_AND_REVIEW_SPEC.md`, `GOAL.md` G3 |
 | `__version__` 증분 | `CHANGELOG.md`, 모든 Tier 1·2 YAML 헤더 |
 | 새 카테고리 | `GOAL.md` G2, `docs/04_DYNAMIC_INTAKE_PAGE_SPEC.md` |
-| `rules/video_rules.yaml` | `prompts/` 재생성 결과 확인, `tests/anti_inertia/` 통과 |
+| `RULES.md`(사용자 승인 뒤에만) | `rules/video_rules.yaml` 값, `prompts/open_*.md` 결과 |
+| `rules/video_rules.yaml`·`tools.yaml`·`archive.yaml` | `prompts/` 재생성 결과 확인, `tests/anti_inertia/` 통과 |
 | 새 이벤트 타입·패널 종류·미디어 형태 | 스키마·렌더러·프리뷰 예제 **세 곳 동시** (`rules/video_rules.yaml registries`) |
 | `docs/handoff/*` | `docs/handoff/19` §3 판정표, `docs/handoff/DECISIONS.md` |
 | `sketch/` · `rules/video_rules.yaml sketch:` | `docs/handoff/22_SKETCH_TRACK.md`, `.claude/skills/*/SKILL.md` |

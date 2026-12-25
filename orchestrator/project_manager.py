@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+import yaml
 from pydantic import ValidationError
 
 from orchestrator.config import AppConfig, load_config, project_dir
@@ -295,8 +296,24 @@ def new_project(
     )
 
     _ensure_project_layout(project_id, cfg)
+    _write_new_order(path.parent, title, topic_summary)
     _write_manifest(manifest, cfg)
     return manifest
+
+
+def _write_new_order(pdir: Path, title: str, topic_summary: str) -> None:
+    """새 영상의 주문(v8.0.0 UF-931) — 장르는 open(틀 없음). 이미 있으면 그대로 둔다."""
+    from genres.load import NEW_GENRE, ORDER_FILE  # noqa: PLC0415
+    from schemas.order_models import Order, OrderMedia  # noqa: PLC0415
+
+    p = pdir / ORDER_FILE
+    if p.exists():
+        return
+    order = Order(topic=title, genre=NEW_GENRE, instructions=[topic_summary.strip() or title],
+                  media=OrderMedia(wanted=["주제의 핵심 사진과 영상"], rights="권리 기록이 있는 자료만(RULES.md 4)"))
+    body = yaml.safe_dump(order.model_dump(mode="json", exclude_defaults=True) | {"schema_version": 1, "genre": NEW_GENRE},
+                          allow_unicode=True, sort_keys=False)
+    p.write_text("# 영상 주문. 고정 규정은 저장소 루트의 RULES.md 한 쪽, 나머지는 주제에 맞게 정한다.\n" + body, encoding="utf-8")
 
 
 def resume_project(

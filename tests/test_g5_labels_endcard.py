@@ -19,7 +19,7 @@ import yaml
 
 from engine import typography
 from engine.style import END_CARD, H_OUT
-from rules import load_rules
+from rules import raw_rules, load_rules
 
 REPO = Path(__file__).resolve().parent.parent
 RULES = load_rules()
@@ -53,7 +53,7 @@ def _draw_endcard(R: NS) -> list[tuple[float, str | None, str]]:  # noqa: N803
 
 class RulesTest(unittest.TestCase):
     def test_dead_label_keys_removed(self) -> None:
-        raw = yaml.safe_load((REPO / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+        raw = raw_rules()
         self.assertNotIn("label_style", raw["layout_480p"]["subtitle"])
         self.assertFalse({"gap_px", "claim_color"} & set(raw["panels"]["prov_tag"]))
 

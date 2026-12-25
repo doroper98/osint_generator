@@ -1,6 +1,6 @@
 <!--
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [release-notes]
 depends_on: [README.md, GOAL.md]
 last_review: 2026-09-28
@@ -25,6 +25,7 @@ released 항목은 **append-only**입니다.
 - (Unreleased — D519) 정당 로고(dem·rep) 공용 휘장 승격, 사용자 권리 예외(private_only 범위) 기록 · `rules data.units` '석'(D524).
 
 ### Changed
+- **v8.0.0 — 제작 규정을 한 쪽으로 줄였다(사용자 결정 2026-12-25, UF-931, DECISIONS D949).** 새 문서 `RULES.md` 가 영상 제작의 기준이다. 규칙 파일을 규정(`rules/video_rules.yaml`)·도구(`rules/tools.yaml`)·보관(`rules/archive.yaml`)으로 나눴다(값은 그대로, `load_rules()` 가 합친다). 새 영상의 장르는 `open` 하나이고 틀이 없다. 옛 장르 여섯은 `genres/archive/` 로 옮겼고 그 장르로 만든 영상은 전과 같이 열린다. 장르 `open` 의 자동 검사는 세 층(`rules qa_checks.tiers`: 늘 · 도구를 쓸 때 · 참고)이다. 연출·수정·검수 프롬프트의 틀 없는 판 `prompts/open_*.md`. 참고로 뺀 검사의 내용은 `docs/VIEWING_CHECKLIST.md`.
 - (Unreleased — DECISIONS D948, 사용자 의견 UF-930) 기준금리 영상을 시험·시연·예제에서 뺐다 — `rules qa_checks.retired_projects`(showcase_econ·fed_policy_2026·fed_timeline_demo)는 음성·렌더 거부(`engine/retired.py`), 시험 입력은 합성(`tests/fixtures/synthetic_timeline`·`tests/fixtures/series/SYNTH_*`, `source_kind: synthetic`), `test_demo_no_rate_chart` 가 tests·prompts·engine·tools·script·workers 전체를 본다.
 - (Unreleased — back_and_forth D-0310, 사용자 의견 UF-174) 문장 첫머리 '한편' 금지 문구(`banned_phrases` `'^\s*한편[\s,]'`), `script_grammar.connectives` 에서 '한편' 제거, `connective_min/max_ratio` 0.1·0.35, contrast_hint·문안 개정, `prompts/script.md` 예시 수정.
 - (Unreleased — UF-169) `rules area.outline` 얇게 `[[2.4,0.05],[1.1,0.16],[0.55,0.8]]`. 마커 부제·주 이름 잉크(D526·D527).

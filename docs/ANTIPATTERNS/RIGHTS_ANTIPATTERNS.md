@@ -1,6 +1,6 @@
 <!--
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [rights-antipatterns]
 depends_on: [README.md, ../../CLAUDE.md, ../../schemas/media_models.py, ../../schemas/war_history.py, ../../rules/video_rules.yaml]
 last_review: 2026-11-02

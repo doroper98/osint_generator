@@ -15,7 +15,7 @@ import yaml
 
 from engine.stage import MercatorStage, StageError, mercator_theme
 from genres.load import load_genre
-from rules import load_rules
+from rules import raw_rules, load_rules
 from tests.anti_inertia._ast_util import REPO
 
 
@@ -35,7 +35,7 @@ class ReliefThemeTest(unittest.TestCase):
             mercator_theme({"theme": "sepia"})
 
     def test_proposed_slot_is_gone(self) -> None:
-        raw = yaml.safe_load((REPO / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+        raw = raw_rules()
         self.assertNotIn("proposed", raw["geo"]["themes"])
         self.assertNotIn("proposed_theme", inspect.signature(MercatorStage.__init__).parameters)
         self.assertEqual(MercatorStage(config={"theme": "relief"}).theme_name, "relief")

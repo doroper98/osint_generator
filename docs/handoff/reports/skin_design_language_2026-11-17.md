@@ -1,6 +1,6 @@
 ---
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [report-skin_design_language_2026-11-17]
 depends_on: [CLAUDE.md, rules/video_rules.yaml, rules/user_feedback.yaml, docs/handoff/DECISIONS.md]
 last_review: 2026-11-17

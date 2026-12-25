@@ -1,6 +1,6 @@
 <!--
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [execution-procedures]
 depends_on: [README.md, HANDOFF.md, docs/15_OPERATIONS_RUNBOOK.md, docs/handoff/16_ORCHESTRATOR_INTEGRATION.md]
 last_review: 2026-09-30
@@ -12,6 +12,11 @@ last_review: 2026-09-30
 (v4.1.0 에서 v0.3.3 판을 현재 명령으로 다시 썼다 — NB29. 옛 `render-debug`·`build-audio` 등은 v2.0.0 에서 삭제됐다.)
 
 ---
+
+> **v8.0.0(사용자 결정 2026-12-25, UF-931): 시작하기 전에 [RULES.md](RULES.md) 한 쪽을 읽는다.** 새 영상은 장르 `open` 이다 — `new-project` 가 `order.yaml` 에 적고,
+> 연출은 `direction.yaml` 에 `genre: open` 과 주제에 맞게 고른 `stage` 를 적는다. 구성·길이·차트 모양을 정한 틀은 없다. 아래 순서와 명령은 그대로다.
+> 사진 목표(분당 몇 장)는 `open` 에 적용하지 않는다. 찾아 두고 쓰지 않은 사진만 `media_notes.yaml` 에 이유를 적는다.
+> 보내기 전에는 `docs/VIEWING_CHECKLIST.md` 를 펴 놓고 완성본을 처음부터 끝까지 한 번 본다.
 
 ## W0. 제작 순서 — 원고 → 게이트 ① → 음성 → 연출 → 프리뷰 → 게이트 ② → 전편 (v7.4.0 UF-914·UF-915 — 콘티 판 단계·사용자 원고 승인 폐지)
 

@@ -15,7 +15,7 @@ import yaml
 from pydantic import ValidationError
 
 from engine import checks
-from rules import load_rules
+from rules import raw_rules, load_rules
 from rules import RULES_PATH
 from schemas.rules_models import AreaRules, LabelRules
 from script.lint import vocab_issues
@@ -118,7 +118,7 @@ class LabelHaloTest(unittest.TestCase):
     """UF-168 "흰색 테두리가 너무 작은 글씨에는 맞지 않는" — 10px 이하 지명 halo 상한(규칙 로드 오류)."""
 
     def test_thick_small_halo_rejected(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["labels"]
+        raw = raw_rules()["labels"]
         LabelRules.model_validate(raw)
         raw["admin1_modes"]["prominent"]["cities"]["halo"] = 2.6
         with self.assertRaises(ValidationError):
@@ -129,7 +129,7 @@ class AreaOutlineTest(unittest.TestCase):
     """UF-169 "테두리 라인의 두께를 좀 얇게 해. 너무 투박해" — area 외곽선 가장 굵은 단 상한."""
 
     def test_old_thick_outline_rejected(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["area"]
+        raw = raw_rules()["area"]
         AreaRules.model_validate(raw)
         raw["outline"] = [[5.0, 0.08], [2.2, 0.22], [0.9, 0.85]]   # UF-169 이전 값
         with self.assertRaises(ValidationError):

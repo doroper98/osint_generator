@@ -1,6 +1,6 @@
 ---
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [report-subtitle_style_brief_knowledge_2026-11-05]
 depends_on: [docs/handoff/reports/video_analysis_nk_succession_2026-11-02.md, rules/video_rules.yaml, genres/political_history.yaml]
 last_review: 2026-11-05

@@ -1,5 +1,5 @@
 ---
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ---
 # 유튜브 업로드 (`publish/youtube.py`, D-1200)
 

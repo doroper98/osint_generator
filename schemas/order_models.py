@@ -41,8 +41,8 @@ class OrderDecision(_Strict):
 
 class Order(_Strict):
     schema_version: Literal[1] = 1
-    topic: str = Field(min_length=2)
-    genre: str
+    topic: str = Field(min_length=1)
+    genre: str = "open"   # v8.0.0 UF-931 — 새 영상은 open(틀 없음). 옛 장르 이름은 보관한 영상에만
     invariant_layer: Literal["docs/handoff/20 §1.1"] = "docs/handoff/20 §1.1"   # 불변 층은 협상 대상 아님(20 §1.3)
     length: Literal["내용이 정한다"] = "내용이 정한다"                              # 고정 막 금지(20 §11)
     instructions: list[str] = Field(min_length=1)                                  # 20 §11 주문 문장 그대로

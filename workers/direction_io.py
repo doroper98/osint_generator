@@ -244,6 +244,13 @@ def series_records_text(pdir: Path) -> str:
 
 def stage_text(pdir: Path, genre: "GenreProfile | None") -> str:
     """연출 입력 `{geo}` 자리(v4.4.0) — 주 무대가 지도면 지오 역량(바이트 동일), 시간축이면 무대 역량(레인·레코드)."""
+    from genres.load import is_open  # noqa: PLC0415
+
+    if genre is not None and is_open(genre.genre):   # v8.0.0 UF-931 — 무대는 연출이 고른다. 이 프로젝트에 있는 재료를 다 보여 준다
+        geo = geo_text(pdir) if (pdir / "geo.yaml").exists() else "지도 자료(geo.yaml) 없음 — 지도를 쓰려면 먼저 만든다."
+        rec = series_records_text(pdir)
+        return (f"무대는 정해져 있지 않다. 주제에 맞는 것을 골라 stage 에 적는다.\n지도 — {geo}\n"
+                f"데이터 레코드(차트 — series 이벤트 series_id 는 이 id 만):\n{rec}{documents_text(pdir)}")
     if genre is None or genre.stage.primary == "mercator":
         return geo_text(pdir)
     lanes = genre.stage.timeline.lanes if genre.stage.timeline is not None else []

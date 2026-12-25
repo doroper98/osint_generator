@@ -1,6 +1,6 @@
 ---
 title: 감독 조사 원자료 2 — 휴전안 2026-09-15 → 10-31 (서브에이전트 WebSearch 결과, 감독 대조 전)
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 note: 검색 발췌 기반. 원문 열람 불가(컨테이너·WebFetch 차단). 신뢰도 high = 독립 매체 2곳 이상. 집계 사이트(houseofsaud·hngn·newscord·straits.live)는 단서용. 감독 판정은 back_and_forth D-0451.
 ---
 

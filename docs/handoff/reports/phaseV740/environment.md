@@ -1,6 +1,6 @@
 <!--
 tier: 3
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [phaseV740-environment]
 depends_on: [rules/video_rules.yaml, engine/typography.py, engine/style.py]
 last_review: 2026-10-18

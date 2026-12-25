@@ -65,6 +65,7 @@ class ScriptGrammar(_Strict):
     """v5.5.0 원고 서술 규약(사용자 결정 2026-10-02) — 프롬프트 줄 + 린트 값(엇갈린 수치·미확인 서술 금지, 문장 흐름 연결어)."""
 
     lines: list[str] = Field(min_length=1)
+    form_lines: list[str] = Field(default_factory=list)   # v8.0.0 UF-931 — 막(도입·본문·정리) 틀. 보관한 장르의 원고 프롬프트에만(rules/archive.yaml)
     connectives: list[str] = Field(min_length=1)
     connective_initial_max_ratio: float = Field(ge=0, le=1)   # v7.4.0 D-1007(UF-303) — 첫머리 접속어 문장 비율 상한
     connective_repeat_gap: int = Field(ge=1)                   # 같은 첫머리 접속어 재등장 최소 간격(문장)
@@ -2319,6 +2320,39 @@ class SpokenNumber(_Strict):
     tolerance: float = Field(gt=0)
 
 
+class ToolUse(_Strict):
+    """도구를 썼다고 보는 조건(v8.0.0 UF-931) — 하나라도 맞으면 그 도구의 검사를 켠다."""
+
+    stages: list[str] = Field(default_factory=list)       # 숏·주 무대 이름
+    events: list[str] = Field(default_factory=list)       # 이벤트 type
+    panels: list[str] = Field(default_factory=list)       # 패널 kind
+    primitives: list[str] = Field(default_factory=list)   # 프리미티브 id
+    cues: list[str] = Field(default_factory=list)         # sound.cues kind
+
+
+class ToolTier(_Strict):
+    used_when: ToolUse
+    checks: list[str] = Field(min_length=1)
+
+
+class CheckTiers(_Strict):
+    """자동 검사의 층(v8.0.0, 사용자 결정 2026-12-25 UF-931). genres 에 적은 장르의 영상에만 적용한다."""
+
+    genres: list[str] = Field(min_length=1)
+    always: list[str] = Field(min_length=1)
+    tool: dict[str, ToolTier] = Field(min_length=1)
+    reference: list[str] = Field(default_factory=list)            # 막지 않는다 — docs/VIEWING_CHECKLIST.md 로 본다
+    reference_warnings: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _one_place(self) -> "CheckTiers":
+        ids = [*self.always, *(c for t in self.tool.values() for c in t.checks), *self.reference, *self.reference_warnings]
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        if dup:
+            raise ValueError(f"qa_checks.tiers: 두 층에 있는 검사 {dup}")
+        return self
+
+
 class QAChecks(_Strict):
     overlap_core_elements: int
     spoken_number: Optional[SpokenNumber] = None      # v7.4.0 D-1008 — [spoken-number-visible] hard
@@ -2359,6 +2393,7 @@ class QAChecks(_Strict):
     restate_particles: list[str] = Field(default_factory=list)   # v7.4.0 D-0316 ② — 어절 끝 조사(떼고 비교)
     # v7.4.0 D-0311 — 회귀 기준 프로젝트 id → 사유, 그리고 hard 만 면제하는 검사 id(검사는 돌고 provenance regression_waived 기록)
     regression_refs: dict[str, str] = Field(default_factory=dict)
+    tiers: CheckTiers   # v8.0.0 UF-931 — 자동 검사의 층(늘·도구 쓸 때·참고). 장르 open 에만 적용
     # v7.4.0 UF-930 — 다시 렌더하지 않는 옛 프로젝트 id → 사유(engine.project.refuse_retired — 음성·프리뷰·콘티 판·전편 모두 오류)
     retired_projects: dict[str, str] = Field(default_factory=dict)
     # v7.4.0 UF-903 ③ — [map-theme-legacy] hard: 지도 테마는 장르 기본값 하나. direction 이 다른 테마를 고정해도 되는 옛 프로젝트 id

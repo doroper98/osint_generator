@@ -1,6 +1,6 @@
 <!--
 tier: 1
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [doc-governance, tier-system, change-propagation]
 depends_on: [README.md, GOAL.md, CLAUDE.md]
 last_review: 2026-09-29
@@ -25,6 +25,7 @@ last_review: 2026-09-29
 
 - `README.md`: 진입점만, 사실 중복 금지
 - `GOAL.md`: 최종 목표·합격 기준·금지사항 SSOT
+- `RULES.md`: 영상 제작 규정 한 쪽(v8.0.0, 사용자 승인으로만 고친다)
 - `CLAUDE.md`: AI 에이전트 / 개발자 작업 규칙
 - `DOCS_GOVERNANCE.md`: 본 문서
 

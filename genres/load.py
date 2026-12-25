@@ -2,6 +2,9 @@
 
 `genres/<genre>.yaml` → `schemas.genre_models.GenreProfile`. 파일이 없거나, 파일 이름과 `genre` 가 다르거나,
 미등록 무대·요소·검사를 참조하면 오류다 — 기본 프로필로 조용히 넘어가지 않는다(15 P6·P10).
+
+v8.0.0(사용자 결정 2026-12-25, UF-931): 새 영상의 장르는 `open` 하나다 — 틀이 없고 연출이 주제에 맞게 정한다. 옛 장르 여섯 개는
+`genres/archive/` 에 보관하고, 그 장르로 만든 영상을 다시 열 때만 읽는다.
 """
 
 from __future__ import annotations
@@ -19,7 +22,9 @@ if TYPE_CHECKING:
     from schemas.order_models import Order
 
 GENRES_DIR: Path = Path(__file__).resolve().parent
-DEFAULT_GENRE = "geopolitics"   # direction.yaml 에 genre 가 없을 때(v3 원본 direction 무수정 원칙 D-0056). provenance 에 declared false
+ARCHIVE_DIR: Path = GENRES_DIR / "archive"   # v8.0.0 UF-931 — 보관한 틀
+NEW_GENRE = "open"              # 새 영상의 장르(order.yaml 기본값)
+DEFAULT_GENRE = "geopolitics"   # 주문도 장르 선언도 없는 옛 프로젝트용. direction.yaml 에 genre 가 없을 때(v3 원본 direction 무수정 원칙 D-0056). provenance 에 declared false
 
 
 class GenreError(ValueError):
@@ -27,7 +32,10 @@ class GenreError(ValueError):
 
 
 def genre_path(name: str, root: Path | None = None) -> Path:
-    return (root or GENRES_DIR) / f"{name}.yaml"
+    if root is not None:
+        return root / f"{name}.yaml"
+    p = GENRES_DIR / f"{name}.yaml"
+    return p if p.exists() else ARCHIVE_DIR / f"{name}.yaml"
 
 
 def load_genre_file(path: Path) -> GenreProfile:
@@ -49,8 +57,7 @@ def load_genre(name: str) -> GenreProfile:
     """이름 → 프로필(genres/<name>.yaml). 없는 장르 = GenreError."""
     p = genre_path(name)
     if not p.exists():
-        have = sorted(x.stem for x in GENRES_DIR.glob("*.yaml"))
-        raise GenreError(f"장르 프로필 없음 {name!r} — genres/: {have}")
+        raise GenreError(f"장르 프로필 없음 {name!r} — genres/: {new_genre_names()}, 보관 genres/archive/: {archived_genre_names()}")
     return load_genre_file(p)
 
 
@@ -79,9 +86,26 @@ def project_genre(pdir: Path) -> tuple[GenreProfile, bool]:
     return load_genre(order.genre), True
 
 
-def genre_names() -> list[str]:
+def new_genre_names() -> list[str]:
+    """새 영상에 쓰는 장르."""
     return sorted(p.stem for p in GENRES_DIR.glob("*.yaml"))
 
 
-__all__ = ["DEFAULT_GENRE", "GENRES_DIR", "ORDER_FILE", "GenreError", "genre_names", "genre_path", "load_genre", "load_genre_file",
+def archived_genre_names() -> list[str]:
+    """보관한 장르 — 이미 만든 영상을 다시 열 때만."""
+    return sorted(p.stem for p in ARCHIVE_DIR.glob("*.yaml"))
+
+
+def genre_names() -> list[str]:
+    return sorted([*new_genre_names(), *archived_genre_names()])
+
+
+def is_open(name: str | None) -> bool:
+    """검사 층(rules qa_checks.tiers)과 틀 없는 프롬프트를 적용하는 장르인가."""
+    from rules import load_rules  # noqa: PLC0415
+
+    return name in load_rules().qa_checks.tiers.genres
+
+
+__all__ = ["ARCHIVE_DIR", "DEFAULT_GENRE", "GENRES_DIR", "NEW_GENRE", "archived_genre_names", "is_open", "new_genre_names", "ORDER_FILE", "GenreError", "genre_names", "genre_path", "load_genre", "load_genre_file",
            "load_order", "project_genre"]

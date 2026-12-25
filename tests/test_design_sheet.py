@@ -18,8 +18,9 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import design_sheet as ds  # noqa: E402
+from rules import raw_rules
 
-RAW = yaml.safe_load((REPO / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+RAW = raw_rules()
 
 
 def raw_value(dotted: str) -> object:

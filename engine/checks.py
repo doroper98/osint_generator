@@ -3706,6 +3706,7 @@ def run_checks(P, times: list[float], provenance: dict, drawn: list[tuple[str, f
     hard = sum(i["count"] for i in items if i["severity"] == "hard")
     return {"schema_version": 1, "hard": hard, "warnings": sum(i["count"] for i in items if i["severity"] == "warning"),
             "passed": hard == 0, "profile": "animatic" if getattr(P, "animatic", False) else "catalog" if getattr(P, "catalog", False) else "full", "skipped": sorted(skip),
+            "tools_used": sorted(used_tools(P)) if tier_skips(P) else None,   # v8.0.0 UF-931 — 도구별 검사를 켠 근거(장르 open 만)
             "thresholds": QA.model_dump(), "items": items}
 
 
@@ -5365,13 +5366,38 @@ HONESTY = ("chart_honesty", "series_limit_3", "units_visible", "as_of_visible") 
 def profile_skips(P) -> set[str]:  # noqa: ANN001, N803
     """검사 프로파일(v4.9.0 back_and_forth D-0108) — 콘티 판은 rules animatic.checks_skip 을 건너뛴다(미디어·글꼴·정직성 없음).
     전편은 빈 집합. 건너뛴 id 는 checks.json items[].skipped·skipped[] 와 provenance animatic.checks_skipped 에 남는다(조용한 생략 아님)."""
-    if not getattr(P, "animatic", False):   # 검사 스텁(SimpleNamespace)은 전편
-        return set()
-    sk = set(R_.animatic.checks_skip)
+    sk = tier_skips(P)
+    if getattr(P, "animatic", False):   # 검사 스텁(SimpleNamespace)은 전편
+        sk |= set(R_.animatic.checks_skip)
     bad = sorted(sk - set(HARD) - set(WARN))
     if bad:
-        raise ValueError(f"rules animatic.checks_skip 에 없는 검사 id: {bad} — engine.checks HARD·WARN")
+        raise ValueError(f"rules animatic.checks_skip·qa_checks.tiers 에 없는 검사 id: {bad} — engine.checks HARD·WARN")
     return sk
+
+
+def used_tools(P) -> set[str]:  # noqa: ANN001, N803
+    """이 영상이 쓴 도구(v8.0.0 UF-931, rules qa_checks.tiers.tool.*.used_when) — 무대·이벤트·패널·프리미티브·소리 큐로 판정."""
+    stages = {getattr(getattr(P.R, "stage", None), "name", None)} | {s.stage for s in (getattr(P, "shots", None) or [])}
+    ev = getattr(P, "events", None) or []
+    types = {e["type"] for e in ev}
+    panels = {e.get("kind") for e in ev if e["type"] == "panel"}
+    prims = {e.get("id") for e in ev if e["type"] == "primitive"}
+    cues = {c.get("kind") for c in ((getattr(P.R, "cache", None) or {}).get("sound_cues") or [])}
+    return {name for name, t in QA.tiers.tool.items()
+            if set(t.used_when.stages) & stages or set(t.used_when.events) & types or set(t.used_when.panels) & panels
+            or set(t.used_when.primitives) & prims or set(t.used_when.cues) & cues}
+
+
+def tier_skips(P) -> set[str]:  # noqa: ANN001, N803
+    """검사 층(v8.0.0, 사용자 결정 2026-12-25 UF-931) — 장르 open 영상은 참고 층을 돌리지 않고, 쓰지 않은 도구의 검사도 건너뛴다.
+    보관한 장르의 영상은 빈 집합(그때의 검사를 그대로 받는다). 건너뛴 id 는 checks.json skipped 와 tiers 에 남는다(P6)."""
+    from genres.load import is_open  # noqa: PLC0415
+
+    cache = getattr(getattr(P, "R", None), "cache", None) or {}
+    if not is_open((cache.get("genre") or {}).get("name")):
+        return set()
+    T, used = QA.tiers, used_tools(P)  # noqa: N806
+    return {*T.reference, *T.reference_warnings, *(c for n, t in T.tool.items() if n not in used for c in t.checks)}
 
 
 def frames_info(P, times: list[float], names: list[str]) -> dict:  # noqa: ANN001, N803

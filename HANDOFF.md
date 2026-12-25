@@ -1,6 +1,6 @@
 <!--
 tier: 1
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [session-handoff]
 depends_on: [CLAUDE.md, GOAL.md, VERSION, docs/13_IMPLEMENTATION_ROADMAP.md, docs/handoff/KICKOFF_PROMPT.md, docs/handoff/19_FABLE_ANALYSIS_AND_OPUS_EXECUTION_PLAN.md, back_and_forth/README.md]
 last_review: 2026-09-29
@@ -13,12 +13,13 @@ last_review: 2026-09-29
 
 ---
 
-## 1. 지금 어디인가 (v5.3.0)
+## 1. 지금 어디인가 (v8.0.0)
 
-- **작업 브랜치: `overhaul/v2-map-engine`.** Phase 합격(Fable review pass) 뒤 Fable이 main을 fast-forward한다. PR 생성 금지(C8.5).
-- **완료**: v2 개편 Phase 0~11·G1~G13(v2.0.0~v5.2.0). 합격 커밋은 `docs/handoff/TAGS_PENDING.md`.
-- **진행**: G14 — 겹침 카드(cascade) 채택: 지도 고정 구간의 사건 경과를 겹침 카드 하나로(v5.3.0, back_and_forth D-0139, 사용자 결정 D116·판정 D117).
-- **다음**: G4 사용자 판정("슬라이드가 아니라 다큐", `docs/handoff/20` §12). 합격 기준은 `GOAL.md` G3(18개 — v6.0.0 18번 사용자 의견 원장, 항목별 검증 방법).
+- **제작 규정이 한 쪽으로 줄었다**: [RULES.md](RULES.md)(사용자 결정 2026-12-25, UF-931·D949). 새 영상의 장르는 `open` 하나이고 틀이 없다.
+- 규칙 파일은 셋이다: `rules/video_rules.yaml`(규정) · `rules/tools.yaml`(골라 쓰는 도구) · `rules/archive.yaml`(보관한 틀). 코드는 `load_rules()` 하나로 읽는다.
+- 옛 장르로 만든 영상은 그대로 열린다. 장르 프로필은 `genres/archive/`, 옛 형식 규칙 원문은 `docs/archive/C0_FORMAT_RULES_V7.md`.
+- 기준금리 영상은 시험·시연에 쓰지 않는다(UF-930, `engine/retired.py` 가 막는다).
+- **나레이터 목소리는 검토 중**이다. 고르기 전까지 `config.yaml tts.supertonic` 의 현재 값을 쓴다.
 
 ## 2. 일하는 방식 — back_and_forth
 
@@ -32,9 +33,9 @@ last_review: 2026-09-29
 
 ## 3. 먼저 읽을 것
 
-1. `CLAUDE.md`(C0 영상미·C11 관성 방지) → `GOAL.md`(G3·G4) → `docs/handoff/15_ANTI_INERTIA_PRINCIPLES.md`.
+1. **`RULES.md`(제작 규정 한 쪽)** → `CLAUDE.md`(C0·C11 관성 방지) → `GOAL.md`(G3·G4) → `docs/handoff/15_ANTI_INERTIA_PRINCIPLES.md`.
 2. 착수 원문 `docs/handoff/KICKOFF_PROMPT.md`, 실행 계획 `docs/handoff/19_FABLE_ANALYSIS_AND_OPUS_EXECUTION_PLAN.md`.
-3. 영상 기준 정본 `docs/handoff/`(00_INDEX 읽는 순서), 수치 SSOT `rules/video_rules.yaml`, 설정 SSOT `config.yaml`.
+3. `docs/handoff/`(00_INDEX)는 도구가 왜 그렇게 생겼는지의 기록이다 — 새 영상의 형식 기준이 아니다. 수치 SSOT `rules/*.yaml`, 설정 SSOT `config.yaml`.
 4. 안내도: `docs/07`(영상)·`08`(오디오)·`09`(지도)·`10`(렌더)·`12`(QA)·`03`(워커)·`05`(스키마).
 
 ## 4. 새 컨테이너 준비

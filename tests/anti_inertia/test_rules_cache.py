@@ -27,18 +27,19 @@ class RulesCacheTest(unittest.TestCase):
         self.assertIs(load_rules(), load_rules(RULES_PATH))
 
     def test_reload_on_change(self) -> None:
-        from rules import RULES_PATH, load_rules
+        from rules import load_rules, rules_files
 
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "video_rules.yaml"
-            shutil.copy(RULES_PATH, p)
-            a = load_rules(p)
-            self.assertIs(a, load_rules(p))
+            for src_file in rules_files():   # v8.0.0 — 규정·도구·보관 세 파일
+                shutil.copy(src_file, Path(d) / src_file.name)
+            main, p = Path(d) / "video_rules.yaml", Path(d) / "archive.yaml"   # 나뉜 파일만 바뀌어도 다시 읽는다
+            a = load_rules(main)
+            self.assertIs(a, load_rules(main))
             src = p.read_text(encoding="utf-8")
             m = re.search(r"^(\s+window_sec: )(\d+)", src, re.M)   # media.density.window_sec
             self.assertIsNotNone(m)
             p.write_text(src[:m.start(2)] + str(int(m.group(2)) + 1) + src[m.end(2):], encoding="utf-8")
-            b = load_rules(p)
+            b = load_rules(main)
             self.assertIsNot(a, b)
             self.assertNotEqual(a.model_dump(), b.model_dump())
 

@@ -1,6 +1,6 @@
 ---
 title: 유튜브 업로드 문안 — 『제품은 팔고, 능력은 안 판다 — 중국 기술 수출통제 열흘, 그리고 한국』
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 source: artifacts/china-export-controls-v7.4.0 final/description.txt · credits.txt · final.srt(56 큐) · 사용자 판정 95점(UF-158)
 ---
 

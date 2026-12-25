@@ -12,6 +12,7 @@ from pathlib import Path
 
 from engine.camera_suggest import CameraSuggest, main, suggest
 from engine.framing import place, plain_point
+from rules import raw_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 HORMUZ = ROOT / "projects" / "hormuz_korea"
@@ -191,7 +192,7 @@ class ContextFloorTest(unittest.TestCase):
 
         from schemas.rules_models import VideoRules  # noqa: PLC0415
 
-        raw = yaml.safe_load((ROOT / "rules" / "video_rules.yaml").read_text(encoding="utf-8"))
+        raw = raw_rules()
         VideoRules.model_validate(raw)
         for mutate in (lambda d: d.pop("city"), lambda d: d.update(harbor=4.0)):
             bad = copy.deepcopy(raw)

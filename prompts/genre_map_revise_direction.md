@@ -1,6 +1,6 @@
 <!--
 tier: 2
-last_synced_with: v7.4.0
+last_synced_with: v8.0.0
 ssot_for: [prompt-genre_map_revise_direction]
 depends_on: [rules/video_rules.yaml, genres/load.py, workers/prompt_loader.py, docs/handoff/reports/video_analysis_nk_succession_2026-11-02.md]
 last_review: 2026-11-02

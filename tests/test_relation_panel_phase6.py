@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from engine.events import PanelRelation
 from engine.panels import relation
 from engine.refs import emblem_ids
-from rules import RULES_PATH, load_rules
+from rules import raw_rules, RULES_PATH, load_rules
 from schemas.rules_models import RelationPanelRules
 
 FIX = Path(__file__).resolve().parent / "fixtures"
@@ -93,7 +93,7 @@ class RelationModelTest(unittest.TestCase):
 
 class RelationRulesTest(unittest.TestCase):
     def test_rule_ranges_enforced(self) -> None:
-        raw = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["panels"]["relation"]
+        raw = raw_rules()["panels"]["relation"]
         for key, val in (("edge_dur_sec", 0.8), ("edge_gap_sec", 0.18)):   # v2 관계도 실패값(08 §3)
             bad = dict(raw, **{key: val})
             with self.assertRaises(ValidationError):
