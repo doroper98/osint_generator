@@ -1,0 +1,5 @@
+[
+ {"name": "r2_1_investigative", "caption": "cinematic investigative documentary underscore, pulsing muted synth ostinato, warm analog bass, sparse soft piano motif, subtle string pad, light percussion with tight hi-hats, steady and understated, tense but elegant, clean modern production, instrumental", "bpm": 100, "keyscale": "D minor", "duration": 60, "seed": 4101},
+ {"name": "r2_2_orchestral_tension", "caption": "tense orchestral documentary score, driving cello and viola ostinato, soft timpani pulse, sustained french horn chords, pizzicato accents, gradual build, serious and restrained, clear and detailed recording, instrumental", "bpm": 108, "keyscale": "C minor", "duration": 60, "seed": 4102},
+ {"name": "r2_3_dark_atmospheric", "caption": "dark atmospheric electronic underscore, slowly evolving warm pads, gentle arpeggiated synth, deep round bass, soft kick pulse, spacious reverb, mysterious and contemplative, clean and polished, instrumental", "bpm": 84, "keyscale": "E minor", "duration": 60, "seed": 4103}
+]

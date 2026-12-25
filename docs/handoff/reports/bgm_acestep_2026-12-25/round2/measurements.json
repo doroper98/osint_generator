@@ -1,0 +1,99 @@
+{
+ "schema_version": 1,
+ "round": 2,
+ "reason": "UF-931 — 1차 견본 탈락. '먹먹하게·저역 통과·저음 위주·선율 없음' 제약을 뺀 지시문",
+ "settings": "1차와 같음(acestep-v15-turbo, DiT 만, CPU float32, 8단계, shift 3.0)",
+ "samples": [
+  {
+   "file": "r2_1_investigative.mp3",
+   "name": "r2_1_investigative",
+   "sent_to_user": true,
+   "duration_sec": 60.0,
+   "caption": "cinematic investigative documentary underscore, pulsing muted synth ostinato, warm analog bass, sparse soft piano motif, subtle string pad, light percussion with tight hi-hats, steady and understated, tense but elegant, clean modern production, instrumental",
+   "bpm": 100,
+   "keyscale": "D minor",
+   "seed": 4101,
+   "measure": {
+    "beat_clarity": 10.74,
+    "onsets_per_min": 135.0,
+    "voice_band": 0.215
+   },
+   "floor_failures": [
+    "온셋 분당 135.0 < 300.0",
+    "내레이션 대역 0.215 > 0.1"
+   ],
+   "band_power_share": {
+    "0_60hz": 0.38,
+    "60_120hz": 0.288,
+    "120_300hz": 0.115,
+    "300_1000hz": 0.205,
+    "1000_3000hz": 0.01,
+    "3000_11025hz": 0.001
+   },
+   "gen_sec": 180.9,
+   "mp3_sha1": "942cefcca8cbe5d20d4d0f88b1714673ad925150",
+   "note": null
+  },
+  {
+   "file": "r2_2_orchestral_tension.mp3",
+   "name": "r2_2_orchestral_tension",
+   "sent_to_user": true,
+   "duration_sec": 60.0,
+   "caption": "tense orchestral documentary score, driving cello and viola ostinato, soft timpani pulse, sustained french horn chords, pizzicato accents, gradual build, serious and restrained, clear and detailed recording, instrumental",
+   "bpm": 108,
+   "keyscale": "C minor",
+   "seed": 4102,
+   "measure": {
+    "beat_clarity": 4.75,
+    "onsets_per_min": 92.0,
+    "voice_band": 0.18
+   },
+   "floor_failures": [
+    "박 명확도 4.75 < 6.0",
+    "온셋 분당 92.0 < 300.0",
+    "내레이션 대역 0.180 > 0.1"
+   ],
+   "band_power_share": {
+    "0_60hz": 0.019,
+    "60_120hz": 0.477,
+    "120_300hz": 0.322,
+    "300_1000hz": 0.167,
+    "1000_3000hz": 0.013,
+    "3000_11025hz": 0.002
+   },
+   "gen_sec": 178.3,
+   "mp3_sha1": "67e25c9e9cee3732ab527a8bbec33f8e83432dab",
+   "note": null
+  },
+  {
+   "file": null,
+   "name": "r2_3_dark_atmospheric",
+   "sent_to_user": false,
+   "duration_sec": 60.0,
+   "caption": "dark atmospheric electronic underscore, slowly evolving warm pads, gentle arpeggiated synth, deep round bass, soft kick pulse, spacious reverb, mysterious and contemplative, clean and polished, instrumental",
+   "bpm": 84,
+   "keyscale": "E minor",
+   "seed": 4103,
+   "measure": {
+    "beat_clarity": 4.23,
+    "onsets_per_min": 41.0,
+    "voice_band": 0.042
+   },
+   "floor_failures": [
+    "박 명확도 4.23 < 6.0",
+    "온셋 분당 41.0 < 300.0"
+   ],
+   "band_power_share": {
+    "0_60hz": 0.782,
+    "60_120hz": 0.139,
+    "120_300hz": 0.037,
+    "300_1000hz": 0.04,
+    "1000_3000hz": 0.001,
+    "3000_11025hz": 0.0
+   },
+   "gen_sec": 187.0,
+   "mp3_sha1": null,
+   "note": "60Hz 아래 78% — 1차와 같은 초저음 쏠림이라 보내지 않았다(파일 미수록)"
+  }
+ ]
+}
