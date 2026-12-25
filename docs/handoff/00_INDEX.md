@@ -9,6 +9,8 @@ origin: claude.ai chat handoff bundle (2026-09-26 ~ 09-27), imported verbatim
 
 # osint_generator 전면 개편 인계 문서 — 00. 색인
 
+> **v8.0.0(사용자 결정 2026-12-25, UF-931)**: 새 영상의 제작 기준은 저장소 루트의 [RULES.md](../../RULES.md) 한 쪽이다. 이 묶음은 도구가 왜 그렇게 생겼는지의 기록이고, 형식 기준으로 읽지 않는다.
+
 > 작성: Claude (claude.ai 채팅 세션, 2026-09-26 ~ 09-27)
 > 대상 독자: 이 문서를 읽고 `doroper98/osint_generator` 저장소를 전면 개편할 **Claude Code 세션**
 > 기준 산출물: 채팅에서 직접 만든 지도 중심 다큐 영상 3편 (v1 → v2 → v3). **v3가 정본(canonical)이다.**

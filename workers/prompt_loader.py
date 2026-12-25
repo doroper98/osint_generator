@@ -88,7 +88,7 @@ def _rules_placeholders(rules: VideoRules, genre: GenreProfile | None = None) ->
             rules.shot_grammar.model_dump(mode="json"), allow_unicode=True, sort_keys=False
         ).rstrip("\n"),
         "{{RULES.qa_checks}}": yaml.safe_dump(
-            rules.qa_checks.model_dump(mode="json"), allow_unicode=True, sort_keys=False
+            rules.qa_checks.model_dump(mode="json", exclude={"tiers"}), allow_unicode=True, sort_keys=False
         ).rstrip("\n"),
         "{{RULES.event_types}}": _bullets(list(rules.registries.event_types)),
         "{{RULES.panel_kinds}}": _bullets(list(rules.registries.panel_kinds)),

@@ -99,6 +99,18 @@ class OpenGenreTest(unittest.TestCase):
         for name in ("director", "revise_direction", "visual_qa"):
             self.assertIn(one_page_rules(), load_prompt(name, r, g))
 
+    def test_open_order_refuses_archived_direction(self) -> None:
+        """주문은 open 인데 연출이 옛 장르(또는 장르 안 적음)면 멈춘다 — 새 영상이 보관한 틀로 그려지지 않게."""
+        from engine.project import ProjectError, load_project
+        from orchestrator.project_manager import _write_new_order
+        from tests.test_g8_animatic import synthetic_project
+
+        with tempfile.TemporaryDirectory() as d:
+            proj = synthetic_project("synthetic_timeline", Path(d) / "demo")
+            _write_new_order(proj, "합성", "")
+            with self.assertRaisesRegex(ProjectError, "genre: open"):
+                load_project(proj, animatic=True)
+
     def test_archived_prompts_keep_theirs(self) -> None:
         r = load_rules()
         self.assertIn(r.direction_grammar[0], load_prompt("director", r, load_genre("geopolitics")))
