@@ -54,7 +54,7 @@ class GenreProfileSchemaTest(unittest.TestCase):
     def test_proposed_planned_stage_allowed(self) -> None:
         p = GenreProfile.model_validate(prof(status="proposed", stage={
             "primary": "timeline", "secondary": ["chart_wall"],
-            "timeline": {"lanes": [{"id": "rate", "label": "기준금리", "kind": "step", "unit": "%"}]}}))
+            "timeline": {"lanes": [{"id": "rate", "label": "합성 계단", "kind": "step", "unit": "%"}]}}))
         self.assertEqual(p.stage.names(), ["timeline", "chart_wall"])
 
     def test_secondary_limit(self) -> None:

@@ -12,7 +12,7 @@ from engine.layers.media import BAR, MC, caption_bar_h, caption_layout
 from engine.media_plan import media_box
 
 CR_GEO = "자료 영상 · 2026. 07. 07 촬영 · U.S. Central Command · Public domain"
-CR_ECON = "자료사진 · 2012. 09 · 미 연준 이사회 · United States Government Work"
+CR_ECON = "자료사진 · 2012. 09 · 미 해양대기청 · United States Government Work"
 
 
 class LayoutTest(unittest.TestCase):

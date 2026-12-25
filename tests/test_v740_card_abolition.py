@@ -82,18 +82,18 @@ class MigrateTest(unittest.TestCase):
 
 class RestateTest(unittest.TestCase):
     def _P(self, events: list[dict]) -> SimpleNamespace:  # noqa: N802
-        s = SimpleNamespace(t0=0.0, t1=5.0, sid="s1", text="미국 연준이 기준금리를 0.25%포인트 내려 4.00%로 정했습니다.")
+        s = SimpleNamespace(t0=0.0, t1=5.0, sid="s1", text="시험 위원회가 기준값을 0.25%포인트 내려 4.00%로 정했습니다.")
         return SimpleNamespace(events=events, plan=SimpleNamespace(sentences=[s]))
 
     def test_restating_panel_title_is_hard(self) -> None:
-        ev = {"type": "panel", "t0": 1.0, "t1": 4.0, "title": "미국 연준이 기준금리를 0.25%포인트 내려"}
+        ev = {"type": "panel", "t0": 1.0, "t1": 4.0, "title": "시험 위원회가 기준값을 0.25%포인트 내려"}
         self.assertEqual(len(checks.check_text_restates_narration(self._P([ev]))), 1)
         self.assertIn("text_restates_narration", checks.HARD)
 
     def test_short_label_and_new_fact_pass(self) -> None:
-        short = {"type": "marker", "t0": 1.0, "t1": 4.0, "label": "미국 연준"}                       # 이름표 = 최소 어절 미만
+        short = {"type": "marker", "t0": 1.0, "t1": 4.0, "label": "시험 위원회"}                       # 이름표 = 최소 어절 미만
         new = {"type": "panel", "t0": 1.0, "t1": 4.0, "title": "점도표 중간값 3.6% 위원 19명 분포"}   # 자막에 없는 수치·목록
-        later = {"type": "panel", "t0": 6.0, "t1": 8.0, "title": "미국 연준이 기준금리를 0.25%포인트 내려"}   # 다른 순간
+        later = {"type": "panel", "t0": 6.0, "t1": 8.0, "title": "시험 위원회가 기준값을 0.25%포인트 내려"}   # 다른 순간
         self.assertEqual(checks.check_text_restates_narration(self._P([short, new, later])), [])
 
     def test_rule_keys(self) -> None:

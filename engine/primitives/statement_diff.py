@@ -38,7 +38,7 @@ class StatementDiff(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    tag: str                         # 머리(예: "FOMC 성명서 · 물가 문단")
+    tag: str                         # 머리(예: "성명서 · 둘째 문단")
     before_label: str                # 이전 문구 이름(예: "7월 성명")
     after_label: str                 # 새 문구 이름(예: "9월 성명")
     # v5.2.0 LLM-AP-011 — 연출 프롬프트 필드 표(workers.direction_io.event_fields_table)가 description 으로 제약을 보인다

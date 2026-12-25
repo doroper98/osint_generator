@@ -1,0 +1,59 @@
+# 시간축 엔진 시험용 합성 입력(v7.4.0, 사용자 의견 UF-930) — 영상이 아니다. 주제·뜻이 없고 값도 실제 자료가 아니다(tests/fixtures/series).
+# 문장 길이만 의미가 있다: 길이 → 합성 plan 시각 → 조각 캐시·콘티 판 시험(tests/test_chunk_cache.py 의 표식 구간). 늘리거나 줄이면 그 시험이 바뀐다.
+schema_version: 1
+title: 시간축 합성 입력
+subtitle: 엔진 시험 전용
+date: 2026.09.29
+scenes:
+- id: open
+  sentences:
+  - date: "2019.01"
+    text: 시험용 문장 가나다 라마바 사아자 차카타 파하가 나다라 마바사 아자차카.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP", "series:SYNTH_LINE"]
+  - date: "2019.01"
+    text: 시험용 문장 라마바 사아자 차카타 파하가 나다라 마바사 아자차 카타파하.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP"]
+- id: low
+  sentences:
+  - date: "2020.04"
+    text: 시험용 문장 사아자 차카타 파하가 나다라 마바사 아자차.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP"]
+  - date: "2022.03"
+    text: 시험용 문장 차카타 파하가 나다라 마바사.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP"]
+- id: peak
+  sentences:
+  - date: "2022.06"
+    text: 시험용 문장 파하가 나다라 마바사 아자차 카타파 하가나 다라마.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_LINE"]
+- id: high
+  sentences:
+  - date: "2023.08"
+    text: 시험용 문장 나다라 마바사 아자차 카타파 하가나다.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP"]
+- id: gap
+  sentences:
+  - date: "2025.10"
+    text: 시험용 문장 마바사 아자차 카타파 하가나 다라마 바사아.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_LINE"]
+- id: now
+  sentences:
+  - date: "2026.08"
+    text: 시험용 문장 아자차 카타파 하가나 다라마 바사아 자차.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP"]
+  - date: "2026.08"
+    text: 시험용 문장 카타파 하가나 다라마 바사아 자.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_LINE"]
+  - date: "2026.08"
+    text: 시험용 문장 하가나 다라마 바사아 자차카 타파하 가나다 라마바 사아.
+    emphasis: [시험용]
+    sources: ["series:SYNTH_STEP", "series:SYNTH_LINE"]

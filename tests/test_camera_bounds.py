@@ -124,15 +124,5 @@ class SketchTest(unittest.TestCase):
         self.assertTrue(any("경계" in f.message for f in rep.hard), [f.message for f in rep.hard])
 
 
-class TimelineDemoTest(unittest.TestCase):
-    def test_fed_timeline_demo_in_bounds(self) -> None:
-        pd = REPO / "projects" / "fed_timeline_demo"
-        if not (pd / "plan.json").exists():
-            self.skipTest("fed_timeline_demo plan 없음")
-        from engine.project import load_project  # noqa: PLC0415
-
-        self.assertEqual(C.check_camera_bounds(load_project(pd)), [])
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -249,7 +249,8 @@ def load_series_file(yaml_path: Path) -> SeriesRecord:
 @lru_cache(maxsize=None)
 def load_series(series_id: str) -> SeriesRecord:
     """series_id → 레코드(data/series/<id>.yaml). 없으면 SeriesError."""
-    p = series_dir() / f"{series_id}.yaml"
+    syn = load_rules().data.synthetic   # v7.4.0 UF-930 — 시험 전용 합성 값은 데이터 폴더에 두지 않는다
+    p = (REPO / syn.dir if series_id.startswith(syn.prefix) else series_dir()) / f"{series_id}.yaml"
     if not p.exists():
         have = sorted(x.stem for x in series_dir().glob("*.yaml"))
         raise SeriesError(f"시리즈 레코드 없음 {series_id!r} — {series_dir().relative_to(REPO)}: {have}")

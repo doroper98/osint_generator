@@ -1,6 +1,6 @@
 """눈 검수 도구(v7.4.0 back_and_forth D-1000 S4, LLM-AP-023) — tools/review_sheet.py · tools/uf_checklist.py.
 
-다시 렌더하지 않는다: 합성 프로젝트(fed_timeline_demo, 자산 없음) + ffmpeg lavfi 로 만든 짧은 mp4 를 콘티 판 자리에 둔다.
+다시 렌더하지 않는다: 합성 프로젝트(synthetic_timeline, 자산 없음) + ffmpeg lavfi 로 만든 짧은 mp4 를 콘티 판 자리에 둔다.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ class ReviewToolsTest(unittest.TestCase):
         from tests.test_g8_animatic import synthetic_project
 
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.proj = synthetic_project("fed_timeline_demo", Path(cls.tmp.name) / "demo")
+        cls.proj = synthetic_project("synthetic_timeline", Path(cls.tmp.name) / "demo")
         (cls.proj / "out").mkdir()
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=s=854x480:r=24:d=13", "-pix_fmt", "yuv420p",
                         str(cls.proj / "out" / "animatic.mp4")], check=True)

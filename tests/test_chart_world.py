@@ -64,7 +64,7 @@ class ChartOnlyRunTest(unittest.TestCase):
 
         self.assertIn("chart_only_run", checks.QA.regression_ref_checks)
         ev = [{"type": "series", "t0": 0.0, "t1": 20.0}]
-        for name, n in (("hormuz_korea", 0), ("showcase_econ", 1)):
+        for name, n in (("hormuz_korea", 0), ("showcase_geo", 1)):
             P = _P(ev, stage="timeline")  # noqa: N806
             P.root = Path(name)
             runs = checks.chart_only_runs(P)

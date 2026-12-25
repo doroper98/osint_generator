@@ -43,17 +43,17 @@ class SeriesCreditsTest(unittest.TestCase):
         req = required_refs([], RIGHTS, lambda _: None, set(), uses_map=False)
         cr = Credits.model_validate(self.CR)
         with self.assertRaisesRegex(RightsError, "auto: series"):
-            check_credits(cr, RIGHTS, {}, req, series_ids={"FEDFUNDS"})
+            check_credits(cr, RIGHTS, {}, req, series_ids={"SYNTH_STEP"})
         cr2 = Credits.model_validate({"sections": [{"title": "자료", "column": 0, "auto": "series"}, *self.CR["sections"]]})
-        check_credits(cr2, RIGHTS, {}, req, series_ids={"FEDFUNDS"})
+        check_credits(cr2, RIGHTS, {}, req, series_ids={"SYNTH_STEP"})
 
     def test_card_lines_from_records(self) -> None:
         cr = Credits.model_validate({"sections": [{"title": "자료", "column": 0, "auto": "series"}]})
-        recs = [load_series("FEDFUNDS"), load_series("CPIAUCSL")]
+        recs = [load_series("SYNTH_STEP"), load_series("SYNTH_LINE")]
         (title, items), = credit_sections(cr, RIGHTS, {}, set(), None, recs)
         self.assertEqual(title, "자료")
         self.assertEqual([m for m, _ in items], [r.source for r in recs])
-        self.assertTrue(all("Public Domain" in lic and "기준" in lic for _, lic in items))
+        self.assertTrue(all("시험 전용 합성 값" in lic and "기준" in lic for _, lic in items))
 
 
 if __name__ == "__main__":

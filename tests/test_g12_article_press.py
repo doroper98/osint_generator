@@ -31,7 +31,7 @@ def _ctx(w: int = 1, h: int = 1) -> cairo.Context:
     return cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24, w, h))
 
 
-def _txt(original: str | None, headline: str = "연준, 금리 동결", sub: str = "요지") -> dict:
+def _txt(original: str | None, headline: str = "항만, 운항 재개", sub: str = "요지") -> dict:
     return dict(pub="CNN", date="2026-07-29", headline=headline, sub=sub, original=original)
 
 
@@ -40,7 +40,7 @@ class LayoutTest(unittest.TestCase):
         with mock.patch.object(A_, "article_text", return_value=_txt("Fed holds rates steady")):
             L = article_layout(_ctx(), {"mid": "m"})  # noqa: N806
         self.assertEqual(L.headline, ["“Fed holds rates steady”"])
-        self.assertEqual(L.sub, ["연준, 금리 동결"])   # 부제 = 한국어 번역 헤드라인
+        self.assertEqual(L.sub, ["항만, 운항 재개"])   # 부제 = 한국어 번역 헤드라인
         self.assertEqual(L.source, "— CNN, 2026.7.29")
         self.assertFalse(L.translated)
         self.assertAlmostEqual(L.x, W_OUT * ARTICLE.x_left_ratio)
@@ -50,7 +50,7 @@ class LayoutTest(unittest.TestCase):
     def test_translated_fallback_marked(self) -> None:
         with mock.patch.object(A_, "article_text", return_value=_txt(None, sub="파병 계획 재조정")):
             L = article_layout(_ctx(), {"mid": "m"})  # noqa: N806
-        self.assertEqual(L.headline, ["연준, 금리 동결"])   # 부호 없음(원문 아님)
+        self.assertEqual(L.headline, ["항만, 운항 재개"])   # 부호 없음(원문 아님)
         self.assertEqual(L.sub, ["파병 계획 재조정"])
         self.assertTrue(L.source.endswith(ARTICLE.source.translated_note))
         self.assertTrue(L.translated)

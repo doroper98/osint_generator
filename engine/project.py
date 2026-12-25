@@ -44,6 +44,7 @@ from engine.placement import PlacementError, resolve_places
 from engine.projection import View
 from engine.shots import ShotStage
 from engine.stage import StageSet, attach_world, make_stage, photo_stage, screen_stage
+from engine.retired import RetiredProjectError, refuse_retired
 from engine.refs import emblem_ids, recon_emblem_ids
 from engine import skin
 from engine.registry import FULL_LAYERS, MAP_LAYER_ORDER, LayerSet, RegistryError, validate_events
@@ -431,6 +432,10 @@ def load_project(proj: Path, direction: Optional[Direction] = None, out: Optiona
     본 MercatorStage(v7.4.0 D-0241 §2·UF-121 — 막지도 삭제), 레이어 = ANIMATIC_LAYERS(자리표시), 이미지·영상 파일·초상 실측·권리 점검(check_credits) 건너뜀.
     catalog = 카탈로그 판(v7.4.0 back_and_forth D-0251 §1.1) — 전편과 같은 점검·자산·렌더러 + 라벨 층(CATALOG_LAYERS), 프로파일 rules catalog.profile."""
     proj = proj.resolve()
+    try:
+        refuse_retired(proj)   # v7.4.0 UF-930 — 프리뷰·콘티 판·전편·카탈로그가 모두 지나는 자리
+    except RetiredProjectError as ex:
+        raise ProjectError(str(ex)) from ex
     plan = load_plan(proj)
     tb = Timebase(plan)
     configure_badge_texts([s.date for s in plan.sentences])   # v7.4.0 전쟁사 W1 — 기원전 뱃지 예약 상자 폭

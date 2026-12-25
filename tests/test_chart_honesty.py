@@ -26,12 +26,12 @@ from rules import load_rules
 
 REPO = Path(__file__).resolve().parent.parent
 SYN = yaml.safe_load((REPO / "tests" / "fixtures" / "honesty" / "synthetic.yaml").read_text(encoding="utf-8"))
-LANES = [{"id": "policy_rate", "label": "기준금리", "kind": "step", "unit": "%"},
-         {"id": "inflation", "label": "물가상승률", "kind": "line", "unit": "% (전년 대비)"}]
+LANES = [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"},
+         {"id": "lane_b", "label": "합성 톱니", "kind": "line", "unit": "% (전년 대비)"}]
 CFG = {"start": "2019-01-01", "end": "2026-10-01", "lanes": LANES,
        "compress": [{"from": "2019-01-01", "to": "2021-01-01", "factor": 0.4}]}
-FED = {"type": "series", "t0": 0.0, "t1": 10.0, "lane": "policy_rate", "series_id": "FEDFUNDS", "style": "step", "grow": False}
-CPI = {"type": "series", "t0": 0.0, "t1": 10.0, "lane": "inflation", "series_id": "CPIAUCSL", "style": "line", "grow": False, "col": "ru"}
+FED = {"type": "series", "t0": 0.0, "t1": 10.0, "lane": "lane_a", "series_id": "SYNTH_STEP", "style": "step", "grow": False}
+CPI = {"type": "series", "t0": 0.0, "t1": 10.0, "lane": "lane_b", "series_id": "SYNTH_LINE", "style": "line", "grow": False, "col": "ru"}
 
 
 def preview_like(cfg: dict, raw: list[dict], times: list[float]) -> tuple[SimpleNamespace, list[str], list]:
@@ -102,7 +102,7 @@ class RealPathTest(unittest.TestCase):
         self.assertTrue(any("[unit-mismatch]" in s for s in hard["chart_honesty"]))
 
     def test_four_series_in_lane_fails(self) -> None:
-        many = [dict(CPI, series_id=s, style="line") for s in ("FEDFUNDS", "CPIAUCSL", "FEDFUNDS", "CPIAUCSL")]
+        many = [dict(CPI, series_id=s, style="line") for s in ("SYNTH_STEP", "SYNTH_LINE", "SYNTH_STEP", "SYNTH_LINE")]
         hard, _ = verdict(CFG, many)
         self.assertTrue(any("계열 4 > 3" in s for s in hard["series_limit_3"]))
 

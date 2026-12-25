@@ -148,7 +148,7 @@ if __name__ == "__main__":
 
 class BannedExamplesTest(unittest.TestCase):
     """v7.4.0 back_and_forth D-0281(사용자 의견 UF-145 "ai slop 느껴지는 문구들") — 사용자 예문은 모두 금지 패턴에 걸리고,
-    기존 원고(hormuz·diesel·showcase 둘)는 오탐 0. 원고 밖 화면 문자열·검토 문서도 같은 패턴(script.slop), 보고문은 tools/slop_check."""
+    기존 원고(hormuz·diesel·showcase_geo)는 오탐 0. 원고 밖 화면 문자열·검토 문서도 같은 패턴(script.slop), 보고문은 tools/slop_check."""
 
     def test_examples_all_caught(self) -> None:
         import re  # noqa: PLC0415
@@ -169,12 +169,11 @@ class BannedExamplesTest(unittest.TestCase):
 
         # diesel_road_2026 = 연출 기준 작품(전달본 2026-10-27, final.mp4 md5 554f4f85). 그 원고의 첫머리 "한편" 여섯 문장은 UF-174(2026-11-05,
         # 첫머리 '한편' 금지 — 중간선거 트랙, 2026-12-05 main 병합)보다 앞선 전달본의 기록이다. 고치면 전달한 음성과 원고가 어긋나므로 그대로 둔다(D941).
-        # showcase_econ 원고 v2(2026-10-30 커밋 4ce2896c, 음성·연출이 그 위에 서 있다)의 한 문장도 같은 사정이다 — 다음 재제작 때 고친다.
-        # 면제는 이 두 대본의 이 패턴 하나, 문장 수까지 고정한다 — 늘어도 줄어도 실패. 새 원고는 린트(banned_phrases)가 그대로 막는다.
+        # 면제는 이 대본의 이 패턴 하나, 문장 수까지 고정한다 — 늘어도 줄어도 실패. 새 원고는 린트(banned_phrases)가 그대로 막는다.
         hanpyeon = [p for p in load_rules().banned_phrases.patterns if "한편" in p]
         self.assertEqual(len(hanpyeon), 1, hanpyeon)
-        pre_rule = {"diesel_road_2026": {hanpyeon[0]: 6}, "showcase_econ": {hanpyeon[0]: 1}}
-        for pid in ("hormuz_korea", "diesel_road_2026", "showcase_econ", "showcase_geo"):
+        pre_rule = {"diesel_road_2026": {hanpyeon[0]: 6}}
+        for pid in ("hormuz_korea", "diesel_road_2026", "showcase_geo"):
             sc = yaml.safe_load((REPO / "projects" / pid / "script.yaml").read_text(encoding="utf-8"))
             hits = [(s["text"], slop_hits(s["text"])) for c in sc["scenes"] for s in c["sentences"] if slop_hits(s["text"])]
             allowed = pre_rule.get(pid, {})
@@ -186,7 +185,7 @@ class BannedExamplesTest(unittest.TestCase):
         from script.slop import direction_strings, project_slop  # noqa: PLC0415
         from tests.anti_inertia._ast_util import REPO  # noqa: PLC0415
 
-        for pid in ("showcase_econ", "showcase_geo"):
+        for pid in ("showcase_geo",):
             self.assertEqual(project_slop(REPO / "projects" / pid), [], pid)
         doc = {"events": [{"type": "card", "tag": "제재", "lines": ["이 제재가 겨누는 것은 석유"]},
                           {"type": "quote", "text": "이 제재가 겨누는 것은 석유", "label": "인물"}]}   # quote 원문은 남의 말 — 제외
@@ -198,4 +197,4 @@ class BannedExamplesTest(unittest.TestCase):
         from tools.slop_check import check_text  # noqa: PLC0415
 
         self.assertTrue(check_text("r", "---\nid: R-1\n---\n\n이 제재가 겨누는 것은 석유다.\n"))
-        self.assertEqual(check_text("r", "---\nid: R-1\n---\n\n연준은 금리를 올렸다.\n```\n이 제재가 겨누는 것은\n```\n"), [])
+        self.assertEqual(check_text("r", "---\nid: R-1\n---\n\n시험용 문장이다.\n```\n이 제재가 겨누는 것은\n```\n"), [])

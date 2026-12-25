@@ -78,7 +78,7 @@ class AnimaticTimingsTest(unittest.TestCase):
         from tests.test_g8_animatic import synthetic_project
 
         cls.tmp = tempfile.TemporaryDirectory()
-        proj = synthetic_project("fed_timeline_demo", Path(cls.tmp.name) / "demo")
+        proj = synthetic_project("synthetic_timeline", Path(cls.tmp.name) / "demo")
         P = load_project(proj, animatic=True)  # noqa: N806
         (proj / "out").mkdir()
         n = int(P.plan.total * 44100) + 44100

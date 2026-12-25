@@ -3,7 +3,7 @@
 규칙 파일은 바꾸지 않는다 — 이 프로세스 안에서만 BACKDROP 값을 바꾸고 배경 표면 캐시를 비운 뒤 render_frame 으로 그린다.
 행 = 컷(시각), 열 = 변형. 사용자가 한 열을 고르면 그 값이 규칙 값이 된다(사람 승인, 15 P11).
 
-    python tools/backdrop_sweep.py projects/fed_policy_2026 --t 20.5 --t 120 --t 250 \\
+    python tools/backdrop_sweep.py projects/ratcliffe2026 --t 20.5 --t 120 --t 250 \\
         --v 4:0.30 --v 6:0.38 --v 10:0.45 --out sweep.jpg
 """
 

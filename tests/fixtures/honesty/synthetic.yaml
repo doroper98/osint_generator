@@ -19,7 +19,7 @@ cases:
   - {rule: "단위를 화면에 표시", expect: units_visible, over: {unit_label: null}}
   - {rule: "%와 %p 구분", expect: chart_honesty, over: {units: ["%", "%p"]}}
   - {rule: "한 차트의 계열 수 ≤ 3", expect: series_limit_3, over: {series_count: 4, units: ["%", "%", "%", "%"]}}
-  - {rule: "이중 축은 양쪽 축 라벨·색 대응 명시", expect: chart_honesty, over: {axes: 2, axis_labels: ["금리"], axis_colors: [gold, ru]}}
+  - {rule: "이중 축은 양쪽 축 라벨·색 대응 명시", expect: chart_honesty, over: {axes: 2, axis_labels: ["왼쪽 값"], axis_colors: [gold, ru]}}
   - {rule: "로그 척도는 '로그 척도' 표기", expect: chart_honesty, over: {log_scale: true, log_label: false}}
   - {rule: "기준 시점(as of) 표시", expect: as_of_visible, over: {as_of: null}}
   - {rule: "출처 줄", expect: as_of_visible, over: {source_shown: false}}

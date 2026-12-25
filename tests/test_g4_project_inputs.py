@@ -107,7 +107,7 @@ class DirectorInputsTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             pdir = Path(td)
-            write_order(pdir, data={"series": ["SEP_20260916"], "documents": ["https://example.org/s1"]})
+            write_order(pdir, data={"series": ["SYNTH_DOTS"], "documents": ["https://example.org/s1"]})
             out = series_records_text(pdir)
             self.assertIn("scatter(dot_plot 프리미티브 record 로만)", out)
             self.assertIn("2026 18명 중앙값 4.125", out)
@@ -115,7 +115,7 @@ class DirectorInputsTest(unittest.TestCase):
             (pdir / "intake" / "bodies").mkdir(parents=True)
             (pdir / "intake" / "sources.json").write_text(json.dumps({"schema_version": 1, "sources": [{
                 "id": "src_doc_0001", "url": "https://example.org/s1", "retrieved_at": "2026-09-29", "lang": "en", "type": "document",
-                "issuer": "연준 FOMC", "title": "성명 2026.9.16", "published_at": "2026-09-16", "key_facts": ["x"]}]}), encoding="utf-8")
+                "issuer": "시험 위원회", "title": "성명 2026.9.16", "published_at": "2026-09-16", "key_facts": ["x"]}]}), encoding="utf-8")
             (pdir / "intake" / "bodies" / "src_doc_0001.txt").write_text("Inflation   remains\nelevated.", encoding="utf-8")
             self.assertIn("src_doc_0001 · 2026-09-16 · Inflation remains elevated.", documents_text(pdir))
 
@@ -169,16 +169,6 @@ class FlickrLicenseTest(unittest.TestCase):
 
 
 class OrderFileTest(unittest.TestCase):
-    def test_project_order_loads(self) -> None:
-        from genres.load import load_order  # noqa: PLC0415
-
-        o = load_order(REPO / "projects" / "fed_policy_2026")
-        self.assertIsNotNone(o)
-        self.assertEqual(o.genre, "macro_monetary")
-        self.assertEqual(o.decisions["elements_approval"].value, "pending")
-        self.assertEqual(o.decisions["macro_monetary_status"].value, "proposed")
-        self.assertEqual({d.by for d in o.decisions.values()}, {"default"})   # 사용자 답 전 = 지침 기본값
-
     def test_order_fixture_is_template_shape(self) -> None:
         self.assertEqual(yaml.safe_load(yaml.safe_dump(ORDER))["genre"], "macro_monetary")
 
@@ -205,11 +195,11 @@ class TimelineSlotsTest(unittest.TestCase):
         from engine.placement import resolve_places  # noqa: PLC0415
         from rules import load_rules  # noqa: PLC0415
 
-        ev = [{"type": "badge", "t0": 1.0, "t1": 3.0, "place": "map_upper_left", "kind": "person", "pid": "warsh", "flag": "us", "label": "워시"},
+        ev = [{"type": "badge", "t0": 1.0, "t1": 3.0, "place": "map_upper_left", "kind": "person", "pid": "warsh", "flag": "us", "label": "인물"},
               {"type": "photo", "t0": 1.0, "t1": 3.0, "place": "map_left", "mid": "fed_presser_0916"},
               {"type": "photo", "t0": 4.0, "t1": 6.0, "mid": "fed_presser_0729"}]
         rec = resolve_places(ev, self._view_at("timeline"), stage_name="timeline")
-        self.assertEqual(rec["badge:워시"], "stage:timeline_badge")
+        self.assertEqual(rec["badge:인물"], "stage:timeline_badge")
         self.assertEqual(rec["fed_presser_0916"], "stage:timeline_photo")
         self.assertEqual(rec["fed_presser_0729"], "stage:timeline_photo")   # 자동 슬롯도
         self.assertIn("date", ev[0])

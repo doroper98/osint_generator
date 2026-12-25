@@ -20,7 +20,7 @@ TUG = "diesel_road_2026_vladivostok_port_1992"
 class RegistryTest(unittest.TestCase):
     def test_showcase_photos_have_subjects(self) -> None:
         reg = load_media_registry()
-        for pid in ("showcase_geo", "showcase_econ"):
+        for pid in ("showcase_geo",):
             d = yaml.safe_load((REPO / "projects" / pid / "direction.yaml").read_text(encoding="utf-8"))
             for e in d["events"]:
                 if e.get("type") == "photo":

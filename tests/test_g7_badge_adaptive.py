@@ -101,8 +101,8 @@ class AdaptiveBadgeTest(unittest.TestCase):
         r = lr()
         x, y = r.placement.slots["timeline_badge"].point
         ctx = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
-        e = person("워시", 0, 10)
-        e["label"], e["role"] = "케빈 워시", "5월 연준 의장 취임"
+        e = person("홍길동", 0, 10)
+        e["label"], e["role"] = "홍길동", "5월 위원회 의장 취임"
         assign_person_sizes([e])
         b = badge_box(ctx, e, x, y, 5.0)
         st = r.stage_timeline

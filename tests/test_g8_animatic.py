@@ -23,13 +23,14 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def synthetic_project(name: str, dst: Path) -> Path:
-    """projects/<name> 의 git 추적 파일만 dst 로 복사 + 합성 plan.json(TTS 없음). 자산 폴더를 만들지 않는다."""
+    """projects/<name>(없으면 tests/fixtures/<name>)의 git 추적 파일만 dst 로 복사 + 합성 plan.json(TTS 없음). 자산 폴더를 만들지 않는다."""
     from script.plan import load_script
     from script.schema import Plan
     from script.timeline import layout, sentence_rows
 
-    files = subprocess.run(["git", "ls-files", f"projects/{name}"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
-    src = REPO / "projects" / name
+    fx = REPO / "tests" / "fixtures" / name   # v7.4.0 UF-930 — 엔진 시험 입력은 영상 폴더가 아니라 합성 입력
+    src = fx if (fx / "script.yaml").exists() else REPO / "projects" / name
+    files = subprocess.run(["git", "ls-files", src.relative_to(REPO).as_posix()], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
     for f in files:
         q = dst / (REPO / f).relative_to(src)
         q.parent.mkdir(parents=True, exist_ok=True)
@@ -244,7 +245,7 @@ class CrimeaCountryPolygonsTest(unittest.TestCase):
 
 @pytest.mark.slow   # C8.3(D187) — 느린 묶음(빠른 묶음 -m "not slow" 밖)
 class AnimaticRunTest(unittest.TestCase):
-    """render_animatic 전 과정(짧은 fed_timeline_demo 합성 + 합성 믹스) — mp4·provenance·deliver 거부."""
+    """render_animatic 전 과정(짧은 synthetic_timeline 합성 + 합성 믹스) — mp4·provenance·deliver 거부."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -252,7 +253,7 @@ class AnimaticRunTest(unittest.TestCase):
         from engine.render import render_animatic
 
         cls.tmp = tempfile.TemporaryDirectory()
-        proj = synthetic_project("fed_timeline_demo", Path(cls.tmp.name) / "demo")
+        proj = synthetic_project("synthetic_timeline", Path(cls.tmp.name) / "demo")
         P = load_project(proj, animatic=True)  # noqa: N806
         (proj / "out").mkdir()
         n = int(P.plan.total * 44100) + 44100

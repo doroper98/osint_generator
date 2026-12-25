@@ -20,12 +20,12 @@ from engine.stage_timeline import TimelineStage
 from engine.style import ISLAND, TIMELINE
 
 LR = TIMELINE.lane_range
-SER = [{"type": "series", "lane": "policy_rate", "series_id": "FEDFUNDS", "t0": 0.0, "t1": 9.0}]
+SER = [{"type": "series", "lane": "lane_a", "series_id": "SYNTH_STEP", "t0": 0.0, "t1": 9.0}]
 
 
 def _stage(start: str) -> TimelineStage:
     st = TimelineStage(config={"start": start, "end": "2026-12-31",
-                               "lanes": [{"id": "policy_rate", "label": "연방기금금리", "kind": "step", "unit": "%"}]})
+                               "lanes": [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"}]})
     st.fit_frame(tuple(TIMELINE.frame.box), ISLAND.chart.pad_top, ISLAND.chart.pad_bottom)
     return st
 
@@ -33,7 +33,7 @@ def _stage(start: str) -> TimelineStage:
 def _P(st: TimelineStage, center: str = "2025-12-15", w: float = 400.0) -> NS:  # noqa: N802
     x = st.x_of(center)
     cams = np.tile(np.array([x, 1.0, w]), (24 * 10, 1))
-    return NS(R=NS(stage=st, cache={"series_range": {"policy_rate": lane_range(SER, "policy_rate", st)}}), cams=cams, n_frames=24 * 10, events=SER)
+    return NS(R=NS(stage=st, cache={"series_range": {"lane_a": lane_range(SER, "lane_a", st)}}), cams=cams, n_frames=24 * 10, events=SER)
 
 
 class LaneRangeFitTest(unittest.TestCase):
@@ -41,7 +41,7 @@ class LaneRangeFitTest(unittest.TestCase):
         self.assertEqual((LR.mode, LR.min_span["%"], LR.flat_lane_min_ratio), ("fit", 1.0, 0.35))
 
     def test_fit_to_stage_period(self) -> None:
-        lo, hi = lane_range(SER, "policy_rate", _stage("2025-01-01"))   # 2025~ 실효금리 3.63~4.33
+        lo, hi = lane_range(SER, "lane_a", _stage("2025-01-01"))   # 2025~ 실효금리 3.63~4.33
         self.assertGreater(lo, 0)
         self.assertLessEqual(lo, 3.63)
         self.assertGreaterEqual(hi, 4.33)
@@ -53,7 +53,7 @@ class LaneRangeFitTest(unittest.TestCase):
 
     def test_min_span_floor(self) -> None:
         st = _stage("2026-01-01")   # 2026 은 3.63~3.64 — 0.01 폭을 절벽처럼 늘리지 않는다
-        lo, hi = lane_range(SER, "policy_rate", st)
+        lo, hi = lane_range(SER, "lane_a", st)
         self.assertGreaterEqual(hi - lo, LR.min_span["%"])
 
     def test_flat_lane_hard_when_stage_wider_than_view(self) -> None:
@@ -70,37 +70,37 @@ class LaneRangeFitTest(unittest.TestCase):
         self.assertEqual(honesty.units_visible(m.model_copy(update={"axis_range_noted": True})), [])
 
     def test_zero_baseline_data_keeps_zero(self) -> None:
-        self.assertEqual(lane_range(SER, "policy_rate", _stage("2019-01-01"))[0], 0.0)   # 데이터 최소 0.05 ≥ 0 → 아래 끝 0
+        self.assertEqual(lane_range(SER, "lane_a", _stage("2019-01-01"))[0], 0.0)   # 데이터 최소 0.05 ≥ 0 → 아래 끝 0
 
 
 class AxisEmptyBandTest(unittest.TestCase):
     """v7.4.0 back_and_forth D-0277 §3(정정) — 끝 값은 반 눈금 단위로 내림·올림, [axis-empty-band] hard.
     showcase_econ 금리 레인(목표 범위 띠 + 실효금리 + SEP 점도표, 무대 2025-06~2028): 데이터 3.125~4.5 → 옛 3~5(위 빈 띠 25 %) → 3~4.75(14 %)."""
 
-    EV = [{"type": "series", "lane": "policy_rate", "series_id": "DFEDTARL", "upper_id": "DFEDTARU", "t0": 0.0, "t1": 9.0},
-          {"type": "series", "lane": "policy_rate", "series_id": "FEDFUNDS", "t0": 0.0, "t1": 9.0},
-          {"type": "series", "lane": "policy_rate", "series_id": "SEP_20260916", "style": "projection", "t0": 0.0, "t1": 9.0}]
+    EV = [{"type": "series", "lane": "lane_a", "series_id": "SYNTH_LO", "upper_id": "SYNTH_HI", "t0": 0.0, "t1": 9.0},
+          {"type": "series", "lane": "lane_a", "series_id": "SYNTH_STEP", "t0": 0.0, "t1": 9.0},
+          {"type": "series", "lane": "lane_a", "series_id": "SYNTH_DOTS", "style": "projection", "t0": 0.0, "t1": 9.0}]
 
     def _st(self) -> TimelineStage:
         st = TimelineStage(config={"start": "2025-06-01", "end": "2028-12-31",
-                                   "lanes": [{"id": "policy_rate", "label": "연방기금금리", "kind": "step", "unit": "%"}]})
+                                   "lanes": [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"}]})
         st.fit_frame(tuple(TIMELINE.frame.box), ISLAND.chart.pad_top, ISLAND.chart.pad_bottom)
         return st
 
     def test_econ_range(self) -> None:
-        rng = lane_range(self.EV, "policy_rate", self._st())
+        rng = lane_range(self.EV, "lane_a", self._st())
         self.assertEqual(rng, (3.0, 4.75))   # D-0277 §3 정정 — 끝 값 반 눈금(0.25) 올림
         self.assertEqual(axis_values(rng), [3.0, 3.5, 4.0, 4.5, 4.75])   # 중간 눈금은 0.5 배수
         self.assertEqual(LR.end_round, "half_step")
 
     def test_empty_band_hard(self) -> None:
         st = self._st()
-        P = NS(R=NS(stage=st, cache={"series_range": {"policy_rate": (3.0, 5.0)}}), cams=np.tile(np.array([st.x_of("2026-06-01"), 1.0, 420.0]), (24, 1)),
+        P = NS(R=NS(stage=st, cache={"series_range": {"lane_a": (3.0, 5.0)}}), cams=np.tile(np.array([st.x_of("2026-06-01"), 1.0, 420.0]), (24, 1)),
                n_frames=24, events=self.EV)
         out = checks.check_axis_empty_band(P)
         self.assertTrue(out and "[axis-empty-band]" in out[0] and "위" in out[0])   # 4.5~5.0 = 25 % > 15 %
         self.assertIn("axis_empty_band", checks.HARD)
-        P.R.cache["series_range"]["policy_rate"] = lane_range(self.EV, "policy_rate", st)
+        P.R.cache["series_range"]["lane_a"] = lane_range(self.EV, "lane_a", st)
         self.assertEqual(checks.check_axis_empty_band(P), [])
 
 
@@ -112,13 +112,13 @@ class IslandPathTest(unittest.TestCase):
         from engine.island import island_box  # noqa: PLC0415
 
         cst = TimelineStage(config={"start": start, "end": "2026-12-31",
-                                    "lanes": [{"id": "policy_rate", "label": "연방기금금리", "kind": "step", "unit": "%"}]})
+                                    "lanes": [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"}]})
         box = island_box({"box": "left"})
         cst.fit_island(box[3], ISLAND.chart.pad_top, ISLAND.chart.pad_bottom)
         cams = np.tile(np.array([cst.x_of("2025-12-15"), 1.0, 400.0]), (24 * 10, 1))
         isl = {"type": "island", "kind": "chart", "box": "left", "t0": 0.0, "t1": 9.0}
         chart = {"stage": cst, "cams": cams, "events": SER}
-        return NS(R=NS(stage=NS(name="backdrop"), cache={"island_chart": chart, "series_range": {"policy_rate": lane_range(SER, "policy_rate", cst)}}),
+        return NS(R=NS(stage=NS(name="backdrop"), cache={"island_chart": chart, "series_range": {"lane_a": lane_range(SER, "lane_a", cst)}}),
                   cams=None, n_frames=24 * 10, events=[isl])
 
     def test_flat_lane_on_island(self) -> None:
@@ -129,10 +129,10 @@ class IslandPathTest(unittest.TestCase):
         P = self._P("2025-09-01")
         P.events.append({"type": "primitive", "id": "dot_plot", "tag": "점도표", "t0": 2.0, "t1": 6.0})
         rects = checks.series_lane_rects(P, 3.0)
-        self.assertEqual([r[0] for r in rects], ["policy_rate"])
+        self.assertEqual([r[0] for r in rects], ["lane_a"])
         box = rects[0][1]
         got = checks.timeline_lanes_covered(P, lambda e, t: [(box[0] + 10, box[1] + 2, box[0] + 80, box[3] - 2)])
-        self.assertEqual([(g[0]["tag"], g[1]) for g in got], [("점도표", "policy_rate")])
+        self.assertEqual([(g[0]["tag"], g[1]) for g in got], [("점도표", "lane_a")])
 
     def test_island_markers_not_measured_on_main_stage(self) -> None:
         """아일랜드 안 핀(in_island)은 주 무대 좌표로 offscreen·label_collision 을 재지 않는다(econ v5 — 주 무대 좌표로 재면 가짜 화면 밖·겹침)."""
@@ -156,18 +156,18 @@ class IslandPinCollisionTest(unittest.TestCase):
         from engine.project import pins_on_series  # noqa: PLC0415
 
         cst = TimelineStage(config={"start": "2025-06-01", "end": "2026-12-31",
-                                    "lanes": [{"id": "policy_rate", "label": "연방기금금리", "kind": "step", "unit": "%"}]})
+                                    "lanes": [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"}]})
         cst.fit_island(island_box({"box": "left_tall"})[3], ISLAND.chart.pad_top, ISLAND.chart.pad_bottom)
         cams = np.tile(np.array([cst.x_of("2026-01-01"), 1.0, 420.0]), (24 * 12, 1))
-        ser = {"type": "series", "lane": "policy_rate", "series_id": "FEDFUNDS", "style": "step", "grow": False, "t0": 0.0, "t1": 12.0,
+        ser = {"type": "series", "lane": "lane_a", "series_id": "SYNTH_STEP", "style": "step", "grow": False, "t0": 0.0, "t1": 12.0,
                "slot": 0, "key": 0, "lane_n": 1, "lane_source": "FRED", "axis": True}
-        pins = [{"type": "marker", "label": f"{d[5:7]}월 {d[8:]}일 인하", "sub": "3.75~4%", "date": d, "lane": "policy_rate",
+        pins = [{"type": "marker", "label": f"{d[5:7]}월 {d[8:]}일 인하", "sub": "3.75~4%", "date": d, "lane": "lane_a",
                  "t0": 1.0 + k * gap_sec, "t1": 11.0} for k, d in enumerate(dates)]
-        rng = lane_range([ser], "policy_rate", cst)
-        pins_on_series([ser, *pins], cst, {"policy_rate": rng})
+        rng = lane_range([ser], "lane_a", cst)
+        pins_on_series([ser, *pins], cst, {"lane_a": rng})
         isl = {"type": "island", "kind": "chart", "box": "left_tall", "t0": 0.0, "t1": 12.0}
         chart = {"stage": cst, "cams": cams, "events": [ser, *pins]}
-        return pins, PinScene(cst, [ser, *pins], {"policy_rate": rng}, {}, island_view_at([isl, ser, *pins], chart))
+        return pins, PinScene(cst, [ser, *pins], {"lane_a": rng}, {}, island_view_at([isl, ser, *pins], chart))
 
     def test_rows_clear_all_obstacles(self) -> None:
         from engine.pin_labels import assign_pin_rows, pin_label_check  # noqa: PLC0415
@@ -186,7 +186,7 @@ class IslandPinCollisionTest(unittest.TestCase):
         dropped = assign_pin_rows(scene)
         self.assertTrue(dropped)   # 자리 넷이 다 막히면 점만
         self.assertTrue(all(p["pin_row"] is None for p in pins if p["label"] in dropped))
-        rows = [{"a": "x", "b": "계열 FEDFUNDS", "t0": 1.0, "t1": 2.0}]
+        rows = [{"a": "x", "b": "계열 SYNTH_STEP", "t0": 1.0, "t1": 2.0}]
         P = NS(R=NS(cache={"pin_labels": {"collisions": rows}}))
         self.assertTrue(checks.check_island_pin_collision(P)[0].startswith("[island-pin-collision]"))
         self.assertIn("island_pin_collision", checks.HARD)
@@ -206,8 +206,8 @@ class IslandLeftTallTest(unittest.TestCase):
 
     def test_island_cap_independent_of_main_stage(self) -> None:
         """D-0269 — 아일랜드 레인 상한(island.chart.lane_h_max)은 fit_island 만, 주 무대(stage_timeline.lane_h) 와 독립."""
-        cfg = {"start": "2025-06-01", "end": "2026-12-31", "lanes": [{"id": "policy_rate", "label": "금리", "kind": "step", "unit": "%"},
-                                                                     {"id": "inflation", "label": "물가", "kind": "line", "unit": "%"}]}
+        cfg = {"start": "2025-06-01", "end": "2026-12-31", "lanes": [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"},
+                                                                     {"id": "lane_b", "label": "합성 톱니", "kind": "line", "unit": "%"}]}
         isl = TimelineStage(config=cfg)   # 상한은 레인 둘 이상일 때만(D-0274 — 하나면 액자 세로 전체)
         isl.fit_island(ISLAND.boxes["left_tall"][3], ISLAND.chart.pad_top, ISLAND.chart.pad_bottom)
         main = TimelineStage(config=cfg)
@@ -227,9 +227,9 @@ class IslandLeftTallTest(unittest.TestCase):
         from engine.projection import View  # noqa: PLC0415
 
         view = View(st, v)
-        labs = axis_label_values(view, st, "policy_rate", (3.0, 5.0))
+        labs = axis_label_values(view, st, "lane_a", (3.0, 5.0))
         self.assertEqual((labs[0], labs[-1]), (3.0, 5.0))
-        ys = [view.to_screen(0.0, __import__("engine.layers.series", fromlist=["value_y"]).value_y(st, "policy_rate", (3.0, 5.0), x))[1] for x in labs]
+        ys = [view.to_screen(0.0, __import__("engine.layers.series", fromlist=["value_y"]).value_y(st, "lane_a", (3.0, 5.0), x))[1] for x in labs]
         self.assertTrue(all(abs(a - b) >= TIMELINE.series.axis_label_min_gap_px for a, b in zip(ys, ys[1:])))
 
 
@@ -245,14 +245,14 @@ class EndLabelVsTickTest(unittest.TestCase):
         st = _stage("2025-01-01")
         v = View(st, _P(st).cams[0])
         ctx = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
-        ticks = axis_label_boxes(ctx, v, st, "policy_rate", (3.0, 5.0), "%")
+        ticks = axis_label_boxes(ctx, v, st, "lane_a", (3.0, 5.0), "%")
         S = TIMELINE.series  # noqa: N806
         t = ticks[1]   # 3.5% 눈금 라벨 자리에 끝값 라벨을 겹쳐 놓는다
         x0, lw, by = t[0] - 4, 34.0, t[3]
-        nb = clear_axis_labels(ctx, v, st, "policy_rate", (3.0, 5.0), "%", x0, lw, by)
+        nb = clear_axis_labels(ctx, v, st, "lane_a", (3.0, 5.0), "%", x0, lw, by)
         box = (x0, nb - S.value_size, x0 + lw, nb)
         # 비킬 자리가 없으면(눈금 간격이 좁다) 그 눈금 라벨을 생략한다 — 그린 눈금 라벨과는 어느 쪽이든 안 겹친다
-        drawn = axis_label_boxes(ctx, v, st, "policy_rate", (3.0, 5.0), "%", [box])
+        drawn = axis_label_boxes(ctx, v, st, "lane_a", (3.0, 5.0), "%", [box])
         self.assertFalse(any(_hits(box, b) for b in drawn))
         self.assertLess(len(drawn), len(ticks)) if nb == by else self.assertEqual(len(drawn), len(ticks))
 
@@ -266,13 +266,13 @@ class PinsOnSeriesTest(unittest.TestCase):
         from engine.project import pins_on_series  # noqa: PLC0415
 
         st = _stage("2025-01-01")
-        rng = lane_range(SER, "policy_rate", st)
+        rng = lane_range(SER, "lane_a", st)
         ser = {**SER[0], "style": "step"}
-        mk = {"type": "marker", "date": "2025-10-29", "lane": "policy_rate", "label": "10월 29일 인하"}
-        pins_on_series([ser, mk], st, {"policy_rate": rng})
-        want = [v for d, v in load_series("FEDFUNDS").values if d <= date(2025, 10, 29)][-1]
+        mk = {"type": "marker", "date": "2025-10-29", "lane": "lane_a", "label": "10월 29일 인하"}
+        pins_on_series([ser, mk], st, {"lane_a": rng})
+        want = [v for d, v in load_series("SYNTH_STEP").values if d <= date(2025, 10, 29)][-1]
         self.assertEqual(mk["pin_value"], want)
-        self.assertAlmostEqual(mk["world"][1], value_y(st, "policy_rate", rng, want))
+        self.assertAlmostEqual(mk["world"][1], value_y(st, "lane_a", rng, want))
         self.assertAlmostEqual(mk["world"][0], st.x_of("2025-10-29"))
 
     def test_pin_on_lane_without_series_is_error(self) -> None:
@@ -280,7 +280,7 @@ class PinsOnSeriesTest(unittest.TestCase):
 
         st = _stage("2025-01-01")
         with self.assertRaisesRegex(ProjectError, "계열이 없다"):
-            pins_on_series([{"type": "marker", "date": "2025-10-29", "lane": "policy_rate", "label": "x"}], st, {})
+            pins_on_series([{"type": "marker", "date": "2025-10-29", "lane": "lane_a", "label": "x"}], st, {})
 
 
 class PlotHeightTest(unittest.TestCase):
@@ -292,7 +292,7 @@ class PlotHeightTest(unittest.TestCase):
         return NS(R=NS(stage=st, cache={}), cams=None, events=SER)
 
     def test_single_lane_fills_frame(self) -> None:
-        P = self._P([{"id": "policy_rate", "label": "금리", "kind": "step", "unit": "%"}])  # noqa: N806
+        P = self._P([{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"}])  # noqa: N806
         plot, inner = checks.plot_height(P)
         self.assertGreater(plot, TIMELINE.lane_h)   # 상한 96 을 넘어 틀 세로 전체
         self.assertEqual(checks.check_plot_height(P), [])
@@ -320,10 +320,10 @@ class AxisLabelColumnTest(unittest.TestCase):
         v = View(st, P.cams[0])
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, int(v.ox + v.vw) + 1, int(v.oy + v.vh) + 1)
         ctx = cairo.Context(surf)
-        rng = P.R.cache["series_range"]["policy_rate"]
-        pr = plot_right(ctx, v, st, "policy_rate", rng, "%")
-        self.assertLess(pr, min(b[0] for b in axis_label_boxes(ctx, v, st, "policy_rate", rng, "%")))
-        e = {"type": "series", "lane": "policy_rate", "series_id": "FEDFUNDS", "style": "step", "col": "amber", "grow": False,
+        rng = P.R.cache["series_range"]["lane_a"]
+        pr = plot_right(ctx, v, st, "lane_a", rng, "%")
+        self.assertLess(pr, min(b[0] for b in axis_label_boxes(ctx, v, st, "lane_a", rng, "%")))
+        e = {"type": "series", "lane": "lane_a", "series_id": "SYNTH_STEP", "style": "step", "col": "amber", "grow": False,
              "axis": False, "slot": 1, "t0": 0.0, "t1": 9.0, "lane_n": 1}
         draw_series(ctx, P.R, v, 4.0, e)
         surf.flush()

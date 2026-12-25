@@ -2,8 +2,8 @@
 
 - 두 열의 마지막 기준선 > 하단 구분선(H−44) − rules end_card.bottom_margin → draw_endcard 가 EndCardOverflowError,
   checks offscreen `[endcard-overflow]`(같은 함수). 조용한 넘침 금지(15 P6).
-- 실프로젝트 4편(fed_policy·hormuz·랫클리프·데모) 넘침 0. fed_policy 는 D-0099 A 배치(왼쪽 415, 오른쪽 423) → v4.6.0 D-0102 3-A 배치(음악 줄 추가, 왼쪽 418, 오른쪽 420).
-- credit_sections: 같은 (문구, 라이선스) 행은 한 번만(fed_policy 자료 절 4줄 → 3줄), 다른 세 편은 합칠 줄이 없어 무변경.
+- 실프로젝트 2편(hormuz·랫클리프) 넘침 0(v7.4.0 UF-930 — 기준금리 옛 영상 둘은 시험에서 뺐다).
+- credit_sections: 같은 (문구, 라이선스) 행은 한 번만(합성 행으로 확인), 실프로젝트 둘은 합칠 줄이 없어 무변경.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from engine.style import END_CARD, H_OUT
 
 REPO = Path(__file__).resolve().parent.parent
 LIMIT = H_OUT - 44 - END_CARD.bottom_margin
-PROJECTS = ("fed_policy_2026", "hormuz_korea", "ratcliffe2026", "fed_timeline_demo")
+PROJECTS = ("hormuz_korea", "ratcliffe2026")
 
 
 def _fake_secs(n: int) -> list[tuple[str, list[tuple[str, str]]]]:
@@ -69,15 +69,12 @@ class OverflowTest(unittest.TestCase):
     def test_real_projects_no_overflow(self) -> None:
         from engine.checks import check_endcard_overflow  # noqa: PLC0415
 
-        lasts = {}
         for name in PROJECTS:
             P = _project(name)  # noqa: N806
             secs = fullcards.project_credit_sections(P.R)
             place = [s.column for s in P.R.credits.sections]
             self.assertEqual(fullcards.endcard_overflow(secs, place), [], name)
             self.assertEqual(check_endcard_overflow(P), [], name)
-            lasts[name] = fullcards.endcard_layout(secs, place)[1]
-        self.assertEqual(lasts["fed_policy_2026"], [395, 466])          # v5.1.0 G12 — AI 재연출(시리즈 레코드 2)·배경 사진 3장·트럼프 항목: 오른쪽 열 롤 60px(9.2 px/s, 상한 안 — D-0106 [endcard-roll] warning). v4.6.0 실측 418·420
 
 
 @pytest.mark.slow   # C8.3(D187) — 느린 묶음(빠른 묶음 -m "not slow" 밖)
@@ -85,8 +82,8 @@ class UniqueLineTest(unittest.TestCase):
     def test_same_line_once(self) -> None:
         from engine.credits import _unique  # noqa: PLC0415
 
-        rows = [("FRED", "PD · 9월"), ("BLS", "PD · 8월"), ("FRED", "PD · 9월"), ("FRED", "PD · 8월")]
-        self.assertEqual(_unique(rows), [("FRED", "PD · 9월"), ("BLS", "PD · 8월"), ("FRED", "PD · 8월")])
+        rows = [("가", "PD · 9월"), ("나", "PD · 8월"), ("가", "PD · 9월"), ("가", "PD · 8월")]
+        self.assertEqual(_unique(rows), [("가", "PD · 9월"), ("나", "PD · 8월"), ("가", "PD · 8월")])
 
     def test_real_projects(self) -> None:
         from engine.credits import _credit_sections, credit_sections  # noqa: PLC0415
@@ -97,13 +94,7 @@ class UniqueLineTest(unittest.TestCase):
             args = (R.credits, R.assets.rights, R.assets.media, R.cache.get("credit_refs"), R.cache.get("cited_sources"),
                     R.cache.get("series_records"))
             raw, merged = _credit_sections(*args), credit_sections(*args)
-            if name == "fed_policy_2026":
-                raw_d, merged_d = dict(raw), dict(merged)
-                self.assertEqual((len(raw_d["자료"]), len(merged_d["자료"])), (3, 2))   # v5.1.0 G12 재연출 — 레코드 3줄(같은 줄 1 합침). v4.6.0 은 (4, 3)
-                self.assertEqual(len(set(merged_d["자료"])), 2)
-                self.assertIn("사진 · 기사 카드 · 국기", merged_d)   # v4.6.0 D-0102 3-A(D-0099 A "사진 · 기사 카드" + 국기)
-            else:
-                self.assertEqual(raw, merged, name)   # 합칠 줄 없음 → 무변경
+            self.assertEqual(raw, merged, name)   # 합칠 줄 없음 → 무변경
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ class _Scene:
     """pin_label_check 입력 흉내 — 핀 둘, 라벨 상자 없음(점만)."""
 
     def __init__(self, x2: float) -> None:
-        self.pins = [{"label": "7월 29일 동결", "t0": 0.0, "t1": 2.0}, {"label": "8월 소비자물가 +3.4%", "t0": 0.0, "t1": 2.0}]
+        self.pins = [{"label": "7월 29일 동결", "t0": 0.0, "t1": 2.0}, {"label": "8월 합성 값의 +3.4%", "t0": 0.0, "t1": 2.0}]
         self.x2 = x2
 
     def frame(self, t: float, rows_of):  # noqa: ANN001, ANN201, ARG002

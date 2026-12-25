@@ -25,6 +25,7 @@ released 항목은 **append-only**입니다.
 - (Unreleased — D519) 정당 로고(dem·rep) 공용 휘장 승격, 사용자 권리 예외(private_only 범위) 기록 · `rules data.units` '석'(D524).
 
 ### Changed
+- (Unreleased — DECISIONS D948, 사용자 의견 UF-930) 기준금리 영상을 시험·시연·예제에서 뺐다 — `rules qa_checks.retired_projects`(showcase_econ·fed_policy_2026·fed_timeline_demo)는 음성·렌더 거부(`engine/retired.py`), 시험 입력은 합성(`tests/fixtures/synthetic_timeline`·`tests/fixtures/series/SYNTH_*`, `source_kind: synthetic`), `test_demo_no_rate_chart` 가 tests·prompts·engine·tools·script·workers 전체를 본다.
 - (Unreleased — back_and_forth D-0310, 사용자 의견 UF-174) 문장 첫머리 '한편' 금지 문구(`banned_phrases` `'^\s*한편[\s,]'`), `script_grammar.connectives` 에서 '한편' 제거, `connective_min/max_ratio` 0.1·0.35, contrast_hint·문안 개정, `prompts/script.md` 예시 수정.
 - (Unreleased — UF-169) `rules area.outline` 얇게 `[[2.4,0.05],[1.1,0.16],[0.55,0.8]]`. 마커 부제·주 이름 잉크(D526·D527).
 - (Unreleased — back_and_forth D-0312, DECISIONS D534) 골든 기준선 교체 — `phaseV3/hormuz_baseline.json`·`phaseQ3/hormuz_light_baseline.json` 각 8컷(지명 라벨 상자만), 옛 기준선 `*_pre_uf175.json` 보존, `expected_deltas.uf175_label_plan`.

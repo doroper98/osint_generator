@@ -12,9 +12,9 @@ import unittest
 from engine.layers.media import RightsError, validate_media
 from schemas.media_models import MediaAsset
 
-BASE = dict(kind="video", title="FOMC Introductory Statement, September 16, 2026", license="저작권 있음 · 비공개 시청 한정(D264)",
-            author="Federal Reserve", credit_author="미 연준", date="2026-09-16", url="https://www.youtube.com/watch?v=x",
-            caption="워시 연준 의장 성명 낭독", file_note="2026. 09. 16", depicts=["케빈 워시 연준 의장"], is_file_photo=False,
+BASE = dict(kind="video", title="Test Statement, September 16, 2026", license="저작권 있음 · 비공개 시청 한정(D264)",
+            author="Test Agency", credit_author="시험 기관", date="2026-09-16", url="https://www.youtube.com/watch?v=x",
+            caption="홍길동 의장 성명 낭독", file_note="2026. 09. 16", depicts=["홍길동 의장"], is_file_photo=False,
             verified_by={"by": "t", "on": "2026-10-29", "casualty_free": True, "relevance": "r", "segment_checked": (1.0, 5.0)},
             rights_status="restricted", retrieved_at="2026-10-29", tool={"name": "media_fetch.clip", "params": {}},
             source_hash="0" * 32, file="c", duration=10.0, segment=(1.0, 5.0), scope="private_only")
