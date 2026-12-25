@@ -2764,7 +2764,7 @@ entries:
   - {kind: check, ref: series_date_convention}
   - {kind: rule, ref: stage_timeline.series.within_band_tolerance_days}
   - {kind: test, ref: tests/test_v740_band_line_d0326.py::CheckTest::test_outside_in_quiet_month_fails_change_month_passes}
-  - {kind: test, ref: tests/test_v740_band_line_d0326.py::DataTest::test_band_daily_effective_dates}
+  - {kind: test, ref: tests/test_monetary_records.py::TargetRangeRecordTest::test_band_daily_effective_dates}
   status: guarded
   decision: D-0326(261031_110136_D0326_fable_uf200-fed-band-vs-line.md — band 는 일별 원자료 그대로 발효일에 계단, 선은 월평균 유지·출처 줄에 "월평균" 명시 · 장치 [band-line-outside] hard · 1bp 단차는 실제 값이라 유지 — 사용자 판단 요청)
   source: 감독 세션(Fable) 사용자 대화 2026-10-31

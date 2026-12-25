@@ -13,4 +13,4 @@ direction:
   shots:
     - {at: 0, mode: cut, dur: 0, camera: {}}
   events:
-    - {type: photo, start: {scene_start: decision}, end: {scene_end: decision}, mid: fed_presser_0916_b, place: backdrop_right_low}
+    - {type: photo, start: {scene_start: decision}, end: {scene_end: decision}, mid: nv_keelung_port, place: backdrop_right_low}

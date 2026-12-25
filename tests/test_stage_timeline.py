@@ -169,7 +169,7 @@ class DirectionTimelineTest(unittest.TestCase):
         doc = self._doc()
         self.assertEqual(doc.main_stage(), "timeline")
         cfg = doc.stage_settings("timeline")
-        self.assertEqual([ln["id"] for ln in cfg["lanes"]], ["lane_a", "lane_b"])   # 장르 프로필 기본 레인(v7.4.0 D-0274 — 사건 레인 없음)
+        self.assertEqual([ln["id"] for ln in cfg["lanes"]], ["lane_a", "lane_b"])   # 예제가 직접 적은 레인(UF-930)
         ss = StageSet(configs=doc.stage_configs())
         keys, events, _ = build(doc, Timebase(_plan()), ss.get("timeline"))
         self.assertEqual(keys[1].w, 60)

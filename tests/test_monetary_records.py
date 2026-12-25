@@ -89,5 +89,15 @@ class ScatterRecordTest(unittest.TestCase):
                 load_series_file(d / "SEP_20260916.yaml")
 
 
+class OfficialPhotoRecordTest(unittest.TestCase):
+    def test_registry_photos_are_pdm(self) -> None:
+        from engine.media_registry import load_media_registry  # noqa: PLC0415
+
+        reg = load_media_registry()
+        for mid in ("fed_presser_0916", "fed_presser_0916_b", "fed_presser_0729"):
+            self.assertEqual(reg[mid].license, "Public Domain Mark")
+            self.assertTrue(reg[mid].url.startswith("https://www.flickr.com/photos/federalreserve/"))
+
+
 if __name__ == "__main__":
     unittest.main()

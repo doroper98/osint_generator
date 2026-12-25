@@ -289,7 +289,7 @@ class EnginePathTest(unittest.TestCase):
         from engine.project import ProjectError  # noqa: PLC0415
 
         d = json.loads(json.dumps(self.base))
-        d["events"].append({"type": "backdrop", "start": 0.0, "end": 5.0, "img": "fed_presser_0916"})
+        d["events"].append({"type": "backdrop", "start": 0.0, "end": 5.0, "img": "nv_hk_port"})
         with self.assertRaises(ProjectError) as cm:
             self._load(d)
         self.assertIn("studio", str(cm.exception))

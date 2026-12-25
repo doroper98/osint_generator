@@ -20,11 +20,11 @@ from tests.anti_inertia._ast_util import REPO
 BANNED_SERIES = ("FEDFUNDS", "DFEDTARU", "DFEDTARL", "CPIAUCSL")          # 연준 금리·물가 차트 레코드(data/series)
 BANNED_WORDS = re.compile("연방기금|기준금리|연준|FOMC|fed_", re.I)
 RETIRED = tuple(load_rules().qa_checks.retired_projects)
-BANNED = re.compile("|".join([*BANNED_SERIES, r"SEP_\d{8}", "연방기금", "기준금리", "연준", "FOMC", *RETIRED]))
+BANNED = re.compile("|".join([*BANNED_SERIES, r"SEP_\d{8}", "연방기금", "기준금리", "연준", "FOMC", r"\bfed_(?:presser|clip)", *RETIRED]))
 
 # 허용 목록 — 파일마다 사유. 여기 있는 시험은 그리거나 렌더하지 않는다(아래 시험이 확인). 새 줄은 사용자 지시가 있을 때만 더한다.
 ALLOWED = {
-    "tests/test_monetary_records.py": "금리 영상을 주문받을 때 쓰는 실제 레코드의 숫자·날짜 대조",
+    "tests/test_monetary_records.py": "금리 영상을 주문받을 때 쓰는 실제 레코드·사진 권리 기록 대조",
     "tests/test_script_series_refs.py": "원고 숫자와 레코드 값 대조(글자 비교)",
     "tests/test_genre_prompts.py": "통화정책 장르의 프롬프트 글자 조립",
     "tests/test_gate_packet.py": "옛 승인 기록 파일의 지문 호환(JSON 읽기)",
@@ -93,6 +93,25 @@ class DemoNoRateChartTest(unittest.TestCase):
                 if rel.startswith("tests/") and p != Path(__file__).resolve():
                     self.assertIsNone(DRAWS.search("\n".join(ln for ln in p.read_text(encoding="utf-8").splitlines() if not ln.lstrip().startswith("#"))),
                                       "허용 목록의 시험은 그리지 않는다")
+
+    def test_examples_never_fall_back_to_rate_lanes(self) -> None:
+        """통화정책 장르의 기본 레인 이름은 기준금리다 — 시간축을 쓰는 예제·시험 입력은 레인을 직접 적어 그 이름이 그려지지 않게 한다."""
+        import yaml  # noqa: PLC0415
+
+        def timelines(x: object) -> list[dict]:
+            if isinstance(x, dict):
+                sc = x.get("stage_config")
+                own = [sc["timeline"]] if isinstance(sc, dict) and isinstance(sc.get("timeline"), dict) and x.get("genre") == "macro_monetary" else []
+                return own + [t for v in x.values() for t in timelines(v)]
+            return [t for v in x for t in timelines(v)] if isinstance(x, list) else []
+
+        seen = 0
+        for top in ("tests/fixtures", "prompts/examples"):
+            for p in sorted((REPO / top).rglob("*.yaml")):
+                for t in timelines(yaml.safe_load(p.read_text(encoding="utf-8"))):
+                    seen += 1
+                    self.assertTrue(t.get("lanes"), f"{p.relative_to(REPO)}: lanes 가 없다")
+        self.assertGreater(seen, 0)
 
     def test_old_rate_videos_are_retired(self) -> None:
         """옛 금리 영상 셋은 음성·프리뷰·콘티 판·전편을 만들지 못한다(engine.retired)."""

@@ -12,6 +12,6 @@ direction:
   shots:
     - {at: 0, mode: cut, dur: 0, camera: {}}
   events:
-    - {type: backdrop, start: 0, end: {scene_end: open}, img: fed_presser_0916}
-    - {type: backdrop, start: {scene_start: decision}, end: {scene_end: decision}, img: fed_presser_0729}
-    - {type: photo, start: {scene_start: decision}, end: {scene_end: decision}, mid: fed_presser_0916_b, place: backdrop_right_low}
+    - {type: backdrop, start: 0, end: {scene_end: open}, img: nv_hk_port}
+    - {type: backdrop, start: {scene_start: decision}, end: {scene_end: decision}, img: nv_malaysia_port}
+    - {type: photo, start: {scene_start: decision}, end: {scene_end: decision}, mid: nv_keelung_port, place: backdrop_right_low}

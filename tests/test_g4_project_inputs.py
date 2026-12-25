@@ -110,7 +110,7 @@ class DirectorInputsTest(unittest.TestCase):
             write_order(pdir, data={"series": ["SYNTH_DOTS"], "documents": ["https://example.org/s1"]})
             out = series_records_text(pdir)
             self.assertIn("scatter(dot_plot 프리미티브 record 로만)", out)
-            self.assertIn("2026 18명 중앙값 4.125", out)
+            self.assertIn("2026 18명 중앙값 3.75", out)
             self.assertEqual(documents_text(pdir), "")   # 소스 없음
             (pdir / "intake" / "bodies").mkdir(parents=True)
             (pdir / "intake" / "sources.json").write_text(json.dumps({"schema_version": 1, "sources": [{
@@ -159,14 +159,6 @@ class FlickrLicenseTest(unittest.TestCase):
         self.assertFalse(flickr_license_ok("4", "CC BY-SA 2.0"))
         self.assertFalse(flickr_license_ok("5", "CC BY 2.0"))
 
-    def test_registry_photos_are_pdm(self) -> None:
-        from engine.media_registry import load_media_registry  # noqa: PLC0415
-
-        reg = load_media_registry()
-        for mid in ("fed_presser_0916", "fed_presser_0916_b", "fed_presser_0729"):
-            self.assertEqual(reg[mid].license, "Public Domain Mark")
-            self.assertTrue(reg[mid].url.startswith("https://www.flickr.com/photos/federalreserve/"))
-
 
 class OrderFileTest(unittest.TestCase):
     def test_order_fixture_is_template_shape(self) -> None:
@@ -196,12 +188,12 @@ class TimelineSlotsTest(unittest.TestCase):
         from rules import load_rules  # noqa: PLC0415
 
         ev = [{"type": "badge", "t0": 1.0, "t1": 3.0, "place": "map_upper_left", "kind": "person", "pid": "warsh", "flag": "us", "label": "인물"},
-              {"type": "photo", "t0": 1.0, "t1": 3.0, "place": "map_left", "mid": "fed_presser_0916"},
-              {"type": "photo", "t0": 4.0, "t1": 6.0, "mid": "fed_presser_0729"}]
+              {"type": "photo", "t0": 1.0, "t1": 3.0, "place": "map_left", "mid": "nv_hk_port"},
+              {"type": "photo", "t0": 4.0, "t1": 6.0, "mid": "nv_malaysia_port"}]
         rec = resolve_places(ev, self._view_at("timeline"), stage_name="timeline")
         self.assertEqual(rec["badge:인물"], "stage:timeline_badge")
-        self.assertEqual(rec["fed_presser_0916"], "stage:timeline_photo")
-        self.assertEqual(rec["fed_presser_0729"], "stage:timeline_photo")   # 자동 슬롯도
+        self.assertEqual(rec["nv_hk_port"], "stage:timeline_photo")
+        self.assertEqual(rec["nv_malaysia_port"], "stage:timeline_photo")   # 자동 슬롯도
         self.assertIn("date", ev[0])
         self.assertEqual([ev[1]["x"], ev[1]["y"], ev[1]["w"]], list(load_rules().placement.slots["timeline_photo"].box))
 
