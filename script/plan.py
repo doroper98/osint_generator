@@ -147,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
     proj = args.proj.resolve()
     warnings: list[str] = []
     try:
+        from engine.retired import refuse_retired  # noqa: PLC0415
+
+        refuse_retired(proj)   # v7.4.0 UF-930 — 물린 프로젝트는 음성도 새로 만들지 않는다
         plan = build(proj, args.tts, warnings)
         out = proj / "plan.json"
         out.write_text(json.dumps(plan.model_dump(), ensure_ascii=False, indent=1), encoding="utf-8")

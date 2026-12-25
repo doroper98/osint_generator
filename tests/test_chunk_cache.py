@@ -1,6 +1,6 @@
 """고정 격자 조각 캐시 정확성(v7.4.0 back_and_forth D-1000 S2-6, 15 P6).
 
-짧은 합성 픽스처(fed_timeline_demo, 64초·조각 7개)를 전체 렌더 → 가운데 조각 하나에만 걸리는 마커 하나를 바꾼다 →
+짧은 합성 픽스처(synthetic_timeline, 64초·조각 7개)를 전체 렌더 → 가운데 조각 하나에만 걸리는 마커 하나를 바꾼다 →
 캐시 렌더(바뀐 조각만 rendered) → 같은 입력을 --no-cache 로 렌더 → 두 결과를 디코드해 프레임별 md5 가 같아야 한다.
 """
 
@@ -24,7 +24,7 @@ def framemd5(mp4: Path) -> list[str]:
 
 @pytest.mark.slow   # C8.3(D187) — 렌더 3회
 class ChunkCacheCorrectnessTest(unittest.TestCase):
-    MARKER = "label: 금리 월평균 5.33%, sub: 2023년 8월, side: right}"   # high_0 30.06~34.05초 = 조각 3 [30, 40) 안
+    MARKER = "label: 핀 넷, sub: 시험 표식, side: right}"   # high_0 30.06~34.05초 = 조각 3 [30, 40) 안
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -33,7 +33,7 @@ class ChunkCacheCorrectnessTest(unittest.TestCase):
         from tests.test_g8_animatic import synthetic_project
 
         cls.tmp = tempfile.TemporaryDirectory()
-        proj = synthetic_project("fed_timeline_demo", Path(cls.tmp.name) / "demo")
+        proj = synthetic_project("synthetic_timeline", Path(cls.tmp.name) / "demo")
         P = load_project(proj, animatic=True)  # noqa: N806
         (proj / "out").mkdir()
         n = int(P.plan.total * 44100) + 44100

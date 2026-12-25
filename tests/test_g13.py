@@ -140,9 +140,9 @@ class ResolveRefsTest(unittest.TestCase):
         """LLM-AP-012 — 수정 LLM 이 "[island-overlap] 상세(면적 생략)" 로 적어도 그 검사 상세 전부로 푼다."""
         from engine.qa import resolve_refs  # noqa: PLC0415
 
-        det = "[island-overlap] island chart left ↔ primitive statement_diff FOMC 성명 t=28.36~37.90 교차 18800px²"
+        det = "[island-overlap] island chart left ↔ primitive statement_diff 시험 성명 t=28.36~37.90 교차 18800px²"
         chk = {"items": [{"id": "island_overlap", "details": [det]}]}
-        got = resolve_refs({"[island-overlap] island chart left ↔ primitive statement_diff FOMC 성명 t=28.36~37.90"}, None, chk)
+        got = resolve_refs({"[island-overlap] island chart left ↔ primitive statement_diff 시험 성명 t=28.36~37.90"}, None, chk)
         self.assertIn(("~", det), got)
         self.assertNotIn(("~", det), resolve_refs({"[no-such-check] x"}, None, chk))
 

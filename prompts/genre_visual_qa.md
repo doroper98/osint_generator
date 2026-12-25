@@ -25,13 +25,13 @@ note: 장르 프롬프트 층(v4.4.0, back_and_forth D-0090 작업 1) — prompt
 ```json
 {"schema_version": 1, "verdict": "revise",
  "issues": [{"frame": "p_0042.10", "severity": "hard", "category": "honesty",
-             "evidence": "금리 레인에 단위 표시가 보이지 않고 출처 줄이 자막에 가려 읽히지 않는다",
-             "fix": {"event_ref": "series:FEDFUNDS", "suggest": "자막과 겹치지 않는 레인으로 옮긴다"}}],
+             "evidence": "값 레인에 단위 표시가 보이지 않고 출처 줄이 자막에 가려 읽히지 않는다",
+             "fix": {"event_ref": "series:SERIES_ID", "suggest": "자막과 겹치지 않는 레인으로 옮긴다"}}],
  "praise": ["핀 확대에서 일 단위 눈금이 나와 시점이 분명하다"],
  "rubric": [{"item": 1, "ok": true, "evidence": "12컷 모두 같은 시간축 위에서 카메라만 움직인다"},
             {"item": 2, "ok": true, "evidence": "왼쪽에서 오른쪽으로 이어지는 이동, 새 캔버스 없음"},
             {"item": 3, "ok": false, "evidence": "p_0042.10 출처 줄이 자막에 가려진다"},
-            {"item": 4, "ok": true, "evidence": "자막 3.63% 와 레인 끝점 값 3.63% 가 같다"},
+            {"item": 4, "ok": true, "evidence": "자막 4.2% 와 레인 끝점 값 4.2% 가 같다"},
             {"item": 5, "ok": true, "evidence": "인하 핀이 차가운 색으로 프로필과 같다"},
             {"item": 6, "ok": true, "evidence": "점도표를 처음 말할 때 한 문장 정의 자막이 있다"},
             {"item": 7, "ok": true, "evidence": "매수·매도 권유로 읽히는 문장이 없다"}]}

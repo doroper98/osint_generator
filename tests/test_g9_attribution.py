@@ -46,8 +46,8 @@ class RuleAndPromptTest(_Proj):
 
     def test_lint_accepts_reported(self) -> None:
         claims = {"clm_0001": "unverified"}
-        self.assertEqual(_attrib(_script("ABC뉴스는 워시가 5월 연준 의장에 취임했다고 보도했습니다.", ["clm_0001"]), claims), [])
-        self.assertEqual(_attrib(_script("워시가 5월 연준 의장에 취임했습니다.", ["clm_0001"]), claims), ["s_0"])
+        self.assertEqual(_attrib(_script("ABC뉴스는 홍길동이 5월 위원회 의장에 취임했다고 보도했습니다.", ["clm_0001"]), claims), [])
+        self.assertEqual(_attrib(_script("홍길동이 5월 위원회 의장에 취임했습니다.", ["clm_0001"]), claims), ["s_0"])
 
 
 class JudgeReportedTest(_Proj):
@@ -71,17 +71,11 @@ class JudgeReportedTest(_Proj):
 
 @pytest.mark.slow   # C8.3(D187) — 느린 묶음(빠른 묶음 -m "not slow" 밖)
 class ProjectImpactTest(_Proj):
-    def test_fed_policy_attribution_warnings_cleared(self) -> None:
-        """R-0110 의 원고 린트 경고 8("…라고 보도했습니다")이 0 이 된다."""
-        pd = REPO / "projects" / "fed_policy_2026"
-        sc = Script.model_validate(yaml.safe_load((pd / "script.yaml").read_text(encoding="utf-8")))
-        self.assertEqual([i.sid for i in lint(sc, load_claims_for(pd)).issues if i.kind == "attribution"], [])
-
     def test_judged_claims_cannot_change(self) -> None:
         """추적된 verify draft 가 없어 판정을 재실행할 수 없다. 대신 인용 = 본문의 부분 문자열이므로 supports 근거 소스 본문에
-        "보도했" 이 없으면 새 표지가 판정을 바꿀 수 없다 — 이것을 확인한다(fed_policy·랫클리프, 본문 없으면 건너뜀)."""
+        "보도했" 이 없으면 새 표지가 판정을 바꿀 수 없다 — 이것을 확인한다(랫클리프, 본문 없으면 건너뜀)."""
         checked = 0
-        for proj in ("fed_policy_2026", "ratcliffe2026"):
+        for proj in ("ratcliffe2026",):
             pd = REPO / "projects" / proj
             recs = si.load_sources(pd).by_id()
             for c in sv.load_claims(pd).claims:

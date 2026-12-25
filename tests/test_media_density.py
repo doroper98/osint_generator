@@ -27,7 +27,7 @@ def _P(name: str, events: list[dict], total: float = 150.0) -> NS:  # noqa: N802
 class MediaDensityTest(unittest.TestCase):
     def test_below_min_is_hard(self) -> None:
         ev = [{"type": "photo"}, {"type": "clip"}, {"type": "article"}, {"type": "card"}]   # 실사 2 / 2.5분 = 0.8
-        out = checks.check_media_density(_P("showcase_econ", ev))
+        out = checks.check_media_density(_P("showcase_geo", ev))
         self.assertEqual(len(out), 1)
         self.assertIn("[media-density]", out[0])
         self.assertIn("media_density", checks.HARD)
@@ -35,7 +35,7 @@ class MediaDensityTest(unittest.TestCase):
     def test_enough_media_passes(self) -> None:
         n = int(MB.min_density_per_min * 2.5) + 1
         ev = [{"type": "photo"}] * (n - 2) + [{"type": "clip"}, {"type": "cutout"}]
-        self.assertEqual(checks.check_media_density(_P("showcase_econ", ev)), [])
+        self.assertEqual(checks.check_media_density(_P("showcase_geo", ev)), [])
 
     def test_backdrop_counts_as_one_photo(self) -> None:   # D-0265 §5
         self.assertEqual(checks.media_density([{"type": "backdrop"}, {"type": "photo"}, {"type": "article"}], 60.0), (2, 2.0))

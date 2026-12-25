@@ -49,7 +49,7 @@ class DotPlotDataTest(unittest.TestCase):
         self.assertEqual(validate_events([FX])[0]["id"], "dot_plot")
 
     def test_invalid_is_error(self) -> None:
-        bad = {"not scatter": ev(record="FEDFUNDS"), "no record": ev(record="NOPE"), "bad column": ev(columns=["2031"]),
+        bad = {"not scatter": ev(record="SYNTH_STEP"), "no record": ev(record="NOPE"), "bad column": ev(columns=["2031"]),
                "empty tag": ev(tag=" "), "values from direction": ev(values=[4.0]), "note override": ev(note="약속")}
         for why, e in bad.items():
             with self.subTest(why=why), self.assertRaises(RegistryError):
@@ -68,7 +68,7 @@ class DotPlotDrawTest(unittest.TestCase):
     def test_fixed_note_source_and_labels(self) -> None:
         texts = [s for s, _ in render(FX, FX["t1"] - 0.5)]
         self.assertIn(L.note, texts)
-        self.assertTrue(any(s.startswith("연준 FOMC") and s.endswith("2026년 9월 기준") for s in texts))
+        self.assertTrue(any(s.startswith("합성 시험 값") and s.endswith("2026년 9월 기준") for s in texts))
         self.assertIn("장기", texts)
         self.assertTrue(any(s.endswith("%") for s in texts))   # 단위 표시
 

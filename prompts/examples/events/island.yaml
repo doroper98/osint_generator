@@ -15,5 +15,8 @@ gallery:
     timeline:
       start: "2019-01-01"
       end: "2026-10-01"
+      lanes:   # UF-930 — 장르 기본 레인(기준금리)이 예제에 그려지지 않게 직접 적는다
+        - {id: lane_a, label: 합성 계단, kind: step, unit: "%"}
+        - {id: lane_b, label: 합성 톱니, kind: line, unit: "%"}
   genre: macro_monetary
   cam: {date: "2025-06-01", w: 900}

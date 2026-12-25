@@ -27,7 +27,7 @@ class TemplateLabelTest(unittest.TestCase):
         self.assertIsNone(template_label(self._R(None)))
 
     def test_showcase_directions_carry_label(self) -> None:
-        for pid, lab in (("showcase_geo", "쇼케이스 템플릿 · 지경학"), ("showcase_econ", "쇼케이스 템플릿 · 경제")):
+        for pid, lab in (("showcase_geo", "쇼케이스 템플릿 · 지경학"),):
             self.assertEqual(load_direction_doc(REPO / "projects" / pid / "direction.yaml").template_label, lab)
         self.assertIsNone(load_direction_doc(REPO / "projects/hormuz_korea/direction.yaml").template_label)
 

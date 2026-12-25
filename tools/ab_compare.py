@@ -1,6 +1,6 @@
 """A/B 비교 구간 (v7.4.0, back_and_forth D-0253 §2·D-0265) — 같은 문장·같은 mix.f32 구간을 두 연출로 렌더해 나란히 본다.
 
-    python tools/ab_compare.py projects/showcase_econ --from act2_0 --to act2_4
+    python tools/ab_compare.py projects/showcase_geo --from act2_0 --to act2_4
 
 A = 본편 direction.yaml, B = direction.B.yaml. B 는 프로젝트 사본(prev_ab/b/<이름>/, 원본 파일은 심볼릭 링크 — 연출 파일만
 바꿔 끼운다)에서 렌더한다. 두 연출 모두 프리뷰 검사 hard 0 이어야 한다(불리하게 만든 쪽은 비교가 아니다 — D-0253 조건 ①).

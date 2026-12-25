@@ -85,7 +85,7 @@ class OverlapTest(unittest.TestCase):
 
     def test_subtitle_zone_and_concurrency(self) -> None:
         self.assertEqual(len(island_overlap([("low", 0, 5, (0.0, SUB_Y - 10, 50.0, 20.0))])), 1)
-        self.assertEqual(island_overlap([("clip fed_clip_0916_decision (액자)", 0, 5, (68.0, 38.0, 717.0, 403.0))]), [])   # v7.4.0 D-0276 액자만 자막 위 예외
+        self.assertEqual(island_overlap([("clip test_clip (액자)", 0, 5, (68.0, 38.0, 717.0, 403.0))]), [])   # v7.4.0 D-0276 액자만 자막 위 예외
         n = ISLAND.max_concurrent + 1
         many = [(f"i{k}", 0, 5, (k * 100.0, 0.0, 90.0, 90.0)) for k in range(n)]
         self.assertTrue(any("동시 아일랜드" in s for s in island_overlap(many)))

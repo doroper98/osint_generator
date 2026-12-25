@@ -16,13 +16,13 @@ from engine.stage_timeline import TimelineStage
 from engine.style import ISLAND, TIMELINE
 from genres.load import load_genre
 
-SEP = load_series("SEP_20260916")
-EV = [{"type": "series", "lane": "policy_rate", "series_id": "SEP_20260916", "style": "projection", "t0": 0.0, "t1": 9.0}]
+SEP = load_series("SYNTH_DOTS")
+EV = [{"type": "series", "lane": "lane_a", "series_id": "SYNTH_DOTS", "style": "projection", "t0": 0.0, "t1": 9.0}]
 
 
 def _stage() -> TimelineStage:
     st = TimelineStage(config={"start": "2025-09-01", "end": "2031-06-30",
-                               "lanes": [{"id": "policy_rate", "label": "연방기금금리", "kind": "step", "unit": "%"}]})
+                               "lanes": [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"}]})
     st.fit_frame(tuple(TIMELINE.frame.box), ISLAND.chart.pad_top, ISLAND.chart.pad_bottom)
     return st
 
@@ -35,7 +35,7 @@ class ProjectionDotsTest(unittest.TestCase):
 
     def test_dots_one_per_participant_spread_horizontally(self) -> None:
         st = _stage()
-        rng = lane_range(EV, "policy_rate", st)
+        rng = lane_range(EV, "lane_a", st)
         cols = projection_dots(st, EV[0], SEP, rng)
         self.assertEqual([len(p) for _, _, _, p, _ in cols], [len(c.values) for c in SEP.columns])
         for (_, _, _, pts, _), c in zip(cols, SEP.columns):
@@ -46,7 +46,7 @@ class ProjectionDotsTest(unittest.TestCase):
         self.assertEqual(xs, sorted(xs))
 
     def test_lane_range_includes_projection(self) -> None:
-        lo, hi = lane_range(EV, "policy_rate", _stage())
+        lo, hi = lane_range(EV, "lane_a", _stage())
         vals = [v for _, v in record_points(SEP)]
         self.assertLessEqual(lo, min(vals))
         self.assertGreaterEqual(hi, max(vals))
@@ -78,14 +78,14 @@ class LaneSourceJoinTest(unittest.TestCase):
     def test_same_outlet_merged_and_projection_excluded(self) -> None:
         from engine.layers.series import lane_source_join  # noqa: PLC0415
 
-        ev = [{"type": "series", "series_id": "DFEDTARL", "upper_id": "DFEDTARU", "style": "band"},
-              {"type": "series", "series_id": "FEDFUNDS", "style": "step"},
-              {"type": "series", "series_id": "SEP_20260916", "style": "projection"}]
+        ev = [{"type": "series", "series_id": "SYNTH_LO", "upper_id": "SYNTH_HI", "style": "band"},
+              {"type": "series", "series_id": "SYNTH_STEP", "style": "step"},
+              {"type": "series", "series_id": "SYNTH_DOTS", "style": "projection"}]
         s = lane_source_join(ev)
         # v7.4.0 D-0326(UF-200) — 빈도가 다른 레인이 섞이면 입자(grain) 줄이 붙는다(목표 범위 일별 · 실효금리 월평균)
-        self.assertEqual(s, "FRED(세인트루이스 연은) · 원출처 연준 이사회·H.15 · 2026년 8·9월 기준 · 목표 범위 일별(발효일 기준) · 실효금리 월평균")
-        self.assertEqual(s.count("FRED"), 1)
-        self.assertNotIn("SEP", s)
+        self.assertEqual(s, "합성 시험 값(실제 자료 아님) · 원출처 시험·둘째 · 2026년 8·9월 기준 · 일 값 · 월 값")
+        self.assertEqual(s.count("실제 자료 아님"), 1)
+        self.assertNotIn("SYNTH_DOTS", s)
 
     def test_projection_tags_carry_source_and_fixed_note(self) -> None:
         import numpy as np  # noqa: PLC0415
@@ -96,7 +96,7 @@ class LaneSourceJoinTest(unittest.TestCase):
         st = _stage()
         v = View(st, np.array([st.x_of("2027-06-01"), 1.0, 420.0]))
         lines = [t for t, _ in projection_tag_lines(v, st, EV[0], SEP)]
-        self.assertIn("SEP", lines[0])
+        self.assertIn("합성 시험 값", lines[0])
         self.assertEqual(lines[1], "참가자별 전망이며 약속이 아님")
 
 
@@ -104,7 +104,7 @@ class ProjectionHoldTest(unittest.TestCase):
     """v7.4.0 back_and_forth D-0277 §1 — 카메라가 머무는 창에서 전망 열은 완전히 안/밖, 보이면 마지막 실측 점도 함께([chart-edge-bleed] hard).
     preview_v9 124초: 카메라 2027-08-01 중심 → 2026 연말 열이 왼쪽에 반쯤 잘리고 현재 금리 점(2026-09)이 창 밖."""
 
-    EVS = EV + [{"type": "series", "lane": "policy_rate", "series_id": "FEDFUNDS", "t0": 0.0, "t1": 9.0}]
+    EVS = EV + [{"type": "series", "lane": "lane_a", "series_id": "SYNTH_STEP", "t0": 0.0, "t1": 9.0}]
 
     def _issues(self, center: str, w: float = 420.0) -> list[str]:
         import cairo  # noqa: PLC0415
@@ -114,7 +114,7 @@ class ProjectionHoldTest(unittest.TestCase):
         from engine.projection import View  # noqa: PLC0415
 
         st = _stage()
-        rng = {"policy_rate": lane_range(self.EVS, "policy_rate", st)}
+        rng = {"lane_a": lane_range(self.EVS, "lane_a", st)}
         v = View(st, np.array([st.x_of(center), 1.0, w]))
         ctx = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
         return projection_column_issues(ctx, st, v, 8.9, self.EVS, rng)
@@ -134,10 +134,10 @@ class ProjectionHoldTest(unittest.TestCase):
         from engine.projection import View  # noqa: PLC0415
 
         st = _stage()
-        rng = {"policy_rate": lane_range(self.EVS, "policy_rate", st)}
+        rng = {"lane_a": lane_range(self.EVS, "lane_a", st)}
         ctx = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
         v = View(st, np.array([st.x_of("2027-06-01"), 1.0, 420.0]))
-        L = plot_bounds(ctx, v, st, "policy_rate", rng["policy_rate"], "%")[0]
+        L = plot_bounds(ctx, v, st, "lane_a", rng["lane_a"], "%")[0]
         col_x = v.to_screen(st.x_of("2026-12-31"), 0.0)[0]
         v = View(st, np.array([st.x_of("2027-06-01") + (col_x - L) / v.s, 1.0, 420.0]))   # 열 가운데 = L
         out = projection_column_issues(ctx, st, v, 8.9, self.EVS, rng)

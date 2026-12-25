@@ -197,7 +197,7 @@ class MovingLayoutTest(LayoutTest):
 
 
 # ---- v7.4.0 2b — 차트 안 두 번째 손질(레인 여럿·예상치·끝값·자료 없음·띠·전망·쌓임·가이던스·열 확대 인셋·압축)
-# 내부 시험용 자료(CPI·실효금리 레코드)는 시험 사본에만 쓴다 — projects/studio_showcase* 에 넣지 않는다(UF-906).
+# 레인 둘 변형의 값은 시험 전용 합성 시리즈다(UF-906·UF-930 — 금리 자료를 시험 그림에 쓰지 않는다).
 
 def _variant(proj: Path, var: str) -> None:
     """showcase 사본의 direction 을 변형 — two(레인 둘, 자료 없음 포함) · est(미래 열 예상 — 무대 끝을 열 뒤로) · dumbbell(열 확대 인셋)."""
@@ -210,10 +210,10 @@ def _variant(proj: Path, var: str) -> None:
                                                       "series_id": sid, "style": style, "col": col, **kw}
     if var == "two":
         d["stage_config"]["timeline"] = {"start": "2023-01-01", "end": "2026-06-30", "lanes": [
-            {"id": "cpi", "label": "소비자물가 상승률", "kind": "line", "unit": "%"},
-            {"id": "ff", "label": "실효 연방기금금리", "kind": "step", "unit": "%"}]}
+            {"id": "cpi", "label": "합성 톱니 값", "kind": "line", "unit": "%"},
+            {"id": "ff", "label": "합성 계단 값", "kind": "step", "unit": "%"}]}
         d["shots"] = cam("2024-10-01", 1300)
-        d["events"] = [isl, ser("cpi", "CPIAUCSL", "line"), ser("ff", "FEDFUNDS", "step", "white")]
+        d["events"] = [isl, ser("cpi", "SYNTH_LINE", "line"), ser("ff", "SYNTH_STEP", "step", "white")]
     elif var == "est":
         d["stage_config"]["timeline"]["lanes"] = [{"id": "op", "label": "조정 주당순이익", "kind": "bars", "unit": "달러"}]
         d["events"][1].update(series_id="INTC_EPS_Q", estimate_id="INTC_EPS_Q_EST")
@@ -307,7 +307,7 @@ class TwoLaneTest(_Var):
                 self.assertLessEqual(by, v.vh, "출처가 내용 영역 안")
                 if k == 0:
                     self.assertTrue(ln.startswith(source_prefix(st, e["lane"])) and ln.startswith(st.lanes[st.lane_index(e["lane"])].label))
-        self.assertEqual([r[1].split()[0] for r in sorted(rows)][:1], ["소비자물가"], "레인 순서대로")
+        self.assertEqual([r[1].split()[0] for r in sorted(rows)][:1], ["합성"], "레인 순서대로")
         # 첫 레인 플롯 = 레인 높이 − 머리 − 틈, 다음 레인 제목은 첫 레인 플롯 아래
         rng = self.P.R.cache["series_range"]["cpi"]
         bot0 = v.to_screen(0.0, value_y(st, "cpi", rng, rng[0]))[1]
@@ -315,7 +315,7 @@ class TwoLaneTest(_Var):
         # 자료 없음 꺾쇠는 끊긴 구간 양 끝 값보다 위
         from engine.layers.series import load_series  # noqa: PLC0415
 
-        rec = load_series("CPIAUCSL")
+        rec = load_series("SYNTH_LINE")
         mm = missing_marks(v, st, rec, self.sers[0], rng)
         self.assertTrue(mm)
         for sa, sb, y in mm:   # 선의 점(구간 양옆 한 칸까지)은 모두 꺾쇠보다 아래 — 라벨이 선 위에 놓이지 않는다

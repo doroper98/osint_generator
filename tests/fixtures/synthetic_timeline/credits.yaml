@@ -1,0 +1,18 @@
+schema_version: 1
+sections:
+  - title: 자료
+    column: 0
+    auto: series
+  - title: 안내
+    column: 0
+    items:
+      - main: 엔진 시험 전용 합성 입력입니다
+  - title: 글꼴
+    column: 1
+    auto: fonts
+  - title: 음성
+    column: 1
+    items:
+      - main: 내레이션
+        license: AI 음성 합성
+        rights: [narration.tts]

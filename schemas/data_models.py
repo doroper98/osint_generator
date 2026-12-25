@@ -186,7 +186,7 @@ class SeriesRecord(_Strict):
     frequency = release, as_of = 발표 달(released). CSV 헤더 `column,value`."""
 
     kind: Literal["series", "scatter"] = "series"
-    source_kind: Literal["fetched", "press_cited", "filing", "document"] = "fetched"   # document = v7.4.0 D-1003(로컬 원본 문서 표)   # v7.3.0 D232 U4 — press_cited = 보도 인용값(코드가 받지 않음, cited 필수) · filing = v7.4.0 공시(filings 필수)
+    source_kind: Literal["fetched", "press_cited", "filing", "document", "synthetic"] = "fetched"   # synthetic = v7.4.0 UF-930(시험 전용 합성 값 — 실제 자료 아님) · document = v7.4.0 D-1003(로컬 원본 문서 표)   # v7.3.0 D232 U4 — press_cited = 보도 인용값(코드가 받지 않음, cited 필수) · filing = v7.4.0 공시(filings 필수)
 
     series_id: str
     source: str                                  # 출처 줄(예: "FRED(세인트루이스 연은) · 원출처 연준 이사회 H.15")
@@ -249,6 +249,15 @@ class SeriesRecord(_Strict):
     def _source(self) -> "SeriesRecord":
         """fetched = source_url 도메인 ∈ sources_allowed(코드가 받는 곳). press_cited = 값마다 cited·transform·license press_cited(D232 U4)."""
         u = urlparse(self.source_url)
+        syn = load_rules().data.synthetic
+        if (self.source_kind == "synthetic") != self.series_id.startswith(syn.prefix):   # v7.4.0 UF-930 — 합성 값은 이름만 봐도 안다
+            raise ValueError(f"합성 레코드(source_kind synthetic)와 {syn.prefix} 이름은 늘 짝이다: {self.series_id}")
+        if self.source_kind == "synthetic":
+            if self.transform.op != "synthetic" or self.license != "synthetic" or self.cited or self.filings or self.source_url:
+                raise ValueError("synthetic 레코드는 transform.op·license synthetic, source_url 빈 값, cited·filings 없음")
+            return self
+        if self.transform.op == "synthetic" or self.license == "synthetic":
+            raise ValueError("transform/license synthetic 는 source_kind synthetic 레코드만")
         if self.source_kind != "filing" and self.filings:
             raise ValueError("filings 는 source_kind filing 레코드만")
         if self.source_kind != "document" and (self.doc_values or self.source_file is not None):

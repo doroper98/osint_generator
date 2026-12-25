@@ -3,7 +3,7 @@
 장르 프로필은 프로젝트당 하나, 지도 테마는 영상당 하나(C0)라서 두 영상을 한 프로젝트로 합치지 않는다. 결합은 이 도구가
 ffmpeg concat 으로만 한다(다시 그리지 않는다). 각 전편 md5·길이와 결합본 md5 를 README 줄로 출력한다.
 
-    python tools/showcase_concat.py projects/showcase_geo/out/final.mp4 projects/showcase_econ/out/final.mp4 --out showcase.mp4
+    python tools/showcase_concat.py projects/showcase_geo/out/final.mp4 projects/<다른 영상>/out/final.mp4 --out showcase.mp4
 
 - 입력 스트림 조건(해상도·fps·코덱·오디오 샘플레이트·채널)이 다르면 오류로 멈춘다 — 재인코딩으로 맞추지 않는다(조용한 변환 금지, 15 P6).
 - 입력이 콘티 판·카탈로그 판(mp4 comment 표식)이면 거부한다 — 결합본은 배포 전편만.

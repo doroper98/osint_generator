@@ -46,9 +46,9 @@ class StatementDiffDataTest(unittest.TestCase):
                 validate_events([e])
 
     def test_diff_words(self) -> None:
-        left, right = diff_tokens("금리를 동결 한다", "금리를 인하 한다")
-        self.assertEqual(left, [("금리를", "same"), ("동결", "removed"), ("한다", "same")])
-        self.assertEqual(right, [("금리를", "same"), ("인하", "added"), ("한다", "same")])
+        left, right = diff_tokens("운항을 중단 한다", "운항을 재개 한다")
+        self.assertEqual(left, [("운항을", "same"), ("중단", "removed"), ("한다", "same")])
+        self.assertEqual(right, [("운항을", "same"), ("재개", "added"), ("한다", "same")])
 
 
 class StatementDiffStyleTest(unittest.TestCase):

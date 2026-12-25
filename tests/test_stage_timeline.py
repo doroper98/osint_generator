@@ -22,8 +22,8 @@ from engine.timebase import Timebase
 from tests.test_direction_schema import _plan
 
 REPO = Path(__file__).resolve().parent.parent
-LANES = [{"id": "policy_rate", "label": "기준금리", "kind": "step", "unit": "%"},
-         {"id": "inflation", "label": "물가상승률", "kind": "line", "unit": "%"}]
+LANES = [{"id": "lane_a", "label": "합성 계단", "kind": "step", "unit": "%"},
+         {"id": "lane_b", "label": "합성 톱니", "kind": "line", "unit": "%"}]
 CFG = {"start": "2019-01-01", "end": "2026-10-01", "lanes": LANES,
        "compress": [{"from": "2019-06-01", "to": "2021-01-01", "factor": 0.25}]}
 
@@ -58,8 +58,8 @@ class WorldTest(unittest.TestCase):
         s = stage()
         d = date(2019, 1, 1)
         while d < date(2026, 10, 1):
-            x, y = s.to_world(date=d.isoformat(), lane="inflation")
-            self.assertEqual(s.from_world(x, y), {"date": d.isoformat(), "lane": "inflation"})
+            x, y = s.to_world(date=d.isoformat(), lane="lane_b")
+            self.assertEqual(s.from_world(x, y), {"date": d.isoformat(), "lane": "lane_b"})
             d += timedelta(days=37)
 
     def test_compress_continuous_monotonic(self) -> None:
@@ -72,7 +72,7 @@ class WorldTest(unittest.TestCase):
 
     def test_lane_is_id_string(self) -> None:
         s = stage()
-        self.assertEqual(s.to_world(date="2022-01-01", lane="policy_rate")[1], 1.5)
+        self.assertEqual(s.to_world(date="2022-01-01", lane="lane_a")[1], 1.5)
         self.assertEqual(s.to_world(date="2022-01-01")[1], 1.0)   # lane 없음 = 세로 가운데(카메라)
         with self.assertRaises(TimelineError):
             s.to_world(date="2022-01-01", lane=1)   # type: ignore[arg-type]
@@ -83,7 +83,7 @@ class WorldTest(unittest.TestCase):
 
     def test_mercator_rejects_timeline_anchor(self) -> None:
         with self.assertRaises(StageError):
-            make_stage("mercator").to_world(date="2022-01-01", lane="policy_rate")
+            make_stage("mercator").to_world(date="2022-01-01", lane="lane_a")
 
 
 class ViewTest(unittest.TestCase):
@@ -169,19 +169,19 @@ class DirectionTimelineTest(unittest.TestCase):
         doc = self._doc()
         self.assertEqual(doc.main_stage(), "timeline")
         cfg = doc.stage_settings("timeline")
-        self.assertEqual([ln["id"] for ln in cfg["lanes"]], ["policy_rate", "inflation"])   # 장르 프로필 기본 레인(v7.4.0 D-0274 — 사건 레인 없음)
+        self.assertEqual([ln["id"] for ln in cfg["lanes"]], ["lane_a", "lane_b"])   # 예제가 직접 적은 레인(UF-930)
         ss = StageSet(configs=doc.stage_configs())
         keys, events, _ = build(doc, Timebase(_plan()), ss.get("timeline"))
         self.assertEqual(keys[1].w, 60)
         st = ss.get("timeline")
-        self.assertEqual((keys[1].x, keys[1].y), st.to_world(date="2022-03-16", lane="policy_rate"))
+        self.assertEqual((keys[1].x, keys[1].y), st.to_world(date="2022-03-16", lane="lane_a"))
         shots = shot_stages(doc, Timebase(_plan()), ss.get)
         self.assertEqual([s.stage for s in shots], ["timeline", "timeline"])
         from engine.registry import validate_events  # noqa: PLC0415
 
         ev = validate_events(events)
         attach_world(ev, st)
-        self.assertEqual(ev[0]["world"], st.to_world(date="2022-03-16", lane="policy_rate"))
+        self.assertEqual(ev[0]["world"], st.to_world(date="2022-03-16", lane="lane_a"))
 
     def test_camera_anchor_must_match_stage(self) -> None:
         raw = self._doc().model_dump(exclude_none=True)
@@ -230,7 +230,7 @@ class BacktrackTest(unittest.TestCase):
         from engine.style import FPS  # noqa: PLC0415
 
         s = stage()
-        ev = validate_events([{"type": "series", "t0": 0, "t1": 5, "lane": "policy_rate", "series_id": "FEDFUNDS", "style": "step"}])
+        ev = validate_events([{"type": "series", "t0": 0, "t1": 5, "lane": "lane_a", "series_id": "SYNTH_STEP", "style": "step"}])
         n = int(5 * FPS) + 1
         R = SimpleNamespace(stage=s, cache={})  # noqa: N806
         prepare_series(R, ev, np.tile(np.array([s.bounds[2] / 2, 1.5, s.bounds[2]]), (n, 1)), n)

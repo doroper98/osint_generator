@@ -12,10 +12,13 @@ direction:
     timeline:
       start: "2019-01-01"
       end: "2026-10-01"
+      lanes:   # UF-930 — 장르 기본 레인(기준금리)이 예제에 그려지지 않게 직접 적는다
+        - {id: lane_a, label: 합성 계단, kind: step, unit: "%"}
+        - {id: lane_b, label: 합성 톱니, kind: line, unit: "%"}
       compress:
         - {from: "2019-01-01", to: "2021-01-01", factor: 0.4}
   shots:
     - {at: 0, mode: cut, dur: 0, camera: {date: "2022-06-01", w: 2400}}
-    - {at: 8.0, mode: move, dur: 3.0, camera: {date: "2022-03-16", lane: policy_rate, w: 60}}
+    - {at: 8.0, mode: move, dur: 3.0, camera: {date: "2022-03-16", lane: lane_a, w: 60}}
   events:
-    - {type: marker, start: 0.2, end: 12.0, date: "2022-03-16", lane: policy_rate, label: 첫 인상}
+    - {type: marker, start: 0.2, end: 12.0, date: "2022-03-16", lane: lane_a, label: 핀 하나}

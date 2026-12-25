@@ -11,7 +11,7 @@
 - v3 이관 claims(checks `v3_user_approved`, `tools/migrate_v3_claims.py`)는 판정 경로를 거치지 않았으므로 대상 아님.
 - draft 는 있는데 본문 보관본이 없으면(보고서 사본 등) 인용 대조가 불가능 — `no_bodies` 로 적고 판정하지 않는다.
 
-    python tools/g11_rejudge.py projects/hormuz_korea projects/ratcliffe2026 projects/fed_policy_2026
+    python tools/g11_rejudge.py projects/hormuz_korea projects/ratcliffe2026
 """
 
 from __future__ import annotations

@@ -1,0 +1,19 @@
+series_id: SYNTH_STEP
+source_kind: synthetic
+source: 합성 시험 값(실제 자료 아님) · 원출처 시험 둘째
+source_url: ''
+retrieved_at: '2026-10-01'
+transform:
+  op: synthetic
+  formula: 시험 전용 합성 값(실제 자료 아님)
+as_of: 2026-08
+revision_note: 엔진 시험 전용 — 주제 없음, 영상에 쓰지 않는다
+unit: '%'
+frequency: monthly
+license: synthetic
+license_note: 시험 전용 합성 값(권리 없음)
+missing: []
+grain: 월 값
+within:
+- SYNTH_LO
+- SYNTH_HI

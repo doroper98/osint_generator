@@ -42,8 +42,8 @@ class FlipRuleTest(unittest.TestCase):
         self.assertEqual(markers._SIDE["right"][0], PAD)
 
     def test_right_edge_marker_flips_left(self) -> None:
-        """차트 오른쪽 끝 마커(G12·G13 검수 "다음 FOMC" 잘림) → 라벨이 점 왼쪽, 글자 상자는 상자 안."""
-        ctx, e, vw = _ctx(), _mk("다음 FOMC"), 540.0
+        """차트 오른쪽 끝 마커(G12·G13 검수 "다음 발표" 잘림) → 라벨이 점 왼쪽, 글자 상자는 상자 안."""
+        ctx, e, vw = _ctx(), _mk("다음 발표"), 540.0
         self.assertEqual(island_label(ctx, e, vw - 20, vw), ("left", 0.0, "flip"))
         x0, _, x1, _, how = island_label_rect(ctx, e, vw - 20, 150, vw)
         self.assertEqual(how, "flip")
@@ -52,7 +52,7 @@ class FlipRuleTest(unittest.TestCase):
 
     def test_fits_unchanged_and_clamp(self) -> None:
         ctx = _ctx()
-        e = _mk("8월 소비자물가 3.35%")
+        e = _mk("8월 합성 값의 3.35%")
         self.assertEqual(island_label(ctx, e, 100, 540), ("right", 0.0, "none"))
         w = label_w(ctx, e)
         vw = w + 2 * PAD + 30   # 어느 쪽에 붙여도 넘치고, 상자 안에는 들어가는 폭
@@ -79,7 +79,7 @@ class FlipRuleTest(unittest.TestCase):
 class LabelCheckTest(unittest.TestCase):
     def _chart(self, x: float, src_rect: bool = False) -> tuple[list[dict], dict]:
         isl = {"type": "island", "kind": "chart", "box": "left", "t0": 0.0, "t1": 10.0}
-        marker = _mk("다음 FOMC 회의 예정일 긴 라벨 " * 8 if x < 0 else "다음 FOMC", t0=2.0, t1=4.0)
+        marker = _mk("다음 발표 회의 예정일 긴 라벨 " * 8 if x < 0 else "다음 발표", t0=2.0, t1=4.0)
         stage = NS(lane_screen=lambda v, i: (0.0, 170.0), lane_index=lambda lane: 0)
         chart = {"stage": stage, "cams": [None], "events": [marker]}
         if src_rect:
@@ -97,7 +97,7 @@ class LabelCheckTest(unittest.TestCase):
         ev, chart = self._chart(530.0)
         out = self._run(ev, chart)
         self.assertEqual(out["label_clip"], [])
-        self.assertEqual(out["label_flip"], ["다음 FOMC"])
+        self.assertEqual(out["label_flip"], ["다음 발표"])
 
     def test_too_wide_label_clip_hard(self) -> None:
         ev, chart = self._chart(-270.0)
@@ -113,7 +113,7 @@ class LabelCheckTest(unittest.TestCase):
         ev, chart = self._chart(20.0, src_rect=True)   # 왼쪽 레인 이름·출처 줄 자리(x 16~)에 라벨
         out = self._run(ev, chart, y=165.0)            # 라벨 기준선 169 ≈ 출처 줄 기준선 170 − 7
         self.assertEqual([r["lane"] for r in out["label_overlap"]], ["cpi"])
-        self.assertTrue(label_overlap_details(out["label_overlap"])[0].startswith("[island-label-overlap] marker '다음 FOMC' ↔ 레인 cpi"))
+        self.assertTrue(label_overlap_details(out["label_overlap"])[0].startswith("[island-label-overlap] marker '다음 발표' ↔ 레인 cpi"))
         far = self._run(*self._chart(20.0, src_rect=True), y=60.0)
         self.assertEqual(far["label_overlap"], [])
 

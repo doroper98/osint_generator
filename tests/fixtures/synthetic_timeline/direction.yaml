@@ -1,0 +1,40 @@
+# 시간축 엔진 시험용 합성 연출(v7.4.0, 사용자 의견 UF-930) — 영상이 아니다. 시간축 무대·series 두 레인·핀 여섯·숏 넷을 한 번씩 지난다.
+version: 1
+project_id: synthetic_timeline
+genre: macro_monetary
+stage: timeline
+stage_reason: "시간축 무대 시험 입력"
+stage_config:
+  timeline:
+    start: "2019-01-01"
+    end: "2026-12-01"
+    lanes:
+      - {id: lane_a, label: 합성 계단, kind: step, unit: "%"}
+      - {id: lane_b, label: 합성 톱니, kind: line, unit: "%"}
+    compress:
+      - {from: "2019-01-01", to: "2020-01-01", factor: 0.35}
+shots:
+  - {at: 0, mode: cut, dur: 0, camera: {date: "2021-06-10", w: 1300}}
+  - {at: {scene_start: peak, off: -0.3}, mode: move, dur: 5.2, camera: {date: "2022-06-15", w: 1300}}
+  - {at: {sid: high_0, off: 0.0}, mode: move, dur: 5.2, camera: {date: "2024-11-01", w: 1300}}
+  - {at: {scene_start: now, off: -0.3}, mode: move, dur: 3.4, camera: {date: "2023-04-14", w: 1300},
+     reason: "마지막 장면 — 같은 축 스케일로 가운데로 이동(D-0261)"}
+events:
+  - {type: series, start: 0.3, end: {card: end, edge: start, off: 0.4}, lane: lane_a, series_id: SYNTH_STEP, style: step, col: amber}
+  - {type: series, start: 0.3, end: {card: end, edge: start, off: 0.4}, lane: lane_b, series_id: SYNTH_LINE, style: line, col: teal}
+  - {type: marker, start: {sid: low_0, off: -0.2}, end: {sid: low_1, edge: end, off: 0.6}, date: "2020-04-15", lane: lane_a,
+     label: 핀 하나, sub: 시험 표식, side: right}
+  - {type: marker, start: {sid: low_1, off: -0.2}, end: {sid: low_1, edge: end, off: 0.6}, date: "2022-03-15", lane: lane_a,
+     label: 핀 둘, sub: 시험 표식, side: left}
+  - {type: marker, start: {sid: peak_0, off: -0.2}, end: {sid: peak_0, edge: end, off: 1.0}, date: "2022-06-15", lane: lane_b,
+     label: 핀 셋, sub: 시험 표식, side: left, hl: true}
+  - {type: marker, start: {sid: high_0, off: -0.2}, end: {sid: high_0, edge: end, off: 0.6}, date: "2023-08-15", lane: lane_a,
+     label: 핀 넷, sub: 시험 표식, side: right}
+  - {type: marker, start: {sid: gap_0, off: -0.2}, end: {sid: gap_0, edge: end, off: 0.6}, date: "2025-10-15", lane: lane_b,
+     label: 핀 다섯, sub: 시험 표식, side: right}
+  - {type: marker, start: {sid: now_0, off: 3.4}, end: {sid: now_2, edge: end, off: 0.8}, date: "2026-08-15", lane: lane_a,
+     label: 핀 여섯, sub: 시험 표식, side: left, hl: true}
+sound:
+  bgm: null
+  no_music_decision: D948
+  intensity: [[0, 0.55], [{total: true}, 0.55]]   # 음악 없음(bgm null) — 효과음 세기만

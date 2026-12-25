@@ -18,7 +18,7 @@ G = load_rules().layout_480p.timeline_gaps
 
 def _plan(hold: bool = True) -> Plan:
     s = lambda t, **kw: dict(date="2026.09.16", text=t, sources=["c1"], **kw)  # noqa: E731
-    h = {"hold_after": {"mid": "fed_clip_0916_decision", "sec": 16.5, "subtitle": ["연방공개시장위원회는 기준금리 목표 범위를", "0.25%p 올린 3.75~4%로 정했습니다."],
+    h = {"hold_after": {"mid": "test_clip_decision", "sec": 16.5, "subtitle": ["시험 위원회는 기준값의 범위를", "0.25%p 올린 3.75~4%로 정했습니다."],
                         "sources": ["clm_q1"]}} if hold else {}
     sc = Script.model_validate(dict(title="t", subtitle="s", date="2026.10.30", scenes=[
         dict(id="a", sentences=[s("가.", **h), s("나.")])]))
@@ -34,7 +34,7 @@ class ClipHoldTest(unittest.TestCase):
     def test_layout_inserts_gap(self) -> None:
         p, q = _plan(True), _plan(False)
         h = p.holds[0]
-        self.assertEqual((h.sid, h.mid), ("a_0", "fed_clip_0916_decision"))
+        self.assertEqual((h.sid, h.mid), ("a_0", "test_clip_decision"))
         self.assertAlmostEqual(h.t0, p.sentences[0].t1 + G.gap_sec)
         self.assertAlmostEqual(h.t1 - h.t0, 16.5)
         self.assertAlmostEqual(p.sentences[1].t0 - q.sentences[1].t0, 16.5 + G.gap_sec)   # 다음 문장은 자리만큼 밀린다

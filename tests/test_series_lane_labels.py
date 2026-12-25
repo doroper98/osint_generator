@@ -17,14 +17,14 @@ class EndLabelSpreadTest(unittest.TestCase):
         """레코드 둘의 끝값 라벨 기준선이 같은 자리면 값 순으로 갈라져 간격 ≥ end_label_min_gap_px(작은 값이 아래)."""
         gap = TIMELINE.series.end_label_min_gap_px
         R = NS(cache={})  # noqa: N806
-        y1 = S.place_end_label(R, 1.0, "policy_rate", 100.0, 4.0)
-        R.cache["series_end_labels"]["lanes"]["policy_rate"].append((y1, 4.0, (0, y1 - 12, 40, y1)))
-        y2 = S.place_end_label(R, 1.0, "policy_rate", 102.0, 3.63)
+        y1 = S.place_end_label(R, 1.0, "lane_a", 100.0, 4.0)
+        R.cache["series_end_labels"]["lanes"]["lane_a"].append((y1, 4.0, (0, y1 - 12, 40, y1)))
+        y2 = S.place_end_label(R, 1.0, "lane_a", 102.0, 3.63)
         self.assertGreaterEqual(abs(y2 - y1), gap)
         self.assertGreater(y2, y1)   # 작은 값 = 화면 아래(y 큼)
-        y3 = S.place_end_label(R, 1.0, "inflation", 101.0, 3.35)   # 다른 레인은 그대로
+        y3 = S.place_end_label(R, 1.0, "lane_b", 101.0, 3.35)   # 다른 레인은 그대로
         self.assertEqual(y3, 101.0)
-        y4 = S.place_end_label(R, 2.0, "policy_rate", 100.0, 4.0)   # 다음 프레임은 새로 센다
+        y4 = S.place_end_label(R, 2.0, "lane_a", 100.0, 4.0)   # 다음 프레임은 새로 센다
         self.assertEqual(y4, 100.0)
 
     def test_lane_source_single_line(self) -> None:
@@ -67,8 +67,8 @@ class EndLabelPlateTest(unittest.TestCase):
         from engine import checks  # noqa: PLC0415
 
         box = (40.0, 20.0, 80.0, 32.0)
-        self.assertEqual(checks.unplated_end_labels(1.0, "policy_rate", [(32.0, 3.63, box, S.end_label_plate_rect(box))]), [])
-        out = checks.unplated_end_labels(1.0, "policy_rate", [(32.0, 3.63, box, None)])
+        self.assertEqual(checks.unplated_end_labels(1.0, "lane_a", [(32.0, 3.63, box, S.end_label_plate_rect(box))]), [])
+        out = checks.unplated_end_labels(1.0, "lane_a", [(32.0, 3.63, box, None)])
         self.assertTrue(out and "[series-label-overlap]" in out[0] and "판 없음" in out[0])
 
 
@@ -86,11 +86,11 @@ class EndLabelPinRingTest(unittest.TestCase):
         h = TIMELINE.series.value_size
         by = sy + TIMELINE.series.value_dy
         box = (sx + TIMELINE.series.value_dx, by - h, sx + TIMELINE.series.value_dx + lw, by)
-        R = self._R([("policy_rate", sx + 20.0, sy, 0.0, 10.0)])   # 끝점 바로 오른쪽에 핀(고리 24px)
-        nb, covered = S.clear_pin_rings(R, view, 5.0, "policy_rate", box, sx, sy, lw)
+        R = self._R([("lane_a", sx + 20.0, sy, 0.0, 10.0)])   # 끝점 바로 오른쪽에 핀(고리 24px)
+        nb, covered = S.clear_pin_rings(R, view, 5.0, "lane_a", box, sx, sy, lw)
         self.assertFalse(covered)
         ring = (sx + 20.0 - RING_PX, sy - RING_PX, sx + 20.0 + RING_PX, sy + RING_PX)
         self.assertFalse(S._hits(S.end_label_plate_rect(nb), ring))
         self.assertNotEqual(nb, box)
-        same, cov = S.clear_pin_rings(self._R([]), view, 5.0, "policy_rate", box, sx, sy, lw)   # 핀 없으면 그대로
+        same, cov = S.clear_pin_rings(self._R([]), view, 5.0, "lane_a", box, sx, sy, lw)   # 핀 없으면 그대로
         self.assertEqual((same, cov), (box, False))

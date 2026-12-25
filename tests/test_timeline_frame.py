@@ -16,8 +16,8 @@ from engine.stage_timeline import TimelineStage
 from engine.style import ISLAND, TIMELINE, W_OUT
 
 CFG = {"start": "2019-01-01", "end": "2026-12-31",
-       "lanes": [{"id": "policy_rate", "label": "연방기금금리 (목표 범위·실효)", "kind": "step", "unit": "%"},
-                 {"id": "inflation", "label": "소비자물가 상승률 (전년 동월 대비)", "kind": "line", "unit": "%"}]}
+       "lanes": [{"id": "lane_a", "label": "합성 계단 (범위·값)", "kind": "step", "unit": "%"},
+                 {"id": "lane_b", "label": "합성 톱니 (전년 동월 대비)", "kind": "line", "unit": "%"}]}
 
 
 def _stage(frame: bool = True) -> TimelineStage:
@@ -82,7 +82,7 @@ class TimelineFrameCoverTest(unittest.TestCase):
 
     def _P(self) -> NS:  # noqa: N802
         P = _P(_stage())
-        P.events = [{"type": "series", "lane": "policy_rate", "series_id": "FEDFUNDS", "t0": 0.0, "t1": 9.0}]
+        P.events = [{"type": "series", "lane": "lane_a", "series_id": "SYNTH_STEP", "t0": 0.0, "t1": 9.0}]
         return P
 
     def _lane(self, P: NS, lane: str) -> tuple:  # noqa: N803
@@ -95,9 +95,9 @@ class TimelineFrameCoverTest(unittest.TestCase):
         P = self._P()
         card = {"type": "cascade", "tag": "수치", "t0": 2.0, "t1": 5.0}   # v7.4.0 D-0306 — card 폐지
         P.events.append(card)
-        box = self._lane(P, "policy_rate")
+        box = self._lane(P, "lane_a")
         got = checks.timeline_lanes_covered(P, lambda e, t: [box])
-        self.assertEqual([(g[0]["tag"], g[1]) for g in got], [("수치", "policy_rate")])
+        self.assertEqual([(g[0]["tag"], g[1]) for g in got], [("수치", "lane_a")])
         self.assertIn("timeline_frame_cover_types", type(checks.R_.qa_checks.card_over_panel).model_fields)
 
     def test_cover_straddling_frame_is_edge_bleed(self) -> None:
@@ -129,7 +129,7 @@ class SourceWrapTest(unittest.TestCase):
         st = _stage()
         v = View(st, np.array([st.bounds[2] / 2, 1.5, 365.0]), viewport=(540.0, 298.0))
         ctx = cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 1, 1))
-        s = " · ".join(["FRED(세인트루이스 연은)", "원출처 연준 이사회", "2026년 9월 기준", "FRED(세인트루이스 연은)", "원출처 연준 이사회 H.15",
+        s = " · ".join(["시험 기관(어느 지역 지점)", "원출처 시험 이사회", "2026년 9월 기준", "시험 기관(어느 지역 지점)", "원출처 시험 이사회 H.15",
                         "2026년 8월 기준", "축 범위 3~5%"])
         lines = source_lines(ctx, v, s)
         self.assertEqual(len(lines), ISLAND.source_wrap_lines_max)

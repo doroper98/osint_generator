@@ -2359,6 +2359,8 @@ class QAChecks(_Strict):
     restate_particles: list[str] = Field(default_factory=list)   # v7.4.0 D-0316 ② — 어절 끝 조사(떼고 비교)
     # v7.4.0 D-0311 — 회귀 기준 프로젝트 id → 사유, 그리고 hard 만 면제하는 검사 id(검사는 돌고 provenance regression_waived 기록)
     regression_refs: dict[str, str] = Field(default_factory=dict)
+    # v7.4.0 UF-930 — 다시 렌더하지 않는 옛 프로젝트 id → 사유(engine.project.refuse_retired — 음성·프리뷰·콘티 판·전편 모두 오류)
+    retired_projects: dict[str, str] = Field(default_factory=dict)
     # v7.4.0 UF-903 ③ — [map-theme-legacy] hard: 지도 테마는 장르 기본값 하나. direction 이 다른 테마를 고정해도 되는 옛 프로젝트 id
     map_theme_legacy_projects: list[str] = Field(default_factory=list)
     # v7.4.0 D-0312 §1-1 — [scene-visual-void] hard: 요소 없는 구간 상한(초)·표본 간격·요소로 치는 이벤트 종류
@@ -3645,6 +3647,13 @@ class FilingScale(_Strict):
     digits: int = Field(ge=0, le=4)
 
 
+class SyntheticSeriesRules(_Strict):
+    """v7.4.0 UF-930 — 시험 전용 합성 시리즈(tests/fixtures/series). 이름이 prefix 로 시작하고, projects/ 의 영상은 쓰지 못한다."""
+
+    prefix: str = Field(min_length=3)
+    dir: str = Field(min_length=1)
+
+
 class DataRules(_Strict):
     """v4.3.0 D-0084 작업 1 — 데이터 레코드 허용 목록(docs/handoff/20 §5.1, schemas/data_models.py)."""
 
@@ -3655,11 +3664,12 @@ class DataRules(_Strict):
     sources_allowed: list[str] = Field(min_length=1)
     frequencies: list[Literal["monthly", "release", "quarterly", "daily", "annual"]] = Field(min_length=1)   # release = v4.4.0 scatter · quarterly·daily = v7.4.0 D-0278 §4.2 · daily 계단 = D-0326
     transforms: dict[str, str] = Field(min_length=1)
-    source_kinds: list[Literal["fetched", "press_cited", "filing", "document"]] = Field(min_length=1)   # v7.3.0 D232 U4 · filing = v7.4.0 D-0278 §4.2(E3)
+    source_kinds: list[Literal["fetched", "press_cited", "filing", "document", "synthetic"]] = Field(min_length=1)   # v7.3.0 D232 U4 · filing = v7.4.0 D-0278 §4.2(E3)
     filing_scales: dict[str, FilingScale] = Field(default_factory=dict)   # v7.4.0 D-0278 §4.2 — 공시 원단위 → 화면 단위
     price_outlier_pct: float = Field(default=10.0, gt=0)   # v7.4.0 — 일별 시세 하루 변동 상한(넘으면 cited 필수, [price-outlier])
     chart_null_note: str = Field(min_length=1)   # v7.4.0 D-0319 ① — 일별 종가 null → missing 사유
     series_dir: str
+    synthetic: SyntheticSeriesRules   # v7.4.0 UF-930 — 시험 전용 합성 값
     categorical_dir: str   # v7.4.0 D-1003 — 구성 레코드(CategoricalRecord)
 
     @model_validator(mode="after")

@@ -1,6 +1,6 @@
 """v7.4.0 back_and_forth D-0326 — 연준 금리 아일랜드 band(목표 범위)와 선(실효금리) 어긋남(사용자 의견 UF-200 "왜 상한과 하한의 밴드와 금리 기준 선(노란색)이
 다른 구간이 있지?"). 원인: 목표 범위 등재본이 월 표본(달 첫날로 당겨짐), 선은 월평균. 고침: band = 일별 원자료(발효일 계단), 선 = 월평균 그대로,
-출처 줄에 입자. 장치: [band-line-outside] hard·[series-date-convention] warning."""
+출처 줄에 입자. 장치: [band-line-outside] hard·[series-date-convention] warning. 레코드 날짜 대조는 tests/test_monetary_records.py."""
 
 from __future__ import annotations
 
@@ -9,23 +9,11 @@ from datetime import date
 from types import SimpleNamespace as NS
 from unittest import mock
 
-from data.series import load_series
 from engine import checks
 
 
 def _rec(sid: str, values: list, freq: str, within: list | None = None, grain: str | None = "g") -> NS:
     return NS(series_id=sid, values=values, frequency=freq, within=within or [], grain=grain)
-
-
-class DataTest(unittest.TestCase):
-    def test_band_daily_effective_dates(self) -> None:
-        lo, hi = load_series("DFEDTARL"), load_series("DFEDTARU")
-        self.assertEqual((lo.frequency, lo.transform.op), ("daily", "raw"))
-        v = dict(lo.values)
-        self.assertEqual((v[date(2025, 10, 29)], v[date(2025, 10, 30)]), (4.0, 3.75))   # 발효일 10/30
-        self.assertEqual((v[date(2025, 12, 10)], v[date(2025, 12, 11)]), (3.75, 3.5))   # 발효일 12/11
-        self.assertEqual(load_series("FEDFUNDS").within, ["DFEDTARL", "DFEDTARU"])
-        self.assertTrue(all(r.grain for r in (lo, hi, load_series("FEDFUNDS"))))
 
 
 class CheckTest(unittest.TestCase):

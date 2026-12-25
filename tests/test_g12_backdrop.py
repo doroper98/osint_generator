@@ -136,7 +136,7 @@ class AnimaticTest(unittest.TestCase):
     def test_placeholder_label(self) -> None:
         from engine.layers import animatic  # noqa: PLC0415
 
-        self.assertEqual(animatic.label("backdrop", "fed_presser_0916"), "[배경: fed_presser_0916]")
+        self.assertEqual(animatic.label("backdrop", "nv_hk_port"), "[배경: nv_hk_port]")
         self.assertIs(animatic.resolve_animatic("backdrop").render, animatic.draw_backdrop)
 
 
