@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "model": "ACE-Step 1.5 — acestep-v15-turbo (DiT only, no LM)",
+ "repo_commit": "2e59c9d",
+ "weights": "ACE-Step/Ace-Step1.5 @ 19671f406d603126926c1b7e2adc169acbcade22",
+ "settings": {
+  "device": "cpu",
+  "dtype": "float32",
+  "inference_steps": 8,
+  "shift": 3.0,
+  "task_type": "text2music",
+  "instrumental": true,
+  "lyrics": "[Instrumental]",
+  "thinking": false,
+  "timesignature": "4",
+  "audio_format": "wav → mp3 192kbps (ffmpeg libmp3lame)",
+  "vae_decode_chunk_size": 64
+ },
+ "floor": {
+  "beat_clarity_min": 6.0,
+  "onsets_per_min_min": 300.0,
+  "voice_band_max": 0.1,
+  "voice_band_hz": [
+   300.0,
+   3000.0
+  ]
+ },
+ "samples": [
+  {
+   "file": "bgm1_cold_pulse.mp3",
+   "duration_sec": 90.02,
+   "caption": "dark minimal electronic underscore, fast sixteenth-note sub bass arpeggio, deep 808 sub bass, tight ticking closed hi-hat sixteenths, soft muted kick on every beat, low analog synth drone, very dark and muffled, low-pass filtered, bass-heavy mix, no melody, no vocals, instrumental, tense, investigative",
+   "bpm": 100,
+   "keyscale": "D minor",
+   "seed": 3101,
+   "measure": {
+    "beat_clarity": 8.36,
+    "onsets_per_min": 230.0,
+    "voice_band": 0.056
+   },
+   "floor_failures": [
+    "온셋 분당 230.0 < 300.0"
+   ],
+   "band_power_share": {
+    "below_120hz": 0.866,
+    "120_300hz": 0.068,
+    "300_3000hz": 0.056,
+    "above_3000hz": 0.01
+   },
+   "silences_sec": [
+    [
+     83.87,
+     90.0
+    ]
+   ],
+   "mean_volume_db": -16.9,
+   "max_volume_db": -1.5,
+   "gen_sec": 399.1,
+   "peak_rss_gb": 13.67,
+   "mp3_bytes": 2161197,
+   "mp3_sha1": "bb025f4200cea03c118da07b14fd2f35c35a70f3"
+  },
+  {
+   "file": "bgm2_low_strings_urgent.mp3",
+   "duration_sec": 90.02,
+   "caption": "urgent hybrid orchestral thriller underscore, rapid staccato double bass ostinato in sixteenth notes, deep taiko and bass drum pulse, sub bass doubling the ostinato, low brass pedal tone, very dark and muffled, bass-heavy mix, low register only, no violins, no melody, no vocals, instrumental, relentless",
+   "bpm": 112,
+   "keyscale": "C minor",
+   "seed": 3102,
+   "measure": {
+    "beat_clarity": 9.64,
+    "onsets_per_min": 186.7,
+    "voice_band": 0.038
+   },
+   "floor_failures": [
+    "온셋 분당 186.7 < 300.0"
+   ],
+   "band_power_share": {
+    "below_120hz": 0.824,
+    "120_300hz": 0.134,
+    "300_3000hz": 0.038,
+    "above_3000hz": 0.004
+   },
+   "silences_sec": [
+    [
+     87.78,
+     90.0
+    ]
+   ],
+   "mean_volume_db": -14.4,
+   "max_volume_db": -1.1,
+   "gen_sec": 417.6,
+   "peak_rss_gb": 13.71,
+   "mp3_bytes": 2161197,
+   "mp3_sha1": "32753fcfe63fefc9380aa7470a254f1a985bbce0"
+  },
+  {
+   "file": "bgm3_brooding_slow_burn.mp3",
+   "duration_sec": 90.02,
+   "caption": "brooding dark downtempo underscore, deep bass guitar riff with steady sixteenth-note palm-muted pulse, sub kick on every beat, soft shaker sixteenths, low rumbling pad, muffled lo-fi low-pass, heavy bass, sparse, ominous slow burn, no melody, no vocals, instrumental",
+   "bpm": 84,
+   "keyscale": "E minor",
+   "seed": 3103,
+   "measure": {
+    "beat_clarity": 8.61,
+    "onsets_per_min": 136.0,
+    "voice_band": 0.082
+   },
+   "floor_failures": [
+    "온셋 분당 136.0 < 300.0"
+   ],
+   "band_power_share": {
+    "below_120hz": 0.701,
+    "120_300hz": 0.21,
+    "300_3000hz": 0.082,
+    "above_3000hz": 0.008
+   },
+   "silences_sec": [
+    [
+     32.15,
+     33.28
+    ]
+   ],
+   "mean_volume_db": -18.6,
+   "max_volume_db": -1.3,
+   "gen_sec": 403.3,
+   "peak_rss_gb": 13.71,
+   "mp3_bytes": 2161197,
+   "mp3_sha1": "3b2b31505c404b4e828bdc056db1179b61f0fe38"
+  }
+ ]
+}
