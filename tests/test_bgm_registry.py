@@ -133,8 +133,27 @@ class BuckleyTest(unittest.TestCase):
             self.assertEqual((t.name, t.author, t.license), (name, "Scott Buckley", "CC BY 4.0"))
             self.assertEqual(t.attribution, f"'{name}' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au")
             self.assertTrue(t.credit_verbatim)
-            self.assertTrue(t.available or t.unavailable_reason)      # 음원을 받기 전에는 사유가 있고, 받은 뒤에는 실측이 있다(모델이 강제)
+            self.assertTrue(t.available)                              # 음원 등록 끝(D952) — sha1·길이·실측은 모델이 강제
+            self.assertIn("UF-933", t.floor_waiver or "")             # 하한 미달은 사용자 선택으로만 면제한다
             self.assertEqual(description_line(k, CR.music_description), t.attribution)
+
+    def test_user_picks_lead_default(self) -> None:
+        """새 영상 권장 순서의 앞 네 곡 = 사용자가 고른 네 곡(첫 곡 Mario Bava)."""
+        from rules import load_rules  # noqa: PLC0415
+
+        self.assertEqual(load_rules().audio.bgm_default[:4], ["music.zabriskie_mario_bava", *self.IDS])
+
+    def test_files_match_record(self) -> None:
+        """파일이 있으면 sha1 이 기록과 같다(파일은 커밋하지 않는다 — 없으면 건너뜀)."""
+        import hashlib  # noqa: PLC0415
+
+        from audio.registry import BGM_DIR  # noqa: PLC0415
+
+        have = [k for k in self.IDS if (BGM_DIR / track(k).file).exists()]
+        if not have:
+            self.skipTest("Scott Buckley 음원 없음 — python tools/fetch_data.py bgm")
+        for k in have:
+            self.assertEqual(hashlib.sha1((BGM_DIR / track(k).file).read_bytes()).hexdigest(), track(k).sha1, k)
 
     def test_mux_description_always_has_credit(self) -> None:
         """footer 에 {music} 자리가 있든 없든 문구가 한 번 들어간다."""

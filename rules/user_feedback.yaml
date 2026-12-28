@@ -3855,9 +3855,10 @@ entries:
   category: 음악 — 배경음악 선정(네 곡 — Mario Bava·Nightfall·The Encounter·Intervention)
   guards:
   - {kind: test, ref: tests/test_bgm_registry.py::BuckleyTest::test_registered_with_composer_credit}
+  - {kind: test, ref: tests/test_bgm_registry.py::BuckleyTest::test_user_picks_lead_default}
   - {kind: test, ref: tests/test_bgm_registry.py::BuckleyTest::test_mux_description_always_has_credit}
   - {kind: test, ref: tests/test_bgm_registry.py::BuckleyTest::test_delivery_package_uses_helper}
   - {kind: code, ref: audio.registry.with_required_credits}
   status: guarded
-  decision: "D951 — 수용. Mario Bava 는 이미 기본 첫째다. Scott Buckley 세 곡을 레지스트리에 올리고 작가 요구 문구를 설명문에 자동으로 넣는다. 음원은 등록한 작업 공간에서 받지 못해 available false — 받은 뒤 실측하고 bgm_default 에 넣는다(순서는 assets/audio/bgm/RIGHTS.md). 하한에 못 미쳐도 사용자가 고른 곡이라 빼지 않는다(floor_waiver)"
+  decision: "D951 — 수용. Mario Bava 는 이미 기본 첫째다. Scott Buckley 세 곡을 레지스트리에 올리고 작가 요구 문구를 설명문에 자동으로 넣는다. 음원은 사용자가 올려 D952 에서 실측·등록했다(available true, bgm_default 앞 네 곡). 세 곡 다 등록 하한 미달이지만 사용자가 고른 곡이라 빼지 않는다(floor_waiver). 음량을 고르게 맞추는 처리는 사용자 결정 대기"
   source: 사용자 대화 2026-12-28

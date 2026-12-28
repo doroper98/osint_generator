@@ -50,10 +50,10 @@
 - 파일은 git 추적 대상이 아니다(.gitignore `assets/audio/bgm/*.flac`). 복원: `python tools/fetch_data.py bgm`(source_url → sha1 대조).
 - (2026-12-05 main 병합 때 이 절을 보탰다 — 전쟁사 브랜치는 레지스트리만 고치고 이 문서에 적지 않았다.)
 
-## v7.4.0 — Scott Buckley 세 곡(UF-933, D951) — 음원 대기
+## v7.4.0 — Scott Buckley 세 곡(UF-933, D951·D952)
 사용자 선택(2026-12-28): "nightfall도 좋은데?" · "둘다 좋다"(The Encounter·Intervention) · "네개지 그럼?" — 새 영상 배경음악은 Mario Bava 와 이 세 곡, 모두 네 곡이다.
 
-| 레지스트리 id | 파일(받은 뒤 이 이름으로 둔다) | 곡 페이지 | 설명란 필수 문구 |
+| 레지스트리 id | 파일 | 곡 페이지 | 설명란 필수 문구 |
 |---|---|---|---|
 | music.buckley_nightfall | Nightfall - Scott Buckley.mp3 | https://www.scottbuckley.com.au/library/nightfall/ | `'Nightfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au` |
 | music.buckley_the_encounter | The Encounter - Scott Buckley.mp3 | https://www.scottbuckley.com.au/library/the-encounter/ | `'The Encounter' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au` |
@@ -63,9 +63,25 @@
 - 유튜브 영상은 크레딧이 **설명란**에 있어야 한다. 페이지 원문: "If you don't, you will likely get a copyright claim from me." 그래서 `credit_verbatim: true` 인 곡은
   설명문 두 가지(`engine.mux`·`tools/deliver_package.py`)에 위 문구가 자동으로 들어간다. 신고가 들어오면 해제 안내: https://www.scottbuckley.com.au/library/copyright-claims-release/
 - 다른 믹스(선택 사항, 등록하지 않음): Nightfall "No Solo Strings", Intervention "No Piano Melody".
-- **아직 쓸 수 없다**(`available: false`). 음원을 받을 수 있는 환경에서 곡마다 아래 순서로 마친다.
-  1. `source_url` 의 mp3 를 위 파일 이름으로 `assets/audio/bgm/` 에 둔다(파일은 커밋하지 않는다 — .gitignore).
-  2. `sha1sum`, `ffprobe -show_entries format=duration`, `python -m audio.bgm_measure "<파일>"` 의 값을 레지스트리에 적는다.
-  3. `available: true` 로 바꾸고 `unavailable_reason` 을 지운다. 등록 하한에 못 미치면 `floor_waiver: "UF-933 — 사용자가 직접 고른 곡"` 을 적는다(하한 값은 바꾸지 않는다).
-     실측 수치와 미달 항목은 사용자에게 알린다.
-  4. `rules audio.bgm_default` 에 세 id 를 Mario Bava 뒤에 넣고 `pytest tests/test_bgm_floor.py tests/test_bgm_registry.py` 를 돌린다.
+- 파일: 사용자가 2026-12-28 에 올린 mp3 셋(320 kbps, 44.1 kHz, 태그 작가 Scott Buckley·제목 일치). Intervention 은 전체 믹스다(파일 이름·태그에 "No Piano Melody" 표시 없음).
+  git 추적 대상이 아니다(.gitignore). 복원: `python tools/fetch_data.py bgm`(source_url → sha1 대조).
+  **미확인**: 등록한 작업 공간에서 작가 사이트가 막혀 `source_url` 의 파일이 올려 받은 파일과 같은 바이트인지 대조하지 못했다. 다르면 fetch_data 가 sha1 불일치로 멈춘다 — 그때 태그·길이를 확인하고 sha1 을 고친다.
+
+| 곡 | sha1 | 길이(ffprobe) | 박 명확도(≥ 6) | 온셋 분당(≥ 300) | 300~3000 Hz(≤ 10 %) | 통합 음량 · 음량 폭(LRA) |
+|---|---|---|---|---|---|---|
+| Nightfall | `e053f5d70f10d3c9022f195e01fef5677d6b7ba8` | 263.445초 | 3.80 | 121.6 | 21.4 % | −14.4 LUFS · 10.4 LU |
+| The Encounter | `78b4ae807a8be020b44e039355549aefae794322` | 306.625초 | 3.50 | 138.0 | 34.7 % | −17.9 LUFS · 17.1 LU |
+| Intervention | `8146d921d456c4e30f66653572304234c5b68e42` | 258.325초 | 5.22 | 206.8 | 15.9 % | −14.6 LUFS · 10.5 LU |
+
+- 등록 하한(rules audio.bgm_floor)은 세 곡 모두 세 항목 미달 → `floor_waiver`(사용자가 직접 고른 곡). 하한 값은 바꾸지 않았다.
+- **음량 주의**: 세 곡은 뒤로 갈수록 커지는 곡이다. 믹서는 곡 전체 최대값 하나로만 맞추므로(`audio.mix.bed`) 앞부분이 작게 깔린다.
+  `audio.mix.mix` 로 4분 믹스를 만들어 잰 추정(내레이션 견본 17초 반복, intensity 0.6 고정, 효과음 없음 — 실제 영상 측정이 아니다):
+
+| 곡 | 음악 − 내레이션 평균 | 20초 구간별 최소 ~ 최대 |
+|---|---|---|
+| Patriarch(비교) | −22.9 dB | −23.4 ~ −22.6 |
+| Nightfall | −26.3 dB | −34.2 ~ −22.8 |
+| The Encounter | −33.5 dB | −51.8 ~ −28.1 |
+| Intervention | −28.6 dB | −37.4 ~ −26.6 |
+
+  판정 범위(rules audio.qa.music_under_narration_db)는 −24.5 ~ −20.5 dB 다. 그대로 쓰면 세 곡 다 "음악이 작다"로 `engine.mux` 가 멈출 수 있다. 곡 음량을 고르게 맞추는 처리는 아직 없다(사용자 결정 대기).

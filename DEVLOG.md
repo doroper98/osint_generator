@@ -3511,3 +3511,4 @@ last_review: 2026-06-06
 - 2026-11-06 v7.4.0 칸나이 완성본 v1 전달(md5 712cceb0, D751). RENDER-AP-048(전쟁사 브랜치 옛 번호 040, 2026-12-05 병합 때 옮김) — 바다 타일 경계 사각 얼룩(지도 원천 교체 뒤, 검사 없음·감독 프리뷰 시트 미확인), 장치는 D-0634 §2
 - 2026-12-05 v7.4.0 전쟁사 트랙 병합(D942) — claude/war-history-2026 314커밋(cdbe4218). relief 는 옛 테마로만(전쟁사 기본 porcelain, UF-903), 음악 표준 UF-922 유지, 콘티 판 게이트 되살리지 않음, RENDER-AP-040(바다 얼룩) → 048. 골든 GOLDEN OK(검사 168), porcelain 25컷 병합 전후 화소 동일, relief 기준선 9컷은 기준 환경 재확인 필요(unverified_cuts)
 - 2026-12-28 v7.4.0 배경음악 네 곡 확정(UF-933, D951) — Scott Buckley 세 곡(Nightfall·The Encounter·Intervention) 레지스트리 등록, 음원은 미수령(available false). 작가 요구 문구 credit_verbatim 을 두 설명문에 자동 삽입.
+- 2026-12-28 v7.4.0 Scott Buckley 세 곡 음원 등록(UF-933, D952) — 사용자가 올린 mp3 셋, 실측은 등록 하한 셋 다 미달(floor_waiver), bgm_default 앞 네 곡. 앞이 작고 뒤가 큰 곡이라 음악 레벨 판정에 못 미칠 수 있음(추정, 처리는 결정 대기).

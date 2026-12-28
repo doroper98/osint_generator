@@ -1568,7 +1568,7 @@ audio:                     # 10
   # 이 하한으로만 통과한 곡은 레지스트리 genres 에 장르를 적고 그 장르 영상에서만 쓴다(audio.registry.genre_errors — 렌더·믹스 같은 함수). 가림 위험은 narration_clarity 가 실제 믹스에서 잰다
   bgm_floor_by_genre:
     war_history: {beat_clarity_min: 3.5, onsets_per_min_min: 70.0, voice_band_max: 0.65}
-  bgm_default: [music.zabriskie_mario_bava, music.zabriskie_patriarch]   # v7.2.0 D-0222 — 새 영상 sound.bgm 권장 순서(첫째 = 사용자 합격곡 UF-100)
+  bgm_default: [music.zabriskie_mario_bava, music.buckley_nightfall, music.buckley_the_encounter, music.buckley_intervention, music.zabriskie_patriarch]   # v7.2.0 D-0222 — 새 영상 sound.bgm 권장 순서(첫째 = 사용자 합격곡 UF-100). 앞 네 곡 = 사용자 선택 UF-933(2026-12-28)
   duck_depth: 0.0             # v7.4.0 UF-922(D937) — 음악 베드를 내레이션 사이에서 올리지 않는다(0 = 문장 안팎 같은 높이). duck_pre/post/smooth 는 효과음·클립 원음 덕킹 포락선에 그대로 쓴다
   duck_pre_sec: 0.25
   duck_post_sec: 0.3
