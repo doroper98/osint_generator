@@ -49,3 +49,23 @@
 - 실측(audio.bgm_measure, 0~360초): 박 명확도 3.69 · 온셋 분당 75.3 · 300~3000 Hz 63 % — 공통 하한 미달, 전쟁사 장르 하한(rules audio.bgm_floor_by_genre.war_history) 통과. 레지스트리 `genres: [war_history]` — 다른 장르 영상에는 쓸 수 없다.
 - 파일은 git 추적 대상이 아니다(.gitignore `assets/audio/bgm/*.flac`). 복원: `python tools/fetch_data.py bgm`(source_url → sha1 대조).
 - (2026-12-05 main 병합 때 이 절을 보탰다 — 전쟁사 브랜치는 레지스트리만 고치고 이 문서에 적지 않았다.)
+
+## v7.4.0 — Scott Buckley 세 곡(UF-933, D951) — 음원 대기
+사용자 선택(2026-12-28): "nightfall도 좋은데?" · "둘다 좋다"(The Encounter·Intervention) · "네개지 그럼?" — 새 영상 배경음악은 Mario Bava 와 이 세 곡, 모두 네 곡이다.
+
+| 레지스트리 id | 파일(받은 뒤 이 이름으로 둔다) | 곡 페이지 | 설명란 필수 문구 |
+|---|---|---|---|
+| music.buckley_nightfall | Nightfall - Scott Buckley.mp3 | https://www.scottbuckley.com.au/library/nightfall/ | `'Nightfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au` |
+| music.buckley_the_encounter | The Encounter - Scott Buckley.mp3 | https://www.scottbuckley.com.au/library/the-encounter/ | `'The Encounter' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au` |
+| music.buckley_intervention | Intervention - Scott Buckley.mp3 | https://www.scottbuckley.com.au/library/intervention/ | `'Intervention' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au` |
+
+- 권리: **CC BY 4.0**, 크레딧을 적으면 상업 이용 가능(세 곡 페이지를 웹 읽기 도구로 2026-12-28 확인 — 저장된 사본 12-26~27).
+- 유튜브 영상은 크레딧이 **설명란**에 있어야 한다. 페이지 원문: "If you don't, you will likely get a copyright claim from me." 그래서 `credit_verbatim: true` 인 곡은
+  설명문 두 가지(`engine.mux`·`tools/deliver_package.py`)에 위 문구가 자동으로 들어간다. 신고가 들어오면 해제 안내: https://www.scottbuckley.com.au/library/copyright-claims-release/
+- 다른 믹스(선택 사항, 등록하지 않음): Nightfall "No Solo Strings", Intervention "No Piano Melody".
+- **아직 쓸 수 없다**(`available: false`). 음원을 받을 수 있는 환경에서 곡마다 아래 순서로 마친다.
+  1. `source_url` 의 mp3 를 위 파일 이름으로 `assets/audio/bgm/` 에 둔다(파일은 커밋하지 않는다 — .gitignore).
+  2. `sha1sum`, `ffprobe -show_entries format=duration`, `python -m audio.bgm_measure "<파일>"` 의 값을 레지스트리에 적는다.
+  3. `available: true` 로 바꾸고 `unavailable_reason` 을 지운다. 등록 하한에 못 미치면 `floor_waiver: "UF-933 — 사용자가 직접 고른 곡"` 을 적는다(하한 값은 바꾸지 않는다).
+     실측 수치와 미달 항목은 사용자에게 알린다.
+  4. `rules audio.bgm_default` 에 세 id 를 Mario Bava 뒤에 넣고 `pytest tests/test_bgm_floor.py tests/test_bgm_registry.py` 를 돌린다.

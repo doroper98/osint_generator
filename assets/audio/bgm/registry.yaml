@@ -94,3 +94,51 @@ tracks:
     floor_waiver: "D923 — 사용자가 직접 만들어 고른 곡(UF-910). 하한(UF-100 잠정값)은 면제하고 음량으로 보정한다"
     bed_gain_scale: 0.56                               # 이 곡만 음악 베드 음량 배율(사용자 결정 "이 곡만 음량을 낮춰 쓴다") — sqrt(0.10 ÷ 0.322): 내레이션 대역 음악 에너지를 하한(10 %) 수준으로
 
+  music.buckley_nightfall:   # 사용자 선택 2026-12-28(UF-933). 음원을 받으면 RIGHTS.md "Scott Buckley 세 곡" 순서대로 채운다
+    file: "Nightfall - Scott Buckley.mp3"
+    sha1: null                                         # 음원 미수령
+    duration_sec: null
+    name: "Nightfall"
+    author: Scott Buckley
+    license: CC BY 4.0
+    url: "https://www.scottbuckley.com.au/library/nightfall/"
+    attribution: "'Nightfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"   # 작가 지정 문구 그대로(곡 페이지 2026-12-28 확인)
+    source: "작가 공식 사이트 곡 페이지"
+    source_url: "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/05/sb_nightfall.mp3"
+    mood: []                                           # 추측 금지
+    bpm: null
+    credit_verbatim: true                              # 유튜브는 설명란에 이 문구가 있어야 한다(없으면 작가가 저작권 신고)
+    available: false
+    unavailable_reason: "음원 미수령 — 등록한 작업 공간에서 작가 사이트 접속이 막혀 sha1·길이·실측을 재지 못했다(UF-933)"
+  music.buckley_the_encounter:
+    file: "The Encounter - Scott Buckley.mp3"
+    sha1: null                                         # 음원 미수령
+    duration_sec: null
+    name: "The Encounter"
+    author: Scott Buckley
+    license: CC BY 4.0
+    url: "https://www.scottbuckley.com.au/library/the-encounter/"
+    attribution: "'The Encounter' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"   # 작가 지정 문구 그대로(곡 페이지 2026-12-28 확인)
+    source: "작가 공식 사이트 곡 페이지"
+    source_url: "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/07/sb_monomyth_7_theencounter.mp3"
+    mood: []                                           # 추측 금지
+    bpm: null
+    credit_verbatim: true                              # 유튜브는 설명란에 이 문구가 있어야 한다(없으면 작가가 저작권 신고)
+    available: false
+    unavailable_reason: "음원 미수령 — 등록한 작업 공간에서 작가 사이트 접속이 막혀 sha1·길이·실측을 재지 못했다(UF-933)"
+  music.buckley_intervention:
+    file: "Intervention - Scott Buckley.mp3"
+    sha1: null                                         # 음원 미수령
+    duration_sec: null
+    name: "Intervention"
+    author: Scott Buckley
+    license: CC BY 4.0
+    url: "https://www.scottbuckley.com.au/library/intervention/"
+    attribution: "'Intervention' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au"   # 작가 지정 문구 그대로(곡 페이지 2026-12-28 확인)
+    source: "작가 공식 사이트 곡 페이지"
+    source_url: "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/01/sb_intervention.mp3"
+    mood: []                                           # 추측 금지
+    bpm: null
+    credit_verbatim: true                              # 유튜브는 설명란에 이 문구가 있어야 한다(없으면 작가가 저작권 신고)
+    available: false
+    unavailable_reason: "음원 미수령 — 등록한 작업 공간에서 작가 사이트 접속이 막혀 sha1·길이·실측을 재지 못했다(UF-933)"

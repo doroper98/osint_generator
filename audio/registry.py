@@ -52,6 +52,7 @@ class BgmTrack(BaseModel):
     floor_waiver: Optional[str] = Field(default=None, min_length=1)
     bed_gain_scale: Optional[float] = Field(default=None, gt=0, le=1)
     noncommercial: bool = False
+    credit_verbatim: bool = False                  # UF-933 — 작가가 설명란에 attribution 문구 그대로를 요구하는 곡(빠지면 저작권 신고 대상)
     genres: Optional[list[str]] = Field(default=None, min_length=1)   # v7.4.0 D-0626(UF-256) — 장르 몫 하한으로만 등록된 곡: 이 장르 영상에서만 쓴다
 
     @model_validator(mode="after")
@@ -146,8 +147,18 @@ def card_line(bgm_id: str, fmt: str) -> tuple[str, str]:
 def description_line(bgm_id: str, fmt: str) -> str:
     """설명란 음악 문구. fmt 는 rules credits.music_description(자리표시 {name}·{author}·{license})."""
     t = track(bgm_id)
+    if t.credit_verbatim:
+        return t.attribution
     return fmt.replace("{name}", t.name).replace("{author}", t.author).replace("{license}", t.license)
 
 
+def with_required_credits(text: str, bgm_ids: "set[str] | list[str]") -> str:
+    """설명란 글에 작가 요구 문구(credit_verbatim 곡의 attribution)가 빠져 있으면 끝에 한 줄씩 붙인다(UF-933).
+    engine.mux.build_description 과 tools.deliver_package 가 같이 쓴다 — 한쪽 설명문에서만 빠지지 않게."""
+    need = [track(b).attribution for b in sorted(bgm_ids) if track(b).credit_verbatim]
+    miss = [a for a in need if a not in text]
+    return text.rstrip("\n") + "\n\n" + "\n".join(miss) if miss else text
+
+
 __all__ = ["BGM_DIR", "BgmError", "BgmRegistry", "BgmTrack", "bed_scale", "bgm_path", "card_line", "description_line", "genre_errors", "load_registry",
-           "require_noncommercial_ok", "rights_music", "track"]
+           "require_noncommercial_ok", "rights_music", "track", "with_required_credits"]

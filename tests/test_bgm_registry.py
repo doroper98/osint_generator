@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from audio.registry import BGM_DIR, BgmError, bgm_path, card_line, description_line, load_registry, rights_music, track
+from audio.registry import BGM_DIR, BgmError, bgm_path, card_line, description_line, load_registry, rights_music, track, with_required_credits
 from rules import load_rules
 
 REPO = Path(__file__).resolve().parents[1]
@@ -120,6 +120,52 @@ class SoundIdTest(unittest.TestCase):
         self.assertIn("Music:", build_description(plan, d, [USED]))
         with self.assertRaises(ValueError):
             build_description(plan, d, [])
+
+
+class BuckleyTest(unittest.TestCase):
+    """UF-933 — 사용자가 고른 Scott Buckley 세 곡: 등록돼 있고, 작가가 요구한 문구가 두 설명문에 빠짐없이 들어간다."""
+
+    IDS = {"music.buckley_nightfall": "Nightfall", "music.buckley_the_encounter": "The Encounter", "music.buckley_intervention": "Intervention"}
+
+    def test_registered_with_composer_credit(self) -> None:
+        for k, name in self.IDS.items():
+            t = track(k)
+            self.assertEqual((t.name, t.author, t.license), (name, "Scott Buckley", "CC BY 4.0"))
+            self.assertEqual(t.attribution, f"'{name}' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au")
+            self.assertTrue(t.credit_verbatim)
+            self.assertTrue(t.available or t.unavailable_reason)      # 음원을 받기 전에는 사유가 있고, 받은 뒤에는 실측이 있다(모델이 강제)
+            self.assertEqual(description_line(k, CR.music_description), t.attribution)
+
+    def test_mux_description_always_has_credit(self) -> None:
+        """footer 에 {music} 자리가 있든 없든 문구가 한 번 들어간다."""
+        from engine.mux import Description, build_description  # noqa: PLC0415
+
+        plan = type("P", (), {"cards": [], "scene_start": {"a": 0.0}})()
+        for footer in (["{music} · 내레이션"], ["내레이션"], []):
+            d = Description.model_validate({"headline": "h", "summary": "s", "chapters": [{"at": "a", "label": "l"}], "footer": footer})
+            text = build_description(plan, d, list(self.IDS))
+            for k in self.IDS:
+                self.assertEqual(text.count(track(k).attribution), 1, (footer, k))
+
+    def test_helper_leaves_other_tracks_alone(self) -> None:
+        self.assertEqual(with_required_credits("본문\n", [USED]), "본문\n")
+        a = track("music.buckley_nightfall").attribution
+        self.assertEqual(with_required_credits("본문", ["music.buckley_nightfall"]), f"본문\n\n{a}")
+
+    def test_delivery_package_uses_helper(self) -> None:
+        """전달 패키지 설명문(tools/deliver_package)도 같은 함수를 거친다 — 해시태그 앞에 문구."""
+        from types import SimpleNamespace as N  # noqa: N814, PLC0415
+        from unittest import mock  # noqa: PLC0415
+
+        import engine.credits as ec  # noqa: PLC0415
+        from tools import deliver_package as dp  # noqa: PLC0415
+
+        P = N(plan=N(cards=[], scene_start={}), R=N(credits=None, cache={"credit_refs": {"music.buckley_nightfall"}},  # noqa: N806
+                                                   assets=N(rights={}, media={}, media_assets={})))
+        d = N(chapters=[], summary_paras=lambda: ["요약"], key_links=[], hashtags=["#가", "#나", "#다"])
+        with mock.patch.object(ec, "credit_lines", return_value=["음악"]), mock.patch.object(dp, "key_links", return_value=[]):
+            text = dp.build_package_description(P, d)
+        self.assertIn(track("music.buckley_nightfall").attribution + "\n\n#가 #나 #다", text)
 
 
 if __name__ == "__main__":

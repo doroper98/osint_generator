@@ -112,6 +112,7 @@ def full_authors(lines: list[str], used: set[str], media: dict) -> list[str]:
 
 def build_package_description(P, d, full: bool = False) -> str:  # noqa: ANN001, N803 — engine.project.Project, engine.mux.Description
     """유튜브 설명(요약 문단·챕터·자료·주요 링크·크레딧 줄·해시태그). full = 자료 줄 대신 원문 링크 전부(기록용 description_full.txt)."""
+    from audio.registry import with_required_credits  # noqa: PLC0415
     from engine.credits import credit_lines, description_sources  # noqa: PLC0415
     from engine.mux import chapter_time, mmss  # noqa: PLC0415
     from rules import load_rules  # noqa: PLC0415
@@ -131,8 +132,9 @@ def build_package_description(P, d, full: bool = False) -> str:  # noqa: ANN001,
                          P.R.cache.get("series_records"), P.R.cache.get("press_by_scene"))
     lines = full_authors(lines, P.R.cache.get("credit_refs") or set(), P.R.assets.media_assets)
     parts += [ln for ln in lines if not ln.startswith(CREDITS_SKIP)]
-    parts += ["", " ".join(d.hashtags)]
-    return "\n".join(parts).strip() + "\n"
+    music = [r for r in P.R.cache.get("credit_refs") or [] if r.startswith("music.")]
+    body = with_required_credits("\n".join(parts).rstrip(), music)   # UF-933 — 작가 요구 문구
+    return (body + "\n\n" + " ".join(d.hashtags)).strip() + "\n"
 
 
 def check_package(title: str | None, desc: str, tags: list[str], hashtags: list[str], thumb: Path) -> list[str]:
